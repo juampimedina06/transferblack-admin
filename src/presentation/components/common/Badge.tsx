@@ -3,27 +3,27 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '../../utils/cn';
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 font-medium border transition-colors select-none',
+  'inline-flex items-center gap-1.5 font-semibold border transition-colors select-none',
   {
     variants: {
       variant: {
         default:
-          'bg-gray-50 text-gray-600 border-gray-200 dark:bg-white/5 dark:text-white/70 dark:border-white/10',
+          'bg-platinum text-obsidian/75 border-charcoal/15 dark:bg-mineral-field dark:text-ash dark:border-charcoal',
         success:
-          'bg-[#E6F4EA] text-[#137333] border-[#CEEAD6] dark:bg-green-900/30 dark:text-green-400 dark:border-green-800',
+          'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-mineral dark:text-emerald-300 dark:border-emerald-400/35',
         danger:
-          'bg-red-50 text-red-600 border-red-200 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800',
+          'bg-red-50 text-red-700 border-red-200 dark:bg-danger-mineral dark:text-red-300 dark:border-red-400/35',
         warning:
-          'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800',
+          'bg-amber-50 text-amber-800 border-amber-200 dark:bg-warning-mineral dark:text-amber-300 dark:border-amber-400/35',
         info:
-          'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800',
+          'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-400/30',
         purple:
-          'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800',
+          'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-400/30',
         gold:
-          'bg-champagne-gold/10 text-[#9A7D3A] border-champagne-gold/30 dark:bg-champagne-gold/15 dark:text-champagne-gold dark:border-champagne-gold/30',
+          'bg-champagne-gold/15 text-[#8A6A1E] border-champagne-gold/40 dark:bg-champagne-gold/15 dark:text-champagne-gold dark:border-champagne-gold/40',
       },
       size: {
-        sm: 'text-[10px] px-1.5 py-0.5 rounded',
+        sm: 'text-[10px] px-2 py-0.5 rounded-full',
         md: 'text-[11px] px-2.5 py-0.5 rounded-full',
       },
     },

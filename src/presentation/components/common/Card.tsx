@@ -14,7 +14,7 @@ export const Card: React.FC<CardProps> = ({
   return (
     <div
       className={cn(
-        'bg-white dark:bg-obsidian border border-gray-200 dark:border-white/10 rounded-md shadow-sm dark:shadow-none transition-colors',
+        'tb-admin-card rounded-2xl transition-colors',
         !noPadding && 'p-6',
         className
       )}
@@ -43,7 +43,7 @@ export const CardTitle: React.FC<React.HTMLAttributes<HTMLHeadingElement>> = ({
   ...props
 }) => {
   return (
-    <h2 className={cn('text-[15px] font-medium text-gray-800 dark:text-white', className)} {...props}>
+    <h2 className={cn('font-display text-[15px] font-bold text-obsidian dark:text-platinum', className)} {...props}>
       {children}
     </h2>
   );
@@ -69,7 +69,7 @@ export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={cn(
-        'pt-4 mt-4 border-t border-gray-100 dark:border-white/5 flex items-center justify-between',
+        'pt-4 mt-4 border-t border-charcoal/10 dark:border-charcoal flex items-center justify-between',
         className
       )}
       {...props}

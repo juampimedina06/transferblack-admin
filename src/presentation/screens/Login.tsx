@@ -74,49 +74,60 @@ const Login = () => {
   return (
     <div className="flex min-h-screen font-montserrat">
       {/* Lado Izquierdo - Branding */}
-      <div className="hidden lg:flex w-1/2 bg-obsidian relative flex-col justify-center text-white overflow-hidden p-12 lg:p-24">
+      <div className="hidden lg:flex w-1/2 bg-obsidian relative flex-col justify-center text-platinum overflow-hidden p-12 lg:p-24 border-r border-charcoal">
         {/* Marca de agua (Watermark logo gigante) */}
         <img
           src={transferLogo}
           alt="Transfer Black Logo"
-          className="absolute -right-[20%] top-1/2 -translate-y-1/2 w-[850px] opacity-[0.03] select-none pointer-events-none"
+          className="absolute -right-[20%] top-1/2 -translate-y-1/2 w-[850px] opacity-[0.035] select-none pointer-events-none"
         />
 
         {/* Header Superior */}
         <div className="absolute top-12 left-12 lg:left-24 flex items-center gap-3">
-          <div className="bg-champagne-gold text-obsidian font-bold text-lg w-10 h-10 flex items-center justify-center rounded-sm">
-            TB
+          <img
+            src={transferLogo}
+            alt="Transfer Black"
+            width={44}
+            height={44}
+            className="h-11 w-auto"
+          />
+          <div className="flex flex-col leading-none">
+            <span className="font-display font-bold tracking-[0.18em] text-sm text-platinum">
+              TRANSFER BLACK
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-gold mt-1">
+              Panel de Operaciones
+            </span>
           </div>
-          <span className="font-bold tracking-widest text-sm text-white">TRANSFER BLACK</span>
         </div>
 
         {/* Contenido Principal */}
         <div className="relative z-10 max-w-lg mt-10">
-          <h1 className="text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+          <h1 className="font-display text-4xl lg:text-5xl font-bold mb-6 leading-[1.1] text-platinum">
             Traslados privados con<br />estándar corporativo.
           </h1>
-          <p className="text-gray-400 text-lg mb-12">
+          <p className="text-ash text-lg mb-12 leading-relaxed">
             Consola de operaciones para la flota de Córdoba. Aprobación de conductores, monitoreo de viajes en curso y liquidaciones.
           </p>
 
-          <div className="border-t border-gray-800 pt-8 flex gap-8">
+          <div className="border-t border-charcoal pt-8 flex gap-8">
             <div>
-              <div className="text-champagne-gold font-bold text-2xl mb-1">
+              <div className="font-display text-champagne-gold font-bold text-2xl mb-1">
                 <AnimatedNumber value={landingStats?.activeDrivers ?? 318} />
               </div>
-              <div className="text-gray-500 text-xs uppercase tracking-wider">conductores activos</div>
+              <div className="text-ash-muted text-xs uppercase tracking-wider">conductores activos</div>
             </div>
             <div>
-              <div className="text-champagne-gold font-bold text-2xl mb-1">
+              <div className="font-display text-champagne-gold font-bold text-2xl mb-1">
                 <AnimatedNumber value={landingStats?.corporateCompanies ?? 24} />
               </div>
-              <div className="text-gray-500 text-xs uppercase tracking-wider">cuentas corporativas</div>
+              <div className="text-ash-muted text-xs uppercase tracking-wider">cuentas corporativas</div>
             </div>
             <div>
-              <div className="text-champagne-gold font-bold text-2xl mb-1">
+              <div className="font-display text-champagne-gold font-bold text-2xl mb-1">
                 <AnimatedNumber value={landingStats?.categories?.length ?? 2} />
               </div>
-              <div className="text-gray-500 text-xs uppercase tracking-wider">
+              <div className="text-ash-muted text-xs uppercase tracking-wider">
                 categorías: {landingStats?.categories ? landingStats.categories.join(' y ') : 'Essential y Comfort'}
               </div>
             </div>
@@ -124,17 +135,17 @@ const Login = () => {
         </div>
 
         {/* Footer Inferior */}
-        <div className="absolute bottom-12 left-12 lg:left-24 text-gray-600 text-xs">
+        <div className="absolute bottom-12 left-12 lg:left-24 text-ash-muted text-xs">
           Acceso restringido al equipo de operaciones. Toda actividad queda registrada.
         </div>
       </div>
 
       {/* Lado Derecho - Formulario */}
-      <div className="w-full lg:w-1/2 bg-white dark:bg-dark-bg flex flex-col justify-center px-8 lg:px-32 transition-colors">
+      <div className="w-full lg:w-1/2 bg-platinum dark:bg-obsidian flex flex-col justify-center px-8 lg:px-32 transition-colors">
         <div className="w-full max-w-sm mx-auto">
           <div className="mb-8 text-left">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 tracking-tight">Ingresar al panel</h2>
-            <p className="text-gray-500 dark:text-gray-400 text-sm">Usá tu cuenta de operaciones de Transfer Black.</p>
+            <h2 className="font-display text-3xl font-bold text-obsidian dark:text-platinum mb-2 tracking-tight">Ingresar al panel</h2>
+            <p className="text-ash-muted dark:text-ash text-sm">Usá tu cuenta de operaciones de Transfer Black.</p>
           </div>
 
           {lockoutSeconds > 0 ? (

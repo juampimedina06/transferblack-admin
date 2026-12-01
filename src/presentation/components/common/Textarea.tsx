@@ -31,7 +31,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={textareaId}
-            className="text-gray-400 dark:text-white/40 text-[10px] font-semibold uppercase tracking-wider block"
+            className="text-obsidian/75 dark:text-ash text-[11px] font-semibold uppercase tracking-wider block"
           >
             {label}
           </label>
@@ -43,10 +43,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           disabled={disabled}
           rows={rows}
           className={cn(
-            'w-full bg-white dark:bg-white/5 border rounded-md p-3 text-[13px] text-gray-800 dark:text-white placeholder:text-gray-400 dark:placeholder:text-white/30 transition-colors focus:outline-none focus:ring-1 disabled:opacity-50 disabled:cursor-not-allowed resize-none',
+            'w-full bg-white dark:bg-mineral-field border rounded-xl p-3 text-[13px] text-obsidian dark:text-platinum placeholder:text-ash-muted transition-colors focus:outline-none focus:ring-1 disabled:opacity-50 disabled:cursor-not-allowed resize-none',
             error
-              ? 'border-red-300 dark:border-red-500/50 focus:border-red-500 focus:ring-red-500/30'
-              : 'border-gray-200 dark:border-white/10 focus:border-champagne-gold dark:focus:border-champagne-gold focus:ring-champagne-gold/20',
+              ? 'border-red-400 dark:border-red-400/60 focus:border-red-500 focus:ring-red-500/30'
+              : 'border-charcoal/20 dark:border-charcoal focus:border-champagne-gold dark:focus:border-champagne-gold focus:ring-champagne-gold/30',
             className
           )}
           {...props}

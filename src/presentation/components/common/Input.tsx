@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-gray-700 dark:text-gray-300 text-[11px] font-semibold uppercase tracking-wider block"
+            className="text-obsidian/75 dark:text-ash text-[11px] font-semibold uppercase tracking-wider block"
           >
             {label}
           </label>
@@ -42,7 +42,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3 text-gray-400 dark:text-gray-500 pointer-events-none flex items-center justify-center">
+            <div className="absolute left-3 text-ash-muted dark:text-ash pointer-events-none flex items-center justify-center">
               {leftIcon}
             </div>
           )}
@@ -52,19 +52,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             disabled={disabled}
             className={cn(
-              'w-full bg-white dark:bg-dark-surface border rounded-lg px-3 py-2 text-[13px] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-500 transition-colors focus:outline-none focus:ring-1 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs',
+              'w-full bg-white dark:bg-mineral-field border rounded-xl px-3.5 py-2.5 text-[13px] text-obsidian dark:text-platinum placeholder:text-ash-muted transition-colors focus:outline-none focus:ring-1 disabled:opacity-50 disabled:cursor-not-allowed',
               leftIcon && 'pl-9',
               rightIcon && 'pr-9',
               error
-                ? 'border-red-400 dark:border-red-500/60 focus:border-red-500 focus:ring-red-500/30'
-                : 'border-gray-300 dark:border-dark-border focus:border-champagne-gold dark:focus:border-champagne-gold focus:ring-champagne-gold/30',
+                ? 'border-red-400 dark:border-red-400/60 focus:border-red-500 focus:ring-red-500/30'
+                : 'border-charcoal/20 dark:border-charcoal focus:border-champagne-gold dark:focus:border-champagne-gold focus:ring-champagne-gold/30',
               className
             )}
             {...props}
           />
 
           {rightIcon && (
-            <div className="absolute right-3 text-gray-400 dark:text-white/40 flex items-center justify-center">
+            <div className="absolute right-3 text-ash-muted dark:text-ash flex items-center justify-center">
               {rightIcon}
             </div>
           )}

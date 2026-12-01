@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import transferLogo from '../../../assets/img/logo_transferblack_sinfodo.png';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { useUIStore } from '../../store/useUIStore';
 import { useDrivers } from '../../drivers/hooks/useDrivers';
@@ -50,13 +51,13 @@ const NavItem = ({ to, icon: Icon, label, disabled = false, badge, isCollapsed =
       }}
       className={({ isActive }) => twMerge(
         clsx(
-          "flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 relative group",
+          "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative group border",
           isCollapsed ? "justify-center px-2" : "justify-start",
           disabled
-            ? "opacity-50 cursor-not-allowed text-gray-500"
+            ? "opacity-50 cursor-not-allowed text-ash-muted border-transparent"
             : isActive
-              ? "text-champagne-gold bg-white/5 font-semibold"
-              : "text-gray-300 hover:text-white hover:bg-white/5"
+              ? "tb-mineral-surface border-champagne-gold/35 text-champagne-gold font-semibold"
+              : "border-transparent text-ash hover:text-platinum hover:bg-mineral-field/70"
         )
       )}
     >
@@ -118,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       {/* Sidebar */}
       <aside className={twMerge(
         clsx(
-          "fixed lg:static inset-y-0 left-0 z-50 bg-obsidian text-white flex flex-col border-r border-white/5 dark:border-dark-border transform transition-all duration-300 ease-in-out select-none",
+          "fixed lg:static inset-y-0 left-0 z-50 bg-obsidian text-platinum flex flex-col border-r border-charcoal transform transition-all duration-300 ease-in-out select-none",
           isSidebarCollapsed ? "lg:w-[72px]" : "lg:w-64",
           "w-64",
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
@@ -127,18 +128,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Logo area */}
         <div className={twMerge(
           clsx(
-            "h-16 flex items-center border-b border-white/10 transition-all duration-300 px-4",
+            "h-16 flex items-center border-b border-charcoal transition-all duration-300 px-4",
             isSidebarCollapsed ? "justify-center" : "justify-between"
           )
         )}>
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="bg-champagne-gold text-obsidian font-bold text-xs p-1.5 rounded flex items-center justify-center flex-shrink-0">
-              TB
-            </div>
+            <img
+              src={transferLogo}
+              alt="Transfer Black"
+              width={36}
+              height={36}
+              className="h-9 w-auto flex-shrink-0"
+            />
             {!isSidebarCollapsed && (
-              <span className="font-bold tracking-widest text-sm whitespace-nowrap">
-                TRANSFER BLACK
-              </span>
+              <div className="flex flex-col leading-none">
+                <span className="font-display font-bold tracking-[0.14em] text-xs text-platinum whitespace-nowrap">
+                  TRANSFER BLACK
+                </span>
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-champagne-gold mt-1">
+                  Panel Admin
+                </span>
+              </div>
             )}
           </div>
 
@@ -146,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             {/* Desktop collapse toggle */}
             <button
               onClick={toggleSidebarCollapsed}
-              className="hidden lg:flex p-1.5 text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+              className="hidden lg:flex p-1.5 text-ash hover:text-platinum hover:bg-mineral-field rounded-lg transition-colors"
               title={isSidebarCollapsed ? "Expandir menú" : "Minimizar menú"}
               aria-label={isSidebarCollapsed ? "Expandir menú" : "Minimizar menú"}
             >
@@ -158,7 +168,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             </button>
 
             {/* Mobile close */}
-            <button onClick={onClose} className="lg:hidden text-gray-400 hover:text-white p-1">
+            <button onClick={onClose} className="lg:hidden text-ash hover:text-platinum p-1">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -168,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <div className="flex-1 overflow-y-auto py-5 px-3 space-y-6 scrollbar-none">
           <div>
             {!isSidebarCollapsed && (
-              <h3 className="px-3 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2.5">
+              <h3 className="px-3 text-[10.5px] font-bold text-ash-muted uppercase tracking-[0.16em] mb-2.5">
                 Operación
               </h3>
             )}
@@ -195,7 +205,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
           <div>
             {!isSidebarCollapsed && (
-              <h3 className="px-3 text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-2.5">
+              <h3 className="px-3 text-[10.5px] font-bold text-ash-muted uppercase tracking-[0.16em] mb-2.5">
                 Administración
               </h3>
             )}
@@ -216,20 +226,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Profile */}
-        <div className="p-3 border-t border-white/10">
+        <div className="p-3 border-t border-charcoal">
           <div className={twMerge(
             clsx(
-              "flex items-center gap-3 p-1.5 rounded-lg hover:bg-white/5 transition-colors",
+              "flex items-center gap-3 p-2 rounded-xl tb-mineral-surface transition-colors",
               isSidebarCollapsed ? "justify-center" : "justify-start"
             )
           )}>
-            <div className="w-8 h-8 rounded-full bg-white/10 text-champagne-gold flex items-center justify-center text-xs font-semibold flex-shrink-0">
+            <div className="w-8 h-8 rounded-full bg-mineral-field border border-champagne-gold/35 text-champagne-gold flex items-center justify-center text-xs font-bold flex-shrink-0">
               {initials}
             </div>
             {!isSidebarCollapsed && (
               <div className="overflow-hidden">
-                <p className="text-sm font-medium text-white truncate">{fullName}</p>
-                <p className="text-xs text-gray-400 truncate">Operaciones - admin</p>
+                <p className="text-sm font-semibold text-platinum truncate">{fullName}</p>
+                <p className="text-[11px] text-ash truncate">Operaciones · Admin</p>
               </div>
             )}
           </div>

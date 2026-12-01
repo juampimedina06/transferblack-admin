@@ -186,33 +186,44 @@ export const ForgotPasswordScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen font-montserrat bg-white dark:bg-dark-bg">
+    <div className="flex min-h-screen font-montserrat bg-platinum dark:bg-obsidian">
       {/* Lado Izquierdo - Branding Corporativo Transfer Black */}
-      <div className="hidden lg:flex w-1/2 bg-obsidian relative flex-col justify-center text-white overflow-hidden p-12 lg:p-24 select-none">
+      <div className="hidden lg:flex w-1/2 bg-obsidian relative flex-col justify-center text-platinum overflow-hidden p-12 lg:p-24 select-none border-r border-charcoal">
         <img
           src={transferLogo}
           alt="Transfer Black Logo"
-          className="absolute -right-[20%] top-1/2 -translate-y-1/2 w-[850px] opacity-[0.03] select-none pointer-events-none"
+          className="absolute -right-[20%] top-1/2 -translate-y-1/2 w-[850px] opacity-[0.035] select-none pointer-events-none"
         />
 
         {/* Header Superior con Logo */}
         <div className="absolute top-12 left-12 lg:left-24 flex items-center gap-3">
-          <div className="bg-champagne-gold text-obsidian font-bold text-lg w-10 h-10 flex items-center justify-center rounded-sm">
-            TB
+          <img
+            src={transferLogo}
+            alt="Transfer Black"
+            width={44}
+            height={44}
+            className="h-11 w-auto"
+          />
+          <div className="flex flex-col leading-none">
+            <span className="font-display font-bold tracking-[0.18em] text-sm text-platinum">
+              TRANSFER BLACK
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-gold mt-1">
+              Panel de Operaciones
+            </span>
           </div>
-          <span className="font-bold tracking-widest text-sm text-white">TRANSFER BLACK</span>
         </div>
 
         {/* Contenido Editorial */}
         <div className="relative z-10 max-w-lg mt-10">
-          <h1 className="text-4xl lg:text-5xl font-bold mb-6 leading-tight">
+          <h1 className="font-display text-4xl lg:text-5xl font-bold mb-6 leading-[1.1] text-platinum">
             Seguridad y control<br />en cada acceso.
           </h1>
-          <p className="text-gray-400 text-lg mb-12">
+          <p className="text-ash text-lg mb-12 leading-relaxed">
             Restablecé tus credenciales de acceso de forma segura mediante verificación por PIN corporativo.
           </p>
 
-          <div className="border-t border-gray-800 pt-8 flex items-center gap-4 text-xs text-gray-400">
+          <div className="border-t border-charcoal pt-8 flex items-center gap-4 text-xs text-ash">
             <KeyRound className="w-5 h-5 text-champagne-gold flex-shrink-0" />
             <span>
               La clave actualizada revoca automáticamente todas las sesiones activas anteriores por seguridad.
@@ -221,7 +232,7 @@ export const ForgotPasswordScreen: React.FC = () => {
         </div>
 
         {/* Footer Inferior */}
-        <div className="absolute bottom-12 left-12 lg:left-24 text-gray-600 text-xs">
+        <div className="absolute bottom-12 left-12 lg:left-24 text-ash-muted text-xs">
           Consola operativa de Córdoba • Toda actividad de seguridad queda auditada.
         </div>
       </div>
@@ -295,7 +306,7 @@ export const ForgotPasswordScreen: React.FC = () => {
                   fullWidth
                   size="lg"
                   isLoading={isLoading}
-                  className="mt-2 bg-[#111111] hover:bg-black text-white dark:bg-champagne-gold dark:hover:bg-champagne-gold/90 dark:text-obsidian font-bold"
+                  className="mt-2 font-bold"
                 >
                   Enviar código de verificación
                 </Button>
@@ -348,7 +359,7 @@ export const ForgotPasswordScreen: React.FC = () => {
                   disabled={pinCode.length !== 6 || isLoading}
                   isLoading={isLoading}
                   onClick={() => handleVerifyPin()}
-                  className="bg-[#111111] hover:bg-black text-white dark:bg-champagne-gold dark:hover:bg-champagne-gold/90 dark:text-obsidian font-bold"
+                  className="font-bold"
                 >
                   Verificar y continuar
                 </Button>
@@ -471,7 +482,7 @@ export const ForgotPasswordScreen: React.FC = () => {
                   fullWidth
                   size="lg"
                   isLoading={isLoading}
-                  className="mt-2 bg-[#111111] hover:bg-black text-white dark:bg-champagne-gold dark:hover:bg-champagne-gold/90 dark:text-obsidian font-bold"
+                  className="mt-2 font-bold"
                 >
                   Restablecer contraseña
                 </Button>
@@ -502,7 +513,7 @@ export const ForgotPasswordScreen: React.FC = () => {
                   fullWidth
                   size="lg"
                   onClick={() => navigate('/login')}
-                  className="bg-[#111111] hover:bg-black text-white dark:bg-champagne-gold dark:hover:bg-champagne-gold/90 dark:text-obsidian font-bold"
+                  className="font-bold"
                 >
                   Iniciar sesión ahora
                 </Button>

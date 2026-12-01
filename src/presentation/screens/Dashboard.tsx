@@ -148,17 +148,17 @@ export default function Dashboard() {
     <div className="w-full flex flex-col gap-4">
       {/* Top Actions & Filters - Siempre visibles y estables */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div className="flex bg-white dark:bg-dark-surface rounded-lg p-1 border border-gray-200 dark:border-dark-border shadow-sm">
+        <div className="flex tb-admin-card rounded-full p-1">
           {(['day', 'month', 'year'] as const).map((p) => (
             <button
               key={p}
               type="button"
               onClick={() => handlePeriodoChange(p)}
               className={clsx(
-                "px-4 py-1.5 text-sm font-medium rounded-md transition-colors",
+                "px-4 py-1.5 text-sm font-semibold rounded-full transition-all cursor-pointer",
                 periodo === p 
-                  ? "bg-champagne-gold text-obsidian font-semibold shadow-sm" 
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5"
+                  ? "tb-btn-electrum text-obsidian font-bold" 
+                  : "text-ash-muted dark:text-ash hover:text-obsidian dark:hover:text-platinum"
               )}
             >
               {p === 'day' ? 'Día' : p === 'month' ? 'Mes' : 'Año'}
@@ -175,7 +175,7 @@ export default function Dashboard() {
               max={toLocalISODate(new Date())}
               onChange={(event) => handleFechaChange(event.target.value)}
               aria-label="Día"
-              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-800 dark:text-gray-200"
+              className="px-3.5 py-2 text-sm rounded-xl border border-charcoal/20 dark:border-charcoal bg-white dark:bg-mineral-field text-obsidian dark:text-platinum focus:outline-none focus:border-champagne-gold"
             />
           )}
           {periodo === 'month' && (
@@ -186,7 +186,7 @@ export default function Dashboard() {
               max={toLocalISODate(new Date()).slice(0, 7)}
               onChange={(event) => event.target.value && handleFechaChange(`${event.target.value}-15`)}
               aria-label="Mes"
-              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-800 dark:text-gray-200"
+              className="px-3.5 py-2 text-sm rounded-xl border border-charcoal/20 dark:border-charcoal bg-white dark:bg-mineral-field text-obsidian dark:text-platinum focus:outline-none focus:border-champagne-gold"
             />
           )}
           {periodo === 'year' && (
@@ -194,7 +194,7 @@ export default function Dashboard() {
               value={fechaISODate.slice(0, 4)}
               onChange={(event) => handleFechaChange(`${event.target.value}-06-15`)}
               aria-label="Año"
-              className="px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-800 dark:text-gray-200"
+              className="px-3.5 py-2 text-sm rounded-xl border border-charcoal/20 dark:border-charcoal bg-white dark:bg-mineral-field text-obsidian dark:text-platinum focus:outline-none focus:border-champagne-gold"
             >
               {Array.from({ length: 4 }, (_, index) => new Date().getFullYear() - index).map((year) => (
                 <option key={year} value={year}>
@@ -210,14 +210,14 @@ export default function Dashboard() {
             type="button"
             onClick={handleExportCsv}
             disabled={!data}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-dark-surface border border-gray-300 dark:border-dark-border rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-white/5 transition-colors disabled:opacity-50"
+            className="px-4 py-2 text-sm font-semibold tb-btn-rhodium rounded-full transition-all disabled:opacity-50 cursor-pointer"
           >
             Exportar CSV
           </button>
           <button
             type="button"
             onClick={() => setIsManualTripOpen(true)}
-            className="px-4 py-2 text-sm font-semibold text-obsidian bg-champagne-gold rounded-lg shadow-sm hover:brightness-105 transition-all"
+            className="px-4 py-2 text-sm font-bold tb-btn-electrum rounded-full transition-all cursor-pointer"
           >
             Nuevo viaje manual
           </button>

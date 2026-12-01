@@ -10,15 +10,15 @@ interface KpiCardProps {
 
 export const KpiCard: React.FC<KpiCardProps> = ({ label, value, isLoading, badge, footer }) => {
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl p-4 sm:p-5 border border-gray-100 dark:border-dark-border shadow-sm flex flex-col justify-between transition-colors">
-      <h3 className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
+    <div className="tb-admin-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-colors">
+      <h3 className="text-[11px] font-bold text-ash-muted dark:text-ash uppercase tracking-[0.14em] mb-1.5">
         {label}
       </h3>
       
       {isLoading ? (
-        <div className="h-8 w-24 bg-gray-200 dark:bg-white/10 animate-pulse rounded my-0.5" />
+        <div className="h-8 w-24 bg-charcoal/10 dark:bg-mineral-field animate-pulse rounded-lg my-0.5" />
       ) : (
-        <p className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white my-0.5">
+        <p className="font-display text-2xl sm:text-3xl font-bold text-obsidian dark:text-platinum my-0.5 tracking-tight">
           {value}
         </p>
       )}

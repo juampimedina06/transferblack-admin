@@ -60,14 +60,14 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
     ? 'Inmediatos vs. Reservados (completados)' 
     : 'Participación sobre viajes completados';
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl border border-gray-100 dark:border-dark-border shadow-sm p-5 flex flex-col justify-between transition-colors min-h-[300px]">
+    <div className="tb-admin-card rounded-2xl p-5 flex flex-col justify-between transition-colors min-h-[300px]">
       <div>
         {/* Header */}
         <div className="mb-4">
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">
+          <h2 className="font-display text-sm font-bold text-obsidian dark:text-platinum mb-0.5">
             {title}
           </h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-ash-muted dark:text-ash">
             {subtitle}
           </p>
         </div>

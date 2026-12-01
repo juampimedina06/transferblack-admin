@@ -69,7 +69,7 @@ export const GlobalSearch: React.FC = () => {
 
   return (
     <div ref={containerRef} className="hidden md:block relative">
-      <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <Search className="w-4 h-4 text-ash-muted dark:text-ash absolute left-3.5 top-1/2 -translate-y-1/2" />
       <input
         type="search"
         value={query}
@@ -81,11 +81,11 @@ export const GlobalSearch: React.FC = () => {
         onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
         placeholder="Buscar viaje, conductor o pasajero"
         aria-label="Buscar viaje, conductor o pasajero"
-        className="pl-10 pr-4 py-2 bg-gray-100 dark:bg-dark-card border border-transparent dark:border-dark-border rounded-lg text-sm text-gray-900 dark:text-white placeholder-gray-500 focus:bg-white dark:focus:bg-dark-card focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold outline-none w-72 transition-all"
+        className="pl-10 pr-4 py-2 bg-platinum dark:bg-mineral-field border border-charcoal/15 dark:border-charcoal rounded-full text-sm text-obsidian dark:text-platinum placeholder-ash-muted focus:bg-white dark:focus:bg-mineral-field focus:border-champagne-gold focus:ring-1 focus:ring-champagne-gold outline-none w-72 transition-all"
       />
 
       {showPanel && (
-        <div className="absolute right-0 mt-2 w-[26rem] max-h-[70vh] overflow-y-auto rounded-xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-surface shadow-xl z-50 py-2">
+        <div className="absolute right-0 mt-2 w-[26rem] max-h-[70vh] overflow-y-auto rounded-2xl tb-admin-card shadow-2xl z-50 py-2">
           {isLoading && (
             <div className="flex items-center gap-2 px-4 py-3 text-sm text-gray-500">
               <Loader2 className="w-4 h-4 animate-spin" /> Buscando…

@@ -35,23 +35,23 @@ export const PendingPayoutsListCard: React.FC<PendingPayoutsListCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl border border-gray-100 dark:border-dark-border shadow-sm p-5 sm:p-6 flex flex-col justify-between transition-colors">
+    <div className="tb-admin-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between transition-colors">
       <div>
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-dark-border">
+        <div className="flex items-center justify-between pb-3 border-b border-charcoal/10 dark:border-charcoal">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
+            <h2 className="font-display text-sm sm:text-base font-bold text-obsidian dark:text-platinum">
               Solicitudes de retiro pendientes
             </h2>
             {!isLoading && totalCount > 0 && (
-              <span className="bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 text-xs px-2 py-0.5 rounded font-semibold">
+              <span className="bg-champagne-gold/15 text-[#8A6A1E] dark:text-champagne-gold border border-champagne-gold/35 text-xs px-2 py-0.5 rounded-full font-semibold">
                 {totalCount}
               </span>
             )}
           </div>
           <Link
             to="/retiros?status=pending"
-            className="text-xs font-semibold text-amber-600 dark:text-champagne-gold hover:underline flex items-center gap-0.5"
+            className="text-xs font-semibold text-[#8A6A1E] dark:text-champagne-gold hover:underline flex items-center gap-0.5"
           >
             <span>Ver cola completa</span>
             <span className="text-sm font-bold leading-none">›</span>

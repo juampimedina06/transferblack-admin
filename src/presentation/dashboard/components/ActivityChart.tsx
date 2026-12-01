@@ -60,21 +60,21 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({
   const hasSeriesData = Boolean(series && series.length > 0);
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl p-5 border border-gray-100 dark:border-dark-border shadow-sm col-span-1 lg:col-span-2 flex flex-col justify-between min-h-[300px] transition-colors">
+    <div className="tb-admin-card rounded-2xl p-5 col-span-1 lg:col-span-2 flex flex-col justify-between min-h-[300px] transition-colors">
       {/* Header del Gráfico */}
       <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">{title}</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{subtitle}</p>
+          <h2 className="font-display text-sm font-bold text-obsidian dark:text-platinum mb-0.5">{title}</h2>
+          <p className="text-xs text-ash-muted dark:text-ash">{subtitle}</p>
         </div>
         <div className="flex items-center gap-4 text-xs">
           <div className="flex items-center gap-1.5">
             <div className="w-3 h-3 bg-champagne-gold rounded-sm" />
-            <span className="text-gray-600 dark:text-gray-400 font-medium">Completados</span>
+            <span className="text-obsidian/70 dark:text-ash font-medium">Completados</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 bg-gray-300 dark:bg-gray-700 rounded-sm" />
-            <span className="text-gray-600 dark:text-gray-400 font-medium">Cancelados</span>
+            <div className="w-3 h-3 bg-charcoal/25 dark:bg-charcoal rounded-sm" />
+            <span className="text-obsidian/70 dark:text-ash font-medium">Cancelados</span>
           </div>
         </div>
       </div>
@@ -91,20 +91,20 @@ export const ActivityChart: React.FC<ActivityChartProps> = ({
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#9CA3AF', fontSize: 11 }}
+                tick={{ fill: '#9CA1B5', fontSize: 11 }}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(223, 190, 106, 0.06)' }} />
               <Bar
                 dataKey="completados"
                 stackId="activity"
-                fill="#D4AF37"
+                fill="#DFBE6A"
                 radius={[0, 0, 0, 0]}
               />
               <Bar
                 dataKey="cancelados"
                 stackId="activity"
-                fill="#4B5563"
-                radius={[2, 2, 0, 0]}
+                fill="#2E2B38"
+                radius={[3, 3, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>

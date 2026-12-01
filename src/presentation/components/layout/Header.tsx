@@ -28,12 +28,12 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="h-16 bg-white dark:bg-dark-surface border-b border-gray-200 dark:border-dark-border flex items-center justify-between px-4 lg:px-8 z-10 sticky top-0 transition-colors duration-200">
+    <header className="h-16 bg-white/90 dark:bg-obsidian-card/90 backdrop-blur-xl border-b border-charcoal/15 dark:border-charcoal flex items-center justify-between px-4 lg:px-8 z-10 sticky top-0 transition-colors duration-200">
       <div className="flex items-center gap-3">
         {/* Mobile menu trigger */}
         <button 
           onClick={onMenuClick}
-          className="lg:hidden p-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg"
+          className="lg:hidden p-2 text-obsidian/70 dark:text-ash hover:bg-charcoal/5 dark:hover:bg-mineral-field rounded-xl"
           aria-label="Abrir menú"
         >
           <Menu className="w-5 h-5" />
@@ -42,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         {/* Desktop collapse sidebar toggle button */}
         <button
           onClick={toggleSidebarCollapsed}
-          className="hidden lg:flex p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-colors"
+          className="hidden lg:flex p-2 text-ash-muted dark:text-ash hover:text-obsidian dark:hover:text-platinum hover:bg-charcoal/5 dark:hover:bg-mineral-field rounded-xl transition-colors"
           title={isSidebarCollapsed ? "Expandir barra lateral" : "Minimizar barra lateral"}
           aria-label={isSidebarCollapsed ? "Expandir barra lateral" : "Minimizar barra lateral"}
         >
@@ -53,7 +53,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
           )}
         </button>
 
-        <h1 className="text-lg font-semibold text-gray-900 dark:text-white hidden sm:block">
+        <h1 className="font-display text-lg font-bold text-obsidian dark:text-platinum hidden sm:block tracking-tight">
           {pageTitle}
         </h1>
       </div>
@@ -64,25 +64,25 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         {/* Theme Toggle (Dark / Light) */}
         <button
           onClick={toggleTheme}
-          className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-all flex items-center justify-center"
+          className="p-2 text-ash-muted dark:text-ash hover:text-obsidian dark:hover:text-platinum hover:bg-charcoal/5 dark:hover:bg-mineral-field rounded-xl transition-all flex items-center justify-center"
           title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
           aria-label="Cambiar tema"
         >
           {theme === 'dark' ? (
             <Sun className="w-5 h-5 text-champagne-gold hover:rotate-45 transition-transform duration-300" />
           ) : (
-            <Moon className="w-5 h-5 text-gray-600 hover:-rotate-12 transition-transform duration-300" />
+            <Moon className="w-5 h-5 text-obsidian/70 hover:-rotate-12 transition-transform duration-300" />
           )}
         </button>
 
         {/* User & Logout */}
-        <div className="flex items-center gap-3 border-l pl-3 lg:pl-5 border-gray-200 dark:border-dark-border">
-          <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-white/10 text-gray-700 dark:text-champagne-gold flex items-center justify-center text-xs font-semibold uppercase">
+        <div className="flex items-center gap-3 border-l pl-3 lg:pl-5 border-charcoal/15 dark:border-charcoal">
+          <div className="w-8 h-8 rounded-full bg-platinum dark:bg-mineral-field border border-charcoal/15 dark:border-champagne-gold/35 text-obsidian dark:text-champagne-gold flex items-center justify-center text-xs font-bold uppercase">
             {user?.first_name ? `${user.first_name[0]}${user.last_name ? user.last_name[0] : ''}` : 'MF'}
           </div>
           <button 
             onClick={handleLogout}
-            className="p-2 text-gray-400 hover:text-red-500 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-colors group"
+            className="p-2 text-ash-muted hover:text-red-500 hover:bg-charcoal/5 dark:hover:bg-mineral-field rounded-xl transition-colors group"
             title="Cerrar sesión"
             aria-label="Cerrar sesión"
           >

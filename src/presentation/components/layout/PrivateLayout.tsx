@@ -3,6 +3,7 @@ import { Outlet, Navigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useAuthStore } from '../../auth/store/useAuthStore';
+import { SosEmergencyBanner } from '../../notifications/components/SosEmergencyBanner';
 
 export const PrivateLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -17,6 +18,7 @@ export const PrivateLayout: React.FC = () => {
       <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
       
       <div className="flex-1 flex flex-col w-full min-w-0">
+        <SosEmergencyBanner />
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
         
         <main className="flex-1 overflow-y-auto p-4 lg:p-8">

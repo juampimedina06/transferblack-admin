@@ -5,6 +5,7 @@ import { useUIStore } from '../../store/useUIStore';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { GlobalSearch } from './GlobalSearch';
 import { getPageTitle } from './pageTitles';
+import { NotificationBell } from '../../notifications/components/NotificationBell';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -58,8 +59,11 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         </h1>
       </div>
 
-      <div className="flex items-center gap-3 lg:gap-5">
+      <div className="flex items-center gap-2 lg:gap-4">
         <GlobalSearch />
+
+        {/* Centro de Notificaciones Operativas */}
+        <NotificationBell />
 
         {/* Theme Toggle (Dark / Light) */}
         <button

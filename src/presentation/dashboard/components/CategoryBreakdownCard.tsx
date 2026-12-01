@@ -1,5 +1,6 @@
 import React from 'react';
 import type { CategoriaDesglose, TipoViajeDesglose } from '../../../core/dashboard/interfaces/dashboard-stats.interface';
+import { ProtectedAmount } from '../../security/components/ProtectedAmount';
 
 interface CategoryBreakdownCardProps {
   categories?: CategoriaDesglose[];
@@ -142,7 +143,9 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
                         </span>
                         <span className="text-gray-500 dark:text-gray-400 block mt-0.5 text-[11px]">
                           {item.porcentaje.toFixed(1)}% · ticket medio{' '}
-                          {formatMoney(item.ticketMedio)}
+                          <ProtectedAmount placeholder="$ ••••">
+                            {formatMoney(item.ticketMedio)}
+                          </ProtectedAmount>
                         </span>
                       </div>
                     </div>
@@ -153,7 +156,9 @@ export const CategoryBreakdownCard: React.FC<CategoryBreakdownCardProps> = ({
                         {item.totalViajes.toLocaleString('es-AR')} viajes
                       </span>
                       <span className="text-gray-500 dark:text-gray-400 block mt-0.5 font-mono text-[11px]">
-                        {formatMoney(item.facturacion)}
+                        <ProtectedAmount placeholder="$ ••••••">
+                          {formatMoney(item.facturacion)}
+                        </ProtectedAmount>
                       </span>
                     </div>
                   </div>

@@ -26,6 +26,7 @@ import RecurringTripsScreen from './presentation/recurringTrips/RecurringTripsSc
 import { LiveMapScreen } from './presentation/map/LiveMapScreen';
 import SettingsScreen from './presentation/settings/SettingsScreen';
 import RefundClaimsScreen from './presentation/refundClaims/RefundClaimsScreen';
+import { VaultProtectedSection } from './presentation/security/components/VaultProtectedSection';
 
 
 function App() {
@@ -61,13 +62,43 @@ function App() {
             <Route path="/traslados-recurrentes" element={<RecurringTripsScreen />} />
             <Route path="/conductores" element={<DriversScreen />} />
             <Route path="/conductores/:id" element={<DriverDetailScreen />} />
-            <Route path="/retiros" element={<PayoutsScreen />} />
-            <Route path="/reclamos-reembolso" element={<RefundClaimsScreen />} />
+            <Route
+              path="/retiros"
+              element={
+                <VaultProtectedSection
+                  title="Retiros y billeteras"
+                  description="Esta sección expone saldos bancarios y permite aprobar o marcar pagos a conductores. Verificá tu identidad para continuar."
+                >
+                  <PayoutsScreen />
+                </VaultProtectedSection>
+              }
+            />
+            <Route
+              path="/reclamos-reembolso"
+              element={
+                <VaultProtectedSection
+                  title="Reclamos de reembolso"
+                  description="Esta sección permite ejecutar devoluciones en Mercado Pago y registrar reembolsos manuales. Verificá tu identidad para continuar."
+                >
+                  <RefundClaimsScreen />
+                </VaultProtectedSection>
+              }
+            />
             <Route path="/empresas" element={<CompaniesScreen />} />
             <Route path="/empresas/:companyId" element={<CompanyDetailScreen />} />
             <Route path="/pasajeros" element={<PassengersScreen />} />
             <Route path="/pasajeros/:id" element={<PassengerDetailScreen />} />
-            <Route path="/configuracion" element={<SettingsScreen />} />
+            <Route
+              path="/configuracion"
+              element={
+                <VaultProtectedSection
+                  title="Configuración y tarifas"
+                  description="Esta sección permite modificar tarifas, comisiones de Transfer Black y parámetros operativos críticos."
+                >
+                  <SettingsScreen />
+                </VaultProtectedSection>
+              }
+            />
           </Route>
         </Route>
         

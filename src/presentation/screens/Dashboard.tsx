@@ -15,6 +15,8 @@ import { CategoryBreakdownCard } from '../dashboard/components/CategoryBreakdown
 import { PendingApplicationsListCard } from '../dashboard/components/PendingApplicationsListCard';
 import { PendingPayoutsListCard } from '../dashboard/components/PendingPayoutsListCard';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
+import { ProtectedAmount } from '../security/components/ProtectedAmount';
+import { useSecurityVaultStore } from '../security/store/useSecurityVaultStore';
 
 const formatMoneyCompact = (amount: number) => {
   return new Intl.NumberFormat('es-AR', {
@@ -135,13 +137,17 @@ export default function Dashboard() {
 
   const [isManualTripOpen, setIsManualTripOpen] = useState(false);
 
+  const requestUnlock = useSecurityVaultStore((s) => s.requestUnlock);
+
   const handleExportCsv = () => {
     if (!data) return;
-    downloadCsv(
-      `dashboard-${periodo}-${fechaISODate}.csv`,
-      ['Franja', 'Completados', 'Cancelados'],
-      data.series.map((item) => [item.label, item.completados, item.cancelados]),
-    );
+    requestUnlock('Ingresá la clave operativa para exportar datos del dashboard en CSV.', () => {
+      downloadCsv(
+        `dashboard-${periodo}-${fechaISODate}.csv`,
+        ['Franja', 'Completados', 'Cancelados'],
+        data.series.map((item) => [item.label, item.completados, item.cancelados]),
+      );
+    });
   };
 
   return (
@@ -284,11 +290,13 @@ export default function Dashboard() {
               label="Facturación bruta" 
               value={
                 data?.facturacionBruta !== undefined ? (
-                  <AnimatedNumber 
-                    value={data.facturacionBruta} 
-                    prefix="$ " 
-                    decimals={2}
-                  />
+                  <ProtectedAmount>
+                    <AnimatedNumber 
+                      value={data.facturacionBruta} 
+                      prefix="$ " 
+                      decimals={2}
+                    />
+                  </ProtectedAmount>
                 ) : (
                   '-'
                 )
@@ -308,7 +316,12 @@ export default function Dashboard() {
                         {deltaFacturacion >= 0 ? `+${deltaFacturacion.toFixed(1)}%` : `${deltaFacturacion.toFixed(1)}%`}
                       </span>
                     )}
-                    <span>ticket medio {formatMoneyCompact(ticketMedio)}</span>
+                    <span>
+                      ticket medio{' '}
+                      <ProtectedAmount placeholder="$ ••••">
+                        {formatMoneyCompact(ticketMedio)}
+                      </ProtectedAmount>
+                    </span>
                   </div>
                 ) : undefined
               }
@@ -317,11 +330,13 @@ export default function Dashboard() {
               label="Ganancia Transfer Black" 
               value={
                 data?.comisionNeta !== undefined ? (
-                  <AnimatedNumber 
-                    value={data.comisionNeta} 
-                    prefix="$ " 
-                    decimals={2}
-                  />
+                  <ProtectedAmount>
+                    <AnimatedNumber 
+                      value={data.comisionNeta} 
+                      prefix="$ " 
+                      decimals={2}
+                    />
+                  </ProtectedAmount>
                 ) : (
                   '-'
                 )

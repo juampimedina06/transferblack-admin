@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { SosEmergencyBanner } from '../../notifications/components/SosEmergencyBanner';
+import { SecurityUnlockModal } from '../../security/components/SecurityUnlockModal';
 
 export const PrivateLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -25,6 +26,8 @@ export const PrivateLayout: React.FC = () => {
           <Outlet />
         </main>
       </div>
+
+      <SecurityUnlockModal />
     </div>
   );
 };

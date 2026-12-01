@@ -19,10 +19,12 @@ export const createManualTrip = async (input: {
   passengerUserId: string;
   origin: ScheduledTripPointFormValues;
   destination: ScheduledTripPointFormValues;
+  stops?: readonly ScheduledTripPointFormValues[];
 }): Promise<ManualTripResult> => {
   const { data } = await adminApi.post<{ data: ManualTripResult }>('/admin/trips', {
     passenger_user_id: input.passengerUserId,
     origin: toRoutePoint(input.origin),
+    ...(input.stops?.length ? { stops: input.stops.map(toRoutePoint) } : {}),
     destination: toRoutePoint(input.destination),
   });
   return data.data;

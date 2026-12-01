@@ -41,9 +41,9 @@ export const LandingNavbar: React.FC = () => {
             <img
               src={transferLogo}
               alt="Transfer Black"
-              width={38}
-              height={38}
-              className="h-8 sm:h-9 w-auto transition-transform duration-300 group-hover:scale-105 shrink-0"
+              width={56}
+              height={56}
+              className="h-11 sm:h-14 w-auto transition-transform duration-300 group-hover:scale-105 shrink-0"
             />
             <div className="flex flex-col">
               <span className="font-bold tracking-[0.14em] sm:tracking-[0.2em] text-xs sm:text-sm text-white leading-none whitespace-nowrap">

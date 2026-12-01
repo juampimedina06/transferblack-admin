@@ -95,24 +95,40 @@ export const CorporateSection: React.FC = () => {
               ))}
             </ol>
 
-            <div className="pt-4 flex flex-wrap items-center gap-4">
-              <a
-                href={buildWhatsAppUrl(
-                  corporateLine,
-                  'Hola, quiero registrar mi empresa en Transfer Black Empresas.',
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian text-sm font-bold hover:brightness-110 transition-all shadow-lg"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Registrar mi empresa</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
+            <div className="pt-4 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={buildWhatsAppUrl(
+                    corporateLine,
+                    'Hola, quiero saber más sobre Transfer Black para mi empresa.',
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-obsidian/25 dark:border-champagne-gold/50 bg-white dark:bg-white/5 text-obsidian dark:text-champagne-gold text-sm font-bold hover:bg-obsidian/5 dark:hover:bg-champagne-gold/10 transition-all"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Info</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
 
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                <a
+                  href={buildWhatsAppUrl(
+                    corporateLine,
+                    'Hola, quiero registrar mi empresa en Transfer Black Empresas.',
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian text-sm font-bold hover:brightness-110 transition-all shadow-lg"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Registrar mi empresa</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
+
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
                 Alta asistida en el día · Línea {WHATSAPP_LINES[1].displayPhone}
-              </span>
+              </p>
             </div>
           </RevealOnScroll>
         </div>

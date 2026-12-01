@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import heroSedanImg from '../../assets/landing/hero-sedan.jpg';
-import { useLandingStats } from '../auth/hooks/useLandingStats';
-import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { LandingNavbar } from './components/LandingNavbar';
 import { HeroActionWidget } from './components/HeroActionWidget';
 import { ServicesBentoGrid } from './components/ServicesBentoGrid';
@@ -31,15 +29,11 @@ const MARQUEE_ITEMS = [
 ] as const;
 
 export const LandingScreen: React.FC = () => {
-  const { data: landingStats } = useLandingStats();
   const [cookiePreferencesOpen, setCookiePreferencesOpen] = useState(false);
 
   useEffect(() => {
     document.title = 'Transfer Black · Movilidad Ejecutiva y Corporativa en Córdoba';
   }, []);
-
-  const activeDrivers = landingStats?.activeDrivers ?? 318;
-  const corporateCompanies = landingStats?.corporateCompanies ?? 24;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#FAFAFA] dark:bg-obsidian text-gray-900 dark:text-white font-montserrat transition-colors selection:bg-champagne-gold selection:text-obsidian">
@@ -86,34 +80,6 @@ export const LandingScreen: React.FC = () => {
                 <p className="text-sm sm:text-lg text-gray-300 leading-relaxed max-w-xl">
                   Traslados inmediatos, reservas al aeropuerto, cuentas corporativas por PIN y logística especial con conductores entrevistados presencialmente en Córdoba.
                 </p>
-
-                {/* Open Hairline KPI Strip (No cards) */}
-                <div className="pt-4 border-t border-white/15 grid grid-cols-3 gap-3 sm:gap-6 max-w-lg">
-                  <div>
-                    <div className="text-xl sm:text-3xl font-bold text-champagne-gold">
-                      <AnimatedNumber value={activeDrivers} />
-                    </div>
-                    <p className="text-[10px] sm:text-[11px] text-gray-400 uppercase tracking-wider mt-1">
-                      Conductores activos
-                    </p>
-                  </div>
-                  <div className="border-l border-white/15 pl-3 sm:pl-5">
-                    <div className="text-xl sm:text-3xl font-bold text-white">
-                      <AnimatedNumber value={corporateCompanies} />
-                    </div>
-                    <p className="text-[10px] sm:text-[11px] text-gray-400 uppercase tracking-wider mt-1">
-                      Cuentas empresas
-                    </p>
-                  </div>
-                  <div className="border-l border-white/15 pl-3 sm:pl-5">
-                    <div className="text-xl sm:text-3xl font-bold text-emerald-400">
-                      <AnimatedNumber value={7} />/7
-                    </div>
-                    <p className="text-[10px] sm:text-[11px] text-gray-400 uppercase tracking-wider mt-1">
-                      Controles + entrevista
-                    </p>
-                  </div>
-                </div>
 
                 {/* Trust micro-items */}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-300">

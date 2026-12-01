@@ -5,6 +5,7 @@ import { useUIStore } from '../../store/useUIStore';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { GlobalSearch } from './GlobalSearch';
 import { getPageTitle } from './pageTitles';
+import { NotificationBell } from '../../notifications/components/NotificationBell';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -28,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="h-16 bg-white/90 dark:bg-obsidian-card/90 backdrop-blur-xl border-b border-charcoal/15 dark:border-charcoal flex items-center justify-between px-4 lg:px-8 z-10 sticky top-0 transition-colors duration-200">
+    <header className="h-16 bg-white/90 dark:bg-obsidian-card/90 backdrop-blur-xl border-b border-charcoal/15 dark:border-charcoal flex items-center justify-between px-4 lg:px-8 z-30 sticky top-0 transition-colors duration-200">
       <div className="flex items-center gap-3">
         {/* Mobile menu trigger */}
         <button 
@@ -58,8 +59,11 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         </h1>
       </div>
 
-      <div className="flex items-center gap-3 lg:gap-5">
+      <div className="flex items-center gap-2 lg:gap-4">
         <GlobalSearch />
+
+        {/* Centro de Notificaciones Operativas */}
+        <NotificationBell />
 
         {/* Theme Toggle (Dark / Light) */}
         <button

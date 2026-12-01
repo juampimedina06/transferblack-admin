@@ -134,7 +134,7 @@ interface SpotlightSurfaceProps {
 export const SpotlightSurface: React.FC<SpotlightSurfaceProps> = ({
   children,
   className = '',
-  spotlightColor = 'rgba(212, 175, 55, 0.14)',
+  spotlightColor = 'rgba(223, 190, 106, 0.14)',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [coords, setCoords] = useState({ x: 0, y: 0, active: false });
@@ -179,13 +179,13 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({ items, classNa
 
   return (
     <div
-      className={`w-full overflow-hidden border-y border-gray-200 dark:border-white/10 bg-white dark:bg-[#0D0D10] py-4 select-none ${className}`}
+      className={`w-full overflow-hidden border-y border-charcoal/15 dark:border-charcoal bg-white dark:bg-obsidian-card py-4 select-none ${className}`}
       aria-label="Servicios y diferenciales de Transfer Black"
     >
       <div className="tb-marquee-track flex items-center gap-10">
         {duplicated.map((item, idx) => (
           <div key={`${item}-${idx}`} className="flex items-center gap-10 shrink-0">
-            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-gray-700 dark:text-gray-300 whitespace-nowrap">
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-obsidian/80 dark:text-ash whitespace-nowrap">
               {item}
             </span>
             <span className="w-1.5 h-1.5 rounded-full bg-champagne-gold shrink-0" />

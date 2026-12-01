@@ -33,7 +33,7 @@ export const CorporateSection: React.FC = () => {
   return (
     <section
       id="empresas"
-      className="relative bg-gray-100/70 dark:bg-[#0D0D11] border-y border-gray-200 dark:border-white/10 overflow-hidden transition-colors"
+      className="relative bg-white dark:bg-obsidian-card border-y border-charcoal/15 dark:border-charcoal overflow-hidden transition-colors"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* Left Column: Clean Full-Bleed Editorial Photography (no boxed overlays) */}
@@ -48,15 +48,15 @@ export const CorporateSection: React.FC = () => {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-obsidian/15"
+            className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-transparent to-obsidian/20"
           />
 
           {/* Minimal Editorial Signature Caption */}
-          <div className="absolute bottom-7 left-7 right-7 border-l-2 border-champagne-gold pl-4 text-white">
+          <div className="absolute bottom-7 left-7 right-7 border-l-2 border-champagne-gold pl-4 text-platinum">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-champagne-gold">
               Transfer Black Empresas
             </p>
-            <p className="text-sm text-gray-200 mt-1 max-w-sm">
+            <p className="text-sm text-platinum/90 mt-1 max-w-sm">
               Traslados corporativos con trazabilidad completa y cero rendiciones manuales.
             </p>
           </div>
@@ -69,25 +69,25 @@ export const CorporateSection: React.FC = () => {
               <ShinyText>Transfer Black Empresas</ShinyText>
             </p>
 
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight leading-[1.15]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian dark:text-platinum tracking-tight leading-[1.12]">
               Movilidad corporativa con control total para finanzas y RRHH.
             </h2>
 
-            <p className="text-base text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-base text-obsidian/70 dark:text-ash leading-relaxed">
               Reemplazá tickets sueltos y reintegros manuales por una cuenta empresarial pensada para equipos de Córdoba.
             </p>
 
-            <ol className="divide-y divide-gray-200 dark:divide-white/10 pt-2">
+            <ol className="divide-y divide-charcoal/15 dark:divide-charcoal pt-2">
               {CORPORATE_CAPABILITIES.map((cap) => (
                 <li key={cap.step} className="py-4 first:pt-2 last:pb-2 flex items-baseline gap-4">
-                  <span className="font-mono text-xs font-bold text-champagne-gold shrink-0">
+                  <span className="font-display text-xs font-bold text-champagne-gold shrink-0">
                     {cap.step}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-obsidian dark:text-platinum">
                       {cap.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-obsidian/70 dark:text-ash mt-1 leading-relaxed">
                       {cap.desc}
                     </p>
                   </div>
@@ -104,9 +104,9 @@ export const CorporateSection: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-obsidian/25 dark:border-champagne-gold/50 bg-white dark:bg-white/5 text-obsidian dark:text-champagne-gold text-sm font-bold hover:bg-obsidian/5 dark:hover:bg-champagne-gold/10 transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full tb-btn-rhodium text-sm font-bold transition-all"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <MessageCircle className="w-4 h-4 text-champagne-gold" />
                   <span>Info</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </a>
@@ -118,7 +118,7 @@ export const CorporateSection: React.FC = () => {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian text-sm font-bold hover:brightness-110 transition-all shadow-lg"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full tb-btn-electrum text-sm font-bold transition-all"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Registrar mi empresa</span>
@@ -126,7 +126,7 @@ export const CorporateSection: React.FC = () => {
                 </a>
               </div>
 
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              <p className="text-xs font-medium text-ash-muted dark:text-ash">
                 Alta asistida en el día · Línea {WHATSAPP_LINES[1].displayPhone}
               </p>
             </div>

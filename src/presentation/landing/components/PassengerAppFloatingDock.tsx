@@ -81,22 +81,22 @@ export const PassengerAppFloatingDock: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-obsidian text-white border border-white/15 shadow-xl hover:border-white/35 transition-colors cursor-pointer"
+          className="flex items-center gap-2.5 px-4 py-2.5 rounded-full tb-mineral-surface tb-mineral-surface-gold text-platinum shadow-xl hover:border-champagne-gold/60 transition-colors cursor-pointer"
           aria-label="Mostrar descarga de la app de pasajero"
         >
-          <QrCode className="w-4 h-4 text-white/85" />
+          <QrCode className="w-4 h-4 text-champagne-gold" />
           <span className="text-xs font-semibold tracking-wide">Descargar app</span>
         </button>
       ) : (
-        <div className="w-64 lg:w-80 rounded-2xl bg-obsidian text-white border border-white/15 shadow-2xl p-3.5 lg:p-4 transition-all">
+        <div className="w-64 lg:w-80 rounded-2xl tb-mineral-surface tb-mineral-surface-gold text-platinum shadow-2xl p-3.5 lg:p-4 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] lg:text-xs font-semibold text-gray-300 tracking-wide">
+            <span className="text-[11px] lg:text-xs font-bold uppercase tracking-[0.14em] text-champagne-gold">
               App Pasajero
             </span>
             <button
               type="button"
               onClick={() => setIsMinimized(true)}
-              className="p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="p-1 rounded-md text-ash hover:text-platinum hover:bg-mineral-field transition-colors cursor-pointer"
               aria-label="Minimizar descarga"
               title="Minimizar"
             >
@@ -105,12 +105,12 @@ export const PassengerAppFloatingDock: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 lg:gap-4">
-            <div className="shrink-0 p-1 lg:p-1.5 rounded-lg bg-white">
+            <div className="shrink-0 p-1 lg:p-1.5 rounded-xl bg-white ring-1 ring-champagne-gold/30">
               <PassengerQrSvg />
             </div>
 
             <div className="flex-1 min-w-0 space-y-2 lg:space-y-2.5">
-              <p className="text-[11px] lg:text-xs text-gray-300 leading-snug">
+              <p className="text-[11px] lg:text-xs text-ash leading-snug">
                 Escaneá el QR o descargá en tu tienda.
               </p>
               <div className="flex flex-col gap-1.5">
@@ -118,7 +118,7 @@ export const PassengerAppFloatingDock: React.FC = () => {
                   href={APP_DOWNLOAD_LINKS.passengerAndroidUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-center py-1.5 lg:py-2 px-2.5 rounded-lg bg-white text-obsidian text-[11px] lg:text-xs font-semibold hover:bg-gray-200 transition-colors"
+                  className="text-center py-1.5 lg:py-2 px-2.5 rounded-full tb-btn-electrum text-[11px] lg:text-xs font-bold transition-all"
                 >
                   Google Play
                 </a>
@@ -126,7 +126,7 @@ export const PassengerAppFloatingDock: React.FC = () => {
                   href={APP_DOWNLOAD_LINKS.passengerIosUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-center py-1.5 lg:py-2 px-2.5 rounded-lg bg-white/10 text-white text-[11px] lg:text-xs font-medium hover:bg-white/20 transition-colors"
+                  className="text-center py-1.5 lg:py-2 px-2.5 rounded-full tb-btn-rhodium-dark text-[11px] lg:text-xs font-semibold hover:border-champagne-gold/55 transition-colors"
                 >
                   App Store
                 </a>

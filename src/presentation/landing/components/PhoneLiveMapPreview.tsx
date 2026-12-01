@@ -60,9 +60,9 @@ export const PhoneLiveMapPreview: React.FC<PhoneLiveMapPreviewProps> = ({
             </feMerge>
           </filter>
           <linearGradient id="tb-map-route" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#D4AF37" />
-            <stop offset="70%" stopColor="#F5D77A" />
-            <stop offset="100%" stopColor="#10B981" />
+            <stop offset="0%" stopColor="#DFBE6A" />
+            <stop offset="70%" stopColor="#F3E5AB" />
+            <stop offset="100%" stopColor="#34D399" />
           </linearGradient>
         </defs>
 
@@ -190,15 +190,15 @@ export const PhoneLiveMapPreview: React.FC<PhoneLiveMapPreviewProps> = ({
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/80 via-black/35 to-transparent"
       />
-      {/* Soft bottom fade into the native Bottom Sheet */}
+      {/* Soft bottom fade into the native Mineral Bottom Sheet */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#0D0D11] to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#201D28] to-transparent"
       />
 
       {/* Minimal Floating ETA Chip on Map */}
       <div className="absolute top-12 right-4 pointer-events-none">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian/88 backdrop-blur-md border border-white/15 text-[10.5px] font-bold text-white shadow-lg">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian-glass backdrop-blur-md border border-charcoal text-[10.5px] font-bold text-platinum shadow-lg">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           ~{estimatedMinutes} min
         </span>

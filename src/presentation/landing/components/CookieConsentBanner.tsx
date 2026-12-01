@@ -89,13 +89,13 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
         <div
           role="region"
           aria-label="Aviso de privacidad y cookies"
-          className="fixed bottom-16 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-sm z-40 rounded-xl bg-white dark:bg-obsidian border border-gray-200 dark:border-white/15 shadow-xl p-4 transition-all"
+          className="fixed bottom-16 left-4 right-4 sm:bottom-5 sm:left-5 sm:right-auto sm:max-w-sm z-40 rounded-2xl bg-white dark:bg-obsidian-card border border-charcoal/15 dark:border-charcoal shadow-xl p-4 transition-all"
         >
-          <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+          <p className="text-xs text-obsidian/75 dark:text-ash leading-relaxed">
             Usamos cookies esenciales y opcionales conforme a la Ley 25.326.{' '}
             <Link
               to="/privacidad"
-              className="text-gray-900 dark:text-white underline underline-offset-2 font-medium"
+              className="text-obsidian dark:text-champagne-gold underline underline-offset-2 font-semibold"
             >
               Privacidad
             </Link>
@@ -105,21 +105,21 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
             <button
               type="button"
               onClick={() => saveConsent(true, true)}
-              className="px-3.5 py-1.5 rounded-lg bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full tb-btn-electrum text-xs font-bold transition-all cursor-pointer"
             >
               Aceptar
             </button>
             <button
               type="button"
               onClick={() => saveConsent(false, false)}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/15 text-gray-700 dark:text-gray-300 text-xs font-medium hover:bg-gray-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full tb-btn-rhodium text-xs font-semibold transition-colors cursor-pointer"
             >
               Esenciales
             </button>
             <button
               type="button"
               onClick={() => setIsModalOpen(true)}
-              className="ml-auto text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer"
+              className="ml-auto text-xs font-medium text-ash-muted dark:text-ash hover:text-obsidian dark:hover:text-platinum transition-colors cursor-pointer"
             >
               Configurar
             </button>
@@ -138,39 +138,39 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl bg-white dark:bg-obsidian border border-gray-200 dark:border-white/15 shadow-2xl overflow-hidden"
+            className="w-full max-w-md rounded-2xl bg-white dark:bg-obsidian-card border border-charcoal/15 dark:border-charcoal shadow-2xl overflow-hidden"
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-white/10">
-              <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-charcoal/10 dark:border-charcoal">
+              <h3 className="font-display text-sm font-bold text-obsidian dark:text-platinum">
                 Preferencias de cookies
               </h3>
               <button
                 type="button"
                 onClick={closeModal}
                 aria-label="Cerrar preferencias de cookies"
-                className="p-1 rounded-md text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer"
+                className="p-1 rounded-md text-ash hover:text-obsidian dark:hover:text-platinum cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-5 space-y-4">
-              <div className="flex items-start justify-between gap-4 pb-3.5 border-b border-gray-100 dark:border-white/10">
+              <div className="flex items-start justify-between gap-4 pb-3.5 border-b border-charcoal/10 dark:border-charcoal">
                 <div>
-                  <p className="text-xs font-semibold text-gray-900 dark:text-white">Esenciales</p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs font-semibold text-obsidian dark:text-platinum">Esenciales</p>
+                  <p className="text-[11px] text-ash-muted dark:text-ash mt-0.5">
                     Necesarias para seguridad y seguimiento de viajes.
                   </p>
                 </div>
-                <span className="text-[11px] font-medium text-gray-500 dark:text-gray-400 shrink-0">
+                <span className="text-[11px] font-semibold text-champagne-gold shrink-0">
                   Siempre activas
                 </span>
               </div>
 
-              <label className="flex items-start justify-between gap-4 pb-3.5 border-b border-gray-100 dark:border-white/10 cursor-pointer">
+              <label className="flex items-start justify-between gap-4 pb-3.5 border-b border-charcoal/10 dark:border-charcoal cursor-pointer">
                 <div>
-                  <p className="text-xs font-semibold text-gray-900 dark:text-white">Preferencias</p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs font-semibold text-obsidian dark:text-platinum">Preferencias</p>
+                  <p className="text-[11px] text-ash-muted dark:text-ash mt-0.5">
                     Recuerdan tu tema visual (claro u oscuro).
                   </p>
                 </div>
@@ -178,14 +178,14 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
                   type="checkbox"
                   checked={preferencesEnabled}
                   onChange={(e) => setPreferencesEnabled(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-obsidian dark:accent-white cursor-pointer"
+                  className="mt-0.5 h-4 w-4 accent-champagne-gold cursor-pointer"
                 />
               </label>
 
               <label className="flex items-start justify-between gap-4 cursor-pointer">
                 <div>
-                  <p className="text-xs font-semibold text-gray-900 dark:text-white">Medición</p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs font-semibold text-obsidian dark:text-platinum">Medición</p>
+                  <p className="text-[11px] text-ash-muted dark:text-ash mt-0.5">
                     Ayudan a mejorar rendimiento y experiencia.
                   </p>
                 </div>
@@ -193,23 +193,23 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
                   type="checkbox"
                   checked={analyticsEnabled}
                   onChange={(e) => setAnalyticsEnabled(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-obsidian dark:accent-white cursor-pointer"
+                  className="mt-0.5 h-4 w-4 accent-champagne-gold cursor-pointer"
                 />
               </label>
             </div>
 
-            <div className="px-5 py-3.5 border-t border-gray-100 dark:border-white/10 flex items-center justify-end gap-2">
+            <div className="px-5 py-3.5 border-t border-charcoal/10 dark:border-charcoal flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => saveConsent(false, false)}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full tb-btn-rhodium text-xs font-semibold transition-colors cursor-pointer"
               >
                 Solo esenciales
               </button>
               <button
                 type="button"
                 onClick={() => saveConsent(preferencesEnabled, analyticsEnabled)}
-                className="px-4 py-1.5 rounded-lg bg-obsidian dark:bg-white text-white dark:text-obsidian text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                className="px-4 py-1.5 rounded-full tb-btn-electrum text-xs font-bold transition-all cursor-pointer"
               >
                 Guardar
               </button>

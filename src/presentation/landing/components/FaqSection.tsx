@@ -12,13 +12,13 @@ export const FaqSection: React.FC = () => {
         <p className="text-xs font-bold uppercase tracking-[0.22em] text-champagne-gold mb-3">
           <ShinyText>Preguntas Frecuentes</ShinyText>
         </p>
-        <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white tracking-tight">
+        <h2 className="font-display text-3xl sm:text-4xl font-bold text-obsidian dark:text-platinum tracking-tight">
           Respuestas claras antes de tu próximo viaje
         </h2>
       </RevealOnScroll>
 
       {/* Open Hairline Accordion (no nested cards) */}
-      <div className="divide-y divide-gray-200 dark:divide-white/10 border-y border-gray-200 dark:border-white/10">
+      <div className="divide-y divide-charcoal/15 dark:divide-charcoal border-y border-charcoal/15 dark:border-charcoal">
         {LANDING_FAQS.map((item) => {
           const isOpen = openId === item.id;
           return (
@@ -29,7 +29,7 @@ export const FaqSection: React.FC = () => {
                 onClick={() => setOpenId(isOpen ? null : item.id)}
                 className="w-full flex items-center justify-between gap-6 py-6 text-left cursor-pointer group"
               >
-                <span className="text-base sm:text-lg font-bold text-gray-900 dark:text-white group-hover:text-champagne-gold transition-colors">
+                <span className="text-base sm:text-lg font-bold text-obsidian dark:text-platinum group-hover:text-champagne-gold transition-colors">
                   {item.question}
                 </span>
                 <ChevronDown
@@ -39,7 +39,7 @@ export const FaqSection: React.FC = () => {
                 />
               </button>
               {isOpen && (
-                <div className="pb-6 pr-8 text-sm sm:text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+                <div className="pb-6 pr-8 text-sm sm:text-base text-obsidian/75 dark:text-ash leading-relaxed">
                   <p>{item.answer}</p>
                 </div>
               )}

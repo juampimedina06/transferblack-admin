@@ -12,12 +12,12 @@ interface LandingFooterProps {
 
 export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePreferences }) => {
   return (
-    <footer className="relative bg-obsidian text-gray-400 border-t border-white/10 overflow-hidden">
+    <footer className="relative bg-obsidian text-ash border-t border-charcoal overflow-hidden">
       {/* Pre-Footer Monumental Editorial CTA Band */}
-      <div className="border-b border-white/10 relative">
+      <div className="border-b border-charcoal relative tb-mineral-sheet">
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none absolute -right-10 -bottom-12 text-[120px] sm:text-[180px] font-bold tracking-widest text-white/[0.025] leading-none whitespace-nowrap"
+          className="pointer-events-none select-none font-display absolute -right-10 -bottom-12 text-[120px] sm:text-[180px] font-bold tracking-widest text-platinum/[0.03] leading-none whitespace-nowrap"
         >
           TRANSFER BLACK
         </div>
@@ -27,10 +27,10 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
             <p className="text-xs font-bold uppercase tracking-[0.22em] mb-3">
               <ShinyText>Movilidad Ejecutiva en Córdoba</ShinyText>
             </p>
-            <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.1]">
+            <h2 className="font-display text-3xl sm:text-5xl font-bold text-platinum tracking-tight leading-[1.08]">
               Tu próximo traslado empieza hoy.
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-gray-400">
+            <p className="mt-3 text-sm sm:text-base text-ash">
               Descargá Transfer Black Pasajero o coordiná una cuenta corporativa directo con nuestro equipo local.
             </p>
           </div>
@@ -40,7 +40,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
               href={APP_DOWNLOAD_LINKS.passengerAndroidUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-champagne-gold text-obsidian text-sm font-bold hover:brightness-110 transition-all shadow-[0_0_28px_rgba(212,175,55,0.28)]"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full tb-btn-electrum text-sm font-bold transition-all"
             >
               <span>Descargar App Pasajero</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -52,7 +52,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/20 text-white hover:border-champagne-gold hover:text-champagne-gold text-sm font-semibold transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full tb-btn-rhodium-dark hover:border-champagne-gold hover:text-champagne-gold text-sm font-semibold transition-all"
             >
               <MessageCircle className="w-4 h-4 text-emerald-400" />
               <span>Hablar con Empresas</span>
@@ -63,19 +63,19 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
 
       {/* Main Directory Columns */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-28 sm:pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-white/10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-charcoal">
           {/* Brand & Legal Entity */}
           <div className="lg:col-span-5 space-y-5">
             <div className="flex items-center gap-3">
               <img
                 src={transferLogo}
                 alt="Transfer Black"
-                width={40}
-                height={40}
-                className="h-10 w-auto"
+                width={44}
+                height={44}
+                className="h-11 w-auto"
               />
               <div>
-                <span className="block font-bold tracking-[0.22em] text-base text-white">
+                <span className="block font-display font-bold tracking-[0.2em] text-base text-platinum">
                   TRANSFER BLACK
                 </span>
                 <span className="block text-[10.5px] uppercase tracking-[0.18em] text-champagne-gold">
@@ -84,11 +84,11 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
               </div>
             </div>
 
-            <p className="text-xs text-gray-400 leading-relaxed max-w-md">
+            <p className="text-xs text-ash leading-relaxed max-w-md">
               Plataforma tecnológica de intermediación para traslados ejecutivos, reservas programadas, cuentas corporativas y logística especial en Córdoba Capital y Gran Córdoba.
             </p>
 
-            <div className="space-y-2 text-xs text-gray-300">
+            <div className="space-y-2 text-xs text-platinum/90">
               <p className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-champagne-gold shrink-0" />
                 <span>{LEGAL_ENTITY.address}</span>
@@ -114,7 +114,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full tb-mineral-surface hover:border-champagne-gold/60 text-xs font-semibold text-platinum transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
                   <span>{line.displayPhone}</span>
@@ -125,7 +125,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
 
           {/* Col: Movilidad */}
           <div className="lg:col-span-2 space-y-3.5 text-xs">
-            <h3 className="font-bold uppercase tracking-[0.16em] text-white">Movilidad</h3>
+            <h3 className="font-display font-bold uppercase tracking-[0.16em] text-platinum">Movilidad</h3>
             <ul className="space-y-2.5">
               <li>
                 <a href="#viajar" className="hover:text-champagne-gold transition-colors">
@@ -157,7 +157,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
 
           {/* Col: Aplicaciones */}
           <div className="lg:col-span-2 space-y-3.5 text-xs">
-            <h3 className="font-bold uppercase tracking-[0.16em] text-white">Aplicaciones</h3>
+            <h3 className="font-display font-bold uppercase tracking-[0.16em] text-platinum">Aplicaciones</h3>
             <ul className="space-y-2.5">
               <li>
                 <a
@@ -194,7 +194,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
 
           {/* Col: Legales y Privacidad */}
           <div className="lg:col-span-3 space-y-3.5 text-xs">
-            <h3 className="font-bold uppercase tracking-[0.16em] text-white">
+            <h3 className="font-display font-bold uppercase tracking-[0.16em] text-platinum">
               Legales y Privacidad
             </h3>
             <ul className="space-y-2.5">
@@ -247,7 +247,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({ onOpenCookiePrefer
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ash-muted">
           <p>
             © {new Date().getFullYear()} {LEGAL_ENTITY.businessName}. Todos los derechos reservados.
           </p>

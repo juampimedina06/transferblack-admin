@@ -36,14 +36,14 @@ export const LandingScreen: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#FAFAFA] dark:bg-obsidian text-gray-900 dark:text-white font-montserrat transition-colors selection:bg-champagne-gold selection:text-obsidian">
+    <div className="min-h-screen overflow-x-clip bg-platinum dark:bg-obsidian text-obsidian dark:text-platinum font-montserrat transition-colors selection:bg-champagne-gold selection:text-obsidian">
       <LandingNavbar />
 
       <main>
         {/* FULL-BLEED CINEMATIC HERO WITH REAL EDITORIAL PHOTOGRAPHY */}
         <section
           id="viajar"
-          className="relative min-h-[88vh] lg:min-h-[92vh] flex items-center bg-obsidian text-white overflow-hidden pt-20 pb-14 sm:pt-28 sm:pb-24"
+          className="relative min-h-[88vh] lg:min-h-[92vh] flex items-center bg-obsidian text-platinum overflow-hidden pt-20 pb-14 sm:pt-28 sm:pb-24"
         >
           {/* Background Photo + Cinematic Obsidian Gradient */}
           <img
@@ -55,40 +55,41 @@ export const LandingScreen: React.FC = () => {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/88 to-obsidian/55"
+            className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/90 to-obsidian/55"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/60"
+            className="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-obsidian/65"
           />
 
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-              {/* Left Column: Open Editorial Typography + Live KPIs (No boxed card) */}
+              {/* Left Column: Open Editorial Typography (No boxed card) */}
               <div className="lg:col-span-6 space-y-5 sm:space-y-7">
-                <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] sm:tracking-[0.24em]">
+                <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tb-mineral-surface tb-mineral-surface-gold text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.2em] sm:tracking-[0.22em]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-champagne-gold shrink-0" />
                   <ShinyText>Movilidad Ejecutiva y Corporativa · Córdoba</ShinyText>
                 </p>
 
-                <h1 className="text-3xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-white leading-[1.1]">
+                <h1 className="font-display text-3xl sm:text-5xl xl:text-[56px] font-bold tracking-tight text-platinum leading-[1.08]">
                   <BlurText
                     text="Movete con prioridad. Viajá con estándar ejecutivo."
                     highlightWords={['prioridad', 'estándar', 'ejecutivo']}
                   />
                 </h1>
 
-                <p className="text-sm sm:text-lg text-gray-300 leading-relaxed max-w-xl">
+                <p className="text-sm sm:text-lg text-ash leading-relaxed max-w-xl">
                   Traslados inmediatos, reservas al aeropuerto, cuentas corporativas por PIN y logística especial con conductores entrevistados presencialmente en Córdoba.
                 </p>
 
                 {/* Trust micro-items */}
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-gray-300">
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-platinum">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-mineral/90 border border-emerald-400/35 text-emerald-300 font-semibold">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                     Sin altas automáticas: entrevista en persona
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <ShieldCheck className="w-4 h-4 text-champagne-gold" />
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full tb-mineral-surface text-platinum font-semibold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-champagne-gold" />
                     Auditoría Ordenanza 13.549
                   </span>
                 </div>

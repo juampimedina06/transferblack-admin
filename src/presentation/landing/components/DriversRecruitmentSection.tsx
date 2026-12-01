@@ -32,7 +32,7 @@ export const DriversRecruitmentSection: React.FC = () => {
   return (
     <section
       id="conductores"
-      className="relative bg-obsidian text-white border-t border-white/10 overflow-hidden"
+      className="relative bg-obsidian text-platinum border-t border-charcoal overflow-hidden"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
         {/* Left Column: Open Editorial Driver Pitch */}
@@ -42,23 +42,23 @@ export const DriversRecruitmentSection: React.FC = () => {
               <ShinyText>Para Conductores Profesionales</ShinyText>
             </p>
 
-            <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.15]">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-platinum tracking-tight leading-[1.12]">
               Manejá con reglas claras y comisiones siempre visibles.
             </h2>
 
-            <p className="text-base text-gray-300 leading-relaxed">
+            <p className="text-base text-ash leading-relaxed">
               En Transfer Black cuidamos a quienes trabajan todos los días en la calle: transparencia total en cada liquidación, pasajeros verificados y soporte humano en Córdoba.
             </p>
 
-            <ol className="divide-y divide-white/10 pt-2">
+            <ol className="divide-y divide-charcoal pt-2">
               {DRIVER_PILLARS.map((item) => (
                 <li key={item.step} className="py-4 first:pt-2 last:pb-2 flex items-baseline gap-4">
-                  <span className="font-mono text-xs font-bold text-champagne-gold shrink-0">
+                  <span className="font-display text-xs font-bold text-champagne-gold shrink-0">
                     {item.step}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                    <p className="text-xs sm:text-sm text-gray-400 mt-1 leading-relaxed">
+                    <h3 className="text-sm font-bold text-platinum">{item.title}</h3>
+                    <p className="text-xs sm:text-sm text-ash mt-1 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
@@ -71,7 +71,7 @@ export const DriversRecruitmentSection: React.FC = () => {
                 href={APP_DOWNLOAD_LINKS.driverAndroidUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-champagne-gold text-obsidian text-sm font-bold hover:brightness-110 transition-all shadow-[0_0_28px_rgba(212,175,55,0.28)]"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full tb-btn-electrum text-sm font-bold transition-all"
               >
                 <span>Postularme en App Conductor</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -79,7 +79,7 @@ export const DriversRecruitmentSection: React.FC = () => {
 
               <Link
                 to="/terminos-conductores"
-                className="text-xs font-semibold text-gray-300 hover:text-champagne-gold underline underline-offset-4 transition-colors"
+                className="text-xs font-semibold text-ash hover:text-champagne-gold underline underline-offset-4 transition-colors"
               >
                 Requisitos y términos de conductores
               </Link>
@@ -99,15 +99,15 @@ export const DriversRecruitmentSection: React.FC = () => {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-obsidian/15 lg:bg-gradient-to-r lg:from-obsidian/65 lg:via-transparent lg:to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-transparent to-obsidian/20 lg:bg-gradient-to-r lg:from-obsidian/70 lg:via-transparent lg:to-transparent"
           />
 
           {/* Minimal Editorial Signature Caption */}
-          <div className="absolute bottom-7 left-7 right-7 border-l-2 border-champagne-gold pl-4 text-white">
+          <div className="absolute bottom-7 left-7 right-7 border-l-2 border-champagne-gold pl-4 text-platinum">
             <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-champagne-gold">
               Transfer Black Conductor
             </p>
-            <p className="text-sm text-gray-200 mt-1 max-w-sm">
+            <p className="text-sm text-platinum/90 mt-1 max-w-sm">
               Desglose exacto de tarifa, comisión de la empresa y ganancia neta en cada viaje.
             </p>
           </div>

@@ -6,6 +6,7 @@ import { DocumentCard } from './components/DriverDetail/DocumentCard';
 import { RejectionModal } from './components/DriverDetail/RejectionModal';
 import { GracePeriodModal } from './components/DriverDetail/GracePeriodModal';
 import { DriverWalletCard } from './components/DriverDetail/DriverWalletCard';
+import { DriverReviewsCard } from './components/DriverDetail/DriverReviewsCard';
 import { ArrowLeft, Calendar, CalendarClock, MapPin, AlertTriangle, Check, X, Lock, CheckCircle2, Sparkles, Clock } from 'lucide-react';
 import { format, differenceInYears, isAfter, isBefore } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -305,6 +306,8 @@ export const DriverDetailScreen: React.FC = () => {
               </div>
             </div>
           </div>
+
+          <DriverReviewsCard key={driverProfile.id} driverId={driverProfile.id} />
 
           {/* Documentación Personal */}
           <Card>

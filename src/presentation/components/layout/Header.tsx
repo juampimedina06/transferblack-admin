@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="h-16 bg-white/90 dark:bg-obsidian-card/90 backdrop-blur-xl border-b border-charcoal/15 dark:border-charcoal flex items-center justify-between px-4 lg:px-8 z-10 sticky top-0 transition-colors duration-200">
+    <header className="h-16 bg-white/90 dark:bg-obsidian-card/90 backdrop-blur-xl border-b border-charcoal/15 dark:border-charcoal flex items-center justify-between px-4 lg:px-8 z-30 sticky top-0 transition-colors duration-200">
       <div className="flex items-center gap-3">
         {/* Mobile menu trigger */}
         <button 

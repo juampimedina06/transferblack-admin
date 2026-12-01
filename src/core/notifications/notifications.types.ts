@@ -6,6 +6,16 @@ export type NotificationFilterTab = 'all' | 'critical' | 'operations' | 'queues'
 
 export type NotificationSoundLevel = 'sos' | 'critical' | 'info';
 
+export type NotificationKind =
+  | 'sos'
+  | 'gps'
+  | 'scheduled'
+  | 'payment'
+  | 'refund'
+  | 'trip'
+  | 'payout'
+  | 'driver';
+
 export const OPERATIONAL_ALERT_TYPES = [
   'trip_search_timeout',
   'active_trip_gps_stale',
@@ -50,6 +60,8 @@ export interface AdminNotification {
   id: string;
   priority: NotificationPriority;
   category: NotificationCategory;
+  kind: NotificationKind;
+  badgeLabel: string;
   title: string;
   description: string;
   createdAt: string;
@@ -61,44 +73,66 @@ export interface AdminNotification {
 
 export const OPERATIONAL_ALERT_COPY: Record<
   OperationalAlertType,
-  { title: string; fallbackDescription: string; route: (tripId: string | null) => string }
+  {
+    kind: NotificationKind;
+    badgeLabel: string;
+    title: string;
+    fallbackDescription: string;
+    route: (tripId: string | null) => string;
+  }
 > = {
   active_trip_gps_stale: {
+    kind: 'gps',
+    badgeLabel: 'GPS',
     title: 'Viaje en curso sin señal GPS',
     fallbackDescription: 'El conductor dejó de reportar ubicación durante un viaje activo.',
     route: (tripId) => (tripId ? `/viajes?tripId=${tripId}` : '/mapa'),
   },
   scheduled_trip_unaccepted: {
+    kind: 'scheduled',
+    badgeLabel: 'Reservado',
     title: 'Viaje reservado sin chofer',
     fallbackDescription: 'Ningún conductor aceptó la reserva cerca de la hora de retiro.',
     route: () => '/viajes-reservados',
   },
   scheduled_trip_unpaid: {
+    kind: 'payment',
+    badgeLabel: 'Cobro',
     title: 'Viaje reservado sin cobrar',
     fallbackDescription: 'Llegó la hora de activación y el pago todavía no fue confirmado.',
     route: () => '/viajes-reservados',
   },
   scheduled_trip_duplicate_payment: {
+    kind: 'payment',
+    badgeLabel: 'Cobro duplicado',
     title: 'Cobro duplicado en Mercado Pago',
     fallbackDescription: 'Se registró un pago duplicado en un viaje reservado; requiere reembolso manual.',
     route: () => '/reclamos-reembolso',
   },
   scheduled_trip_cancelled_refund_due: {
+    kind: 'refund',
+    badgeLabel: 'Reembolso',
     title: 'Reservado cancelado: reembolso pendiente',
     fallbackDescription: 'El viaje prepago fue cancelado y queda pendiente la devolución manual.',
     route: () => '/reclamos-reembolso',
   },
   trip_search_timeout: {
+    kind: 'trip',
+    badgeLabel: 'Despacho',
     title: 'Viaje estancado buscando chofer',
     fallbackDescription: 'Un pedido inmediato lleva demasiado tiempo sin conductor asignado.',
     route: (tripId) => (tripId ? `/viajes?tripId=${tripId}` : '/viajes'),
   },
   scheduled_trip_driver_unavailable: {
+    kind: 'scheduled',
+    badgeLabel: 'Reservado',
     title: 'Chofer reservado no disponible',
     fallbackDescription: 'El viaje pasó a búsqueda automática porque el chofer asignado no está disponible.',
     route: () => '/viajes-reservados',
   },
   consecutive_cancellations: {
+    kind: 'trip',
+    badgeLabel: 'Cancelaciones',
     title: 'Cancelaciones consecutivas detectadas',
     fallbackDescription: 'Un actor encadenó varias cancelaciones seguidas y requiere revisión.',
     route: (tripId) => (tripId ? `/viajes?tripId=${tripId}` : '/viajes'),

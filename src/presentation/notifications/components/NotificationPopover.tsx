@@ -93,10 +93,10 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
     <div
       role="dialog"
       aria-label="Centro de notificaciones operativas"
-      className="absolute right-0 mt-2.5 w-96 max-w-[calc(100vw-1.5rem)] rounded-2xl tb-admin-card shadow-2xl z-50 overflow-hidden"
+      className="absolute right-0 top-full mt-2.5 w-[440px] max-w-[calc(100vw-2rem)] rounded-2xl tb-admin-card shadow-2xl z-50 overflow-hidden flex flex-col max-h-[min(600px,calc(100vh-5.5rem))]"
     >
       {/* Cabecera */}
-      <div className="px-4 py-3.5 border-b border-charcoal/10 dark:border-charcoal flex items-center justify-between gap-2">
+      <div className="px-4 py-3.5 border-b border-charcoal/10 dark:border-charcoal flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2">
           <h2 className="font-display text-sm font-bold text-obsidian dark:text-platinum">
             Notificaciones
@@ -183,7 +183,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
       )}
 
       {/* Filtros */}
-      <div className="px-3 py-2 border-b border-charcoal/10 dark:border-charcoal flex items-center gap-1 overflow-x-auto">
+      <div className="px-4 py-2.5 border-b border-charcoal/10 dark:border-charcoal flex items-center gap-1.5 overflow-x-auto shrink-0">
         {FILTER_TABS.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -204,7 +204,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
       </div>
 
       {/* Lista */}
-      <div className="max-h-[420px] overflow-y-auto">
+      <div className="flex-1 overflow-y-auto min-h-0">
         {filtered.length === 0 ? (
           <div className="py-12 px-6 text-center space-y-2">
             <div className="w-10 h-10 rounded-full bg-charcoal/5 dark:bg-mineral-field border border-charcoal/10 dark:border-charcoal flex items-center justify-center mx-auto text-ash-muted dark:text-ash">

@@ -23,6 +23,7 @@ interface NotificationPopoverProps {
   readSet: Set<string>;
   onSelect: (notification: AdminNotification) => void;
   onResolveAlert: (alertId: string, note: string) => Promise<unknown>;
+  onResolveSos: (sosEventId: string, note: string) => Promise<unknown>;
   onClose: () => void;
 }
 
@@ -38,6 +39,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   readSet,
   onSelect,
   onResolveAlert,
+  onResolveSos,
 }) => {
   const [activeTab, setActiveTab] = useState<NotificationFilterTab>('all');
   const [soundTested, setSoundTested] = useState(false);
@@ -47,7 +49,6 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   const toggleMuted = useNotificationsStore((state) => state.toggleMuted);
   const setDesktopEnabled = useNotificationsStore((state) => state.setDesktopEnabled);
   const markAllRead = useNotificationsStore((state) => state.markAllRead);
-  const acknowledgeSosAlert = useNotificationsStore((state) => state.acknowledgeSosAlert);
 
   const filtered = useMemo(() => {
     switch (activeTab) {
@@ -225,7 +226,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
               isRead={readSet.has(item.id) && item.priority !== 'P0'}
               onSelect={onSelect}
               onResolveAlert={onResolveAlert}
-              onAcknowledgeSos={acknowledgeSosAlert}
+              onResolveSos={onResolveSos}
             />
           ))
         )}

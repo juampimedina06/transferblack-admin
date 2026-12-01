@@ -17,6 +17,7 @@ export const NotificationBell: React.FC = () => {
     hasCriticalUnread,
     readSet,
     resolveAlert,
+    resolveSos,
   } = useAdminNotifications();
 
   const muted = useNotificationsStore((state) => state.muted);
@@ -105,6 +106,7 @@ export const NotificationBell: React.FC = () => {
           readSet={readSet}
           onSelect={handleSelect}
           onResolveAlert={(alertId, note) => resolveAlert({ alertId, note })}
+          onResolveSos={(sosEventId, note) => resolveSos({ sosEventId, note })}
           onClose={() => setIsOpen(false)}
         />
       )}

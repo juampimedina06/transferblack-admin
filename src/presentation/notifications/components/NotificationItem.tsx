@@ -24,7 +24,7 @@ interface NotificationItemProps {
   isRead: boolean;
   onSelect: (notification: AdminNotification) => void;
   onResolveAlert?: (alertId: string, note: string) => Promise<unknown>;
-  onAcknowledgeSos?: (sosEventId: string) => void;
+  onResolveSos?: (sosEventId: string, note: string) => Promise<unknown>;
 }
 
 function formatRelativeTime(isoDate: string): string {
@@ -46,12 +46,67 @@ const KIND_ICON: Record<NotificationKind, React.ElementType> = {
   driver: UserPlus,
 };
 
+/** Paleta distintiva por categoría (soporte modo claro y oscuro). */
+const KIND_STYLES: Record<
+  NotificationKind,
+  { bar: string; badge: string; dot: string; unreadBg: string }
+> = {
+  sos: {
+    bar: 'bg-red-500',
+    badge: 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/40',
+    dot: 'bg-red-500',
+    unreadBg: 'bg-red-50/90 dark:bg-danger-mineral/75',
+  },
+  gps: {
+    bar: 'bg-orange-500',
+    badge: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/40',
+    dot: 'bg-orange-500',
+    unreadBg: 'bg-orange-500/[0.06] dark:bg-orange-500/[0.08]',
+  },
+  scheduled: {
+    bar: 'bg-violet-500',
+    badge: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/40',
+    dot: 'bg-violet-500',
+    unreadBg: 'bg-violet-500/[0.06] dark:bg-violet-500/[0.08]',
+  },
+  payment: {
+    bar: 'bg-amber-500',
+    badge: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/40',
+    dot: 'bg-amber-500',
+    unreadBg: 'bg-amber-500/[0.06] dark:bg-amber-500/[0.08]',
+  },
+  refund: {
+    bar: 'bg-rose-500',
+    badge: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/40',
+    dot: 'bg-rose-500',
+    unreadBg: 'bg-rose-500/[0.06] dark:bg-rose-500/[0.08]',
+  },
+  trip: {
+    bar: 'bg-sky-500',
+    badge: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/40',
+    dot: 'bg-sky-500',
+    unreadBg: 'bg-sky-500/[0.06] dark:bg-sky-500/[0.08]',
+  },
+  payout: {
+    bar: 'bg-emerald-500',
+    badge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40',
+    dot: 'bg-emerald-500',
+    unreadBg: 'bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]',
+  },
+  driver: {
+    bar: 'bg-champagne-gold',
+    badge: 'bg-champagne-gold/15 text-[#8A6A1E] dark:text-champagne-gold border-champagne-gold/40',
+    dot: 'bg-champagne-gold',
+    unreadBg: 'bg-champagne-gold/[0.06] dark:bg-champagne-gold/[0.08]',
+  },
+};
+
 export const NotificationItem: React.FC<NotificationItemProps> = ({
   notification,
   isRead,
   onSelect,
   onResolveAlert,
-  onAcknowledgeSos,
+  onResolveSos,
 }) => {
   const [isResolveOpen, setIsResolveOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -59,13 +114,16 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isSos = notification.priority === 'P0';
-  const isCritical = notification.priority === 'P1';
   const KindIcon = KIND_ICON[notification.kind] ?? Car;
+  const palette = KIND_STYLES[notification.kind] ?? KIND_STYLES.trip;
+  const canResolve = Boolean(
+    (notification.resolvableAlertId && onResolveAlert) ||
+      (notification.sosEventId && onResolveSos),
+  );
 
   const handleResolveSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!notification.resolvableAlertId || !onResolveAlert) return;
     if (!note.trim()) {
       setResolveError('Escribí una nota breve de resolución.');
       return;
@@ -74,7 +132,11 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     setResolveError(null);
     setIsSubmitting(true);
     try {
-      await onResolveAlert(notification.resolvableAlertId, note.trim());
+      if (notification.sosEventId && onResolveSos) {
+        await onResolveSos(notification.sosEventId, note.trim());
+      } else if (notification.resolvableAlertId && onResolveAlert) {
+        await onResolveAlert(notification.resolvableAlertId, note.trim());
+      }
       setIsResolveOpen(false);
       setNote('');
     } catch (err) {
@@ -84,42 +146,24 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     }
   };
 
-  const leftBarColor = isSos
-    ? 'bg-red-500'
-    : isCritical
-      ? 'bg-amber-400'
-      : notification.priority === 'P2'
-        ? 'bg-champagne-gold'
-        : 'bg-ash/40';
-
-  const badgeStyles = isSos
-    ? 'bg-red-500/15 text-red-600 dark:text-red-300 border-red-500/35'
-    : isCritical
-      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35'
-      : notification.priority === 'P2'
-        ? 'bg-champagne-gold/15 text-[#8A6A1E] dark:text-champagne-gold border-champagne-gold/35'
-        : 'bg-charcoal/5 dark:bg-mineral-field text-ash-muted dark:text-ash border-charcoal/15 dark:border-charcoal';
-
   return (
     <article
       className={`relative pl-4 pr-4 py-3.5 border-b border-charcoal/10 dark:border-charcoal last:border-b-0 transition-colors ${
-        isSos
-          ? 'bg-red-50/90 dark:bg-danger-mineral/70'
-          : !isRead
-            ? 'bg-champagne-gold/[0.05] dark:bg-white/[0.025]'
-            : 'hover:bg-charcoal/[0.03] dark:hover:bg-mineral-field/45'
+        !isRead || isSos
+          ? palette.unreadBg
+          : 'hover:bg-charcoal/[0.03] dark:hover:bg-mineral-field/45'
       }`}
     >
-      {/* Barra lateral de severidad integrada al bloque */}
+      {/* Barra lateral de color por categoría */}
       <span
         aria-hidden="true"
-        className={`absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-r-full ${leftBarColor}`}
+        className={`absolute left-0 top-2.5 bottom-2.5 w-[3.5px] rounded-r-full ${palette.bar}`}
       />
 
-      {/* Cabecera contextual: ícono integrado + categoría + hora */}
+      {/* Cabecera contextual: ícono integrado + categoría con color propio + hora */}
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10.5px] font-bold uppercase tracking-wider ${badgeStyles}`}
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10.5px] font-bold uppercase tracking-wider ${palette.badge}`}
         >
           <KindIcon className={`w-3.5 h-3.5 shrink-0 ${isSos ? 'animate-pulse' : ''}`} />
           <span>{notification.badgeLabel}</span>
@@ -132,9 +176,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
           {!isRead && (
             <span
               aria-label="No leída"
-              className={`w-2 h-2 rounded-full ${
-                isSos || isCritical ? 'bg-red-500' : 'bg-champagne-gold'
-              }`}
+              className={`w-2 h-2 rounded-full ${palette.dot}`}
             />
           )}
         </div>
@@ -155,32 +197,23 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       </button>
 
       {/* Acciones */}
-      {(notification.sosEventId || notification.resolvableAlertId) && (
+      {canResolve && (
         <div className="mt-2.5 flex items-center justify-end gap-2">
-          {notification.sosEventId && onAcknowledgeSos && (
-            <button
-              type="button"
-              onClick={() => onAcknowledgeSos(notification.sosEventId!)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition-colors cursor-pointer"
-            >
-              <Check className="w-3.5 h-3.5" />
-              Reconocer SOS
-            </button>
-          )}
-
-          {notification.resolvableAlertId && onResolveAlert && (
-            <button
-              type="button"
-              onClick={() => {
-                setIsResolveOpen((prev) => !prev);
-                setResolveError(null);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white dark:bg-mineral-field border border-charcoal/20 dark:border-charcoal hover:border-champagne-gold/60 text-obsidian dark:text-platinum text-[11px] font-semibold transition-colors cursor-pointer"
-            >
-              <Check className="w-3.5 h-3.5 text-champagne-gold" />
-              Resolver
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setIsResolveOpen((prev) => !prev);
+              setResolveError(null);
+            }}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+              isSos
+                ? 'bg-red-600 hover:bg-red-700 text-white font-bold'
+                : 'bg-white dark:bg-mineral-field border border-charcoal/20 dark:border-charcoal hover:border-champagne-gold/60 text-obsidian dark:text-platinum'
+            }`}
+          >
+            <Check className={`w-3.5 h-3.5 ${isSos ? 'text-white' : 'text-champagne-gold'}`} />
+            {isSos ? 'Resolver SOS' : 'Resolver'}
+          </button>
         </div>
       )}
 

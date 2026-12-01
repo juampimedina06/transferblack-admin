@@ -42,18 +42,26 @@ export interface OperationalAlertItem {
   resolved_at: string | null;
 }
 
+export interface AdminSosDriverInfo {
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+}
+
 export interface AdminSosEvent {
   id: string;
-  driverId: string;
-  tripId: string;
-  clientEventId: string;
-  lat: number;
-  lng: number;
+  driverId: string | null;
+  tripId: string | null;
+  clientEventId?: string;
+  lat: number | null;
+  lng: number | null;
   accuracyMeters?: number | null;
-  clientTimestamp: string;
+  clientTimestamp?: string;
   receivedAt: string;
   status: string;
+  raisedBy?: 'driver' | 'passenger';
   tripExists?: boolean;
+  driver?: AdminSosDriverInfo | null;
 }
 
 export interface AdminNotification {

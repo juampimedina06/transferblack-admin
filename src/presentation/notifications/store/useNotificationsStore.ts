@@ -38,12 +38,15 @@ interface NotificationsState {
   muted: boolean;
   desktopEnabled: boolean;
   activeSosAlerts: AdminSosEvent[];
+  silencedSosIds: string[];
   lastNewNotificationAt: number | null;
   markRead: (id: string) => void;
   markAllRead: (ids: string[]) => void;
   toggleMuted: () => void;
   setDesktopEnabled: (enabled: boolean) => void;
   addSosAlert: (event: AdminSosEvent) => void;
+  syncOpenSosAlerts: (events: AdminSosEvent[]) => void;
+  removeSosAlert: (id: string) => void;
   acknowledgeSosAlert: (id: string) => void;
   triggerBellPulse: () => void;
 }
@@ -55,6 +58,7 @@ export const useNotificationsStore = create<NotificationsState>((set) => ({
   muted: initialPrefs.muted,
   desktopEnabled: initialPrefs.desktopEnabled,
   activeSosAlerts: [],
+  silencedSosIds: [],
   lastNewNotificationAt: null,
 
   markRead: (id) =>
@@ -92,13 +96,27 @@ export const useNotificationsStore = create<NotificationsState>((set) => ({
       }
       return {
         activeSosAlerts: [event, ...state.activeSosAlerts],
+        silencedSosIds: state.silencedSosIds.filter((id) => id !== event.id),
         lastNewNotificationAt: Date.now(),
       };
     }),
 
-  acknowledgeSosAlert: (id) =>
+  syncOpenSosAlerts: (events) =>
+    set(() => ({
+      activeSosAlerts: events,
+    })),
+
+  removeSosAlert: (id) =>
     set((state) => ({
       activeSosAlerts: state.activeSosAlerts.filter((item) => item.id !== id),
+      silencedSosIds: state.silencedSosIds.filter((sid) => sid !== id),
+    })),
+
+  acknowledgeSosAlert: (id) =>
+    set((state) => ({
+      silencedSosIds: state.silencedSosIds.includes(id)
+        ? state.silencedSosIds
+        : [...state.silencedSosIds, id],
     })),
 
   triggerBellPulse: () => set({ lastNewNotificationAt: Date.now() }),

@@ -13,6 +13,10 @@ import {
   getOpenOperationalAlerts,
   resolveOperationalAlert,
 } from '../../../core/notifications/operationalAlerts.api';
+import {
+  getOpenSosEvents,
+  resolveSosEvent,
+} from '../../../core/notifications/sosEvents.api';
 import { disconnectAdminSocket, getAdminSocket } from '../../../core/notifications/adminSocket';
 import {
   bindAudioUnlock,
@@ -56,6 +60,21 @@ function mapOperationalAlertToNotification(alert: OperationalAlertItem): AdminNo
 }
 
 function mapSosToNotification(sos: AdminSosEvent): AdminNotification {
+  const driverName = sos.driver
+    ? `${sos.driver.firstName ?? ''} ${sos.driver.lastName ?? ''}`.trim()
+    : '';
+  const coords =
+    sos.lat !== null && sos.lng !== null
+      ? `(${sos.lat.toFixed(4)}, ${sos.lng.toFixed(4)})`
+      : 'ubicación pendiente';
+  const actorLabel =
+    sos.raisedBy === 'passenger'
+      ? 'Pasajero'
+      : driverName
+        ? `Conductor ${driverName}`
+        : 'Conductor';
+  const phoneSuffix = sos.driver?.phone ? ` · Tel: ${sos.driver.phone}` : '';
+
   return {
     id: `sos:${sos.id}`,
     priority: 'P0',
@@ -63,7 +82,7 @@ function mapSosToNotification(sos: AdminSosEvent): AdminNotification {
     kind: 'sos',
     badgeLabel: 'Emergencia SOS',
     title: 'EMERGENCIA SOS ACTIVADA',
-    description: `Conductor alertó SOS (${sos.lat.toFixed(4)}, ${sos.lng.toFixed(4)}). Requiere atención inmediata.`,
+    description: `${actorLabel} alertó SOS ${coords}${phoneSuffix}. Requiere atención inmediata.`,
     createdAt: sos.receivedAt,
     route: sos.tripId ? `/viajes?tripId=${sos.tripId}` : '/mapa',
     sosEventId: sos.id,
@@ -85,7 +104,10 @@ export function useAdminNotifications() {
   const muted = useNotificationsStore((state) => state.muted);
   const desktopEnabled = useNotificationsStore((state) => state.desktopEnabled);
   const activeSosAlerts = useNotificationsStore((state) => state.activeSosAlerts);
+  const silencedSosIds = useNotificationsStore((state) => state.silencedSosIds);
   const addSosAlert = useNotificationsStore((state) => state.addSosAlert);
+  const syncOpenSosAlerts = useNotificationsStore((state) => state.syncOpenSosAlerts);
+  const removeSosAlert = useNotificationsStore((state) => state.removeSosAlert);
   const triggerBellPulse = useNotificationsStore((state) => state.triggerBellPulse);
 
   // Desbloquea AudioContext al primer gesto del operador
@@ -93,7 +115,22 @@ export function useAdminNotifications() {
     bindAudioUnlock();
   }, []);
 
-  // Conexión Socket.IO para eventos instantáneos (admin:sos y futuros eventos Fase 2)
+  // Persistencia de SOS abiertos al cargar o recargar el panel (GET /admin/sos-events?status=open)
+  const sosQuery = useQuery({
+    queryKey: ['admin-sos-events'],
+    queryFn: ({ signal }) => getOpenSosEvents(20, signal),
+    enabled: isAuthenticated,
+    staleTime: 1000 * 15,
+    refetchInterval: 30000,
+  });
+
+  useEffect(() => {
+    if (sosQuery.data) {
+      syncOpenSosAlerts(sosQuery.data);
+    }
+  }, [sosQuery.data, syncOpenSosAlerts]);
+
+  // Conexión Socket.IO para eventos instantáneos (admin:sos, admin:sos:resolved, admin:alert:created, admin:queue:updated)
   useEffect(() => {
     if (!isAuthenticated) {
       disconnectAdminSocket();
@@ -106,16 +143,28 @@ export function useAdminNotifications() {
     const handleSos = (payload: AdminSosEvent) => {
       if (!payload?.id) return;
       addSosAlert(payload);
+      void queryClient.invalidateQueries({ queryKey: ['admin-sos-events'] });
       const state = useNotificationsStore.getState();
       if (!state.muted) {
         void playNotificationSound('sos', 0.35);
       }
       if (state.desktopEnabled) {
+        const coords =
+          payload.lat !== null && payload.lng !== null
+            ? `(${payload.lat.toFixed(4)}, ${payload.lng.toFixed(4)})`
+            : '';
         showBrowserDesktopNotification(
           'EMERGENCIA SOS · Transfer Black',
-          `Un conductor activó el botón SOS (${payload.lat.toFixed(4)}, ${payload.lng.toFixed(4)}).`,
+          `Se activó el botón SOS ${coords}.`,
         );
       }
+    };
+
+    const handleSosResolved = (payload: { id?: string }) => {
+      if (payload?.id) {
+        removeSosAlert(payload.id);
+      }
+      void queryClient.invalidateQueries({ queryKey: ['admin-sos-events'] });
     };
 
     const handleLiveAlertRefresh = () => {
@@ -123,31 +172,44 @@ export function useAdminNotifications() {
       void queryClient.invalidateQueries({ queryKey: ['scheduled-trips-alerts'] });
     };
 
-    const handleLiveQueueRefresh = () => {
-      void queryClient.invalidateQueries({ queryKey: ['drivers'] });
-      void queryClient.invalidateQueries({ queryKey: ['admin-payouts'] });
-      void queryClient.invalidateQueries({ queryKey: ['refund-claims'] });
+    const handleLiveQueueRefresh = (payload?: { queue?: string }) => {
+      if (!payload?.queue || payload.queue === 'drivers') {
+        void queryClient.invalidateQueries({ queryKey: ['drivers'] });
+      }
+      if (!payload?.queue || payload.queue === 'payouts') {
+        void queryClient.invalidateQueries({ queryKey: ['admin-payouts'] });
+      }
+      if (!payload?.queue || payload.queue === 'refund_claims') {
+        void queryClient.invalidateQueries({ queryKey: ['refund-claims'] });
+      }
     };
 
     socket.on('admin:sos', handleSos);
+    socket.on('admin:sos:resolved', handleSosResolved);
     socket.on('admin:alert:created', handleLiveAlertRefresh);
     socket.on('admin:queue:updated', handleLiveQueueRefresh);
 
     return () => {
       socket.off('admin:sos', handleSos);
+      socket.off('admin:sos:resolved', handleSosResolved);
       socket.off('admin:alert:created', handleLiveAlertRefresh);
       socket.off('admin:queue:updated', handleLiveQueueRefresh);
     };
-  }, [isAuthenticated, addSosAlert, queryClient]);
+  }, [isAuthenticated, addSosAlert, removeSosAlert, queryClient]);
 
-  // Repetición de alarma SOS cada 8s mientras haya un SOS activo sin reconocer y no esté silenciado
+  // Repetición de alarma SOS cada 8s mientras haya un SOS abierto sin silenciar y no esté en mute global
+  const hasUnsilencedSos = useMemo(
+    () => activeSosAlerts.some((sos) => !silencedSosIds.includes(sos.id)),
+    [activeSosAlerts, silencedSosIds],
+  );
+
   useEffect(() => {
-    if (activeSosAlerts.length === 0 || muted) return;
+    if (!hasUnsilencedSos || muted) return;
     const interval = window.setInterval(() => {
       void playNotificationSound('sos', 0.32);
     }, 8000);
     return () => window.clearInterval(interval);
-  }, [activeSosAlerts.length, muted]);
+  }, [hasUnsilencedSos, muted]);
 
   // 1. Alertas operativas abiertas (los 8 tipos del backend)
   const alertsQuery = useQuery({
@@ -290,6 +352,15 @@ export function useAdminNotifications() {
     },
   });
 
+  const resolveSosMutation = useMutation({
+    mutationFn: ({ sosEventId, note }: { sosEventId: string; note: string }) =>
+      resolveSosEvent(sosEventId, note),
+    onSuccess: (resolved) => {
+      removeSosAlert(resolved.id);
+      void queryClient.invalidateQueries({ queryKey: ['admin-sos-events'] });
+    },
+  });
+
   return {
     notifications,
     unreadCount: unreadNotifications.length,
@@ -298,6 +369,7 @@ export function useAdminNotifications() {
     readSet,
     isLoading: alertsQuery.isLoading,
     resolveAlert: resolveMutation.mutateAsync,
-    isResolving: resolveMutation.isPending,
+    resolveSos: resolveSosMutation.mutateAsync,
+    isResolving: resolveMutation.isPending || resolveSosMutation.isPending,
   };
 }

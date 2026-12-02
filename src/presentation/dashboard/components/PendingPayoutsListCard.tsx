@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { AdminPayoutItem } from '../../../core/payouts/interfaces/payout.interface';
+import { ProtectedAmount } from '../../security/components/ProtectedAmount';
 
 interface PendingPayoutsListCardProps {
   payouts: AdminPayoutItem[];
@@ -100,7 +101,9 @@ export const PendingPayoutsListCard: React.FC<PendingPayoutsListCardProps> = ({
 
                 <div className="flex items-center gap-4 flex-shrink-0">
                   <span className="text-sm font-bold text-gray-900 dark:text-white font-mono">
-                    {formatMoney(payout.net_amount ?? payout.amount, payout.currency)}
+                    <ProtectedAmount placeholder="$ •••••">
+                      {formatMoney(payout.net_amount ?? payout.amount, payout.currency)}
+                    </ProtectedAmount>
                   </span>
                   <Link
                     to="/retiros?status=pending"

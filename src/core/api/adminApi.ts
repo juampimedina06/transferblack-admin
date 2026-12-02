@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { authStorage } from '../../presentation/auth/store/authStorage';
 import { useAuthStore } from '../../presentation/auth/store/useAuthStore';
+import { useSecurityVaultStore } from '../../presentation/security/store/useSecurityVaultStore';
 
 export const adminApi = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -17,6 +18,10 @@ adminApi.interceptors.request.use(
     const token = authStorage.getAccessToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    const elevationToken = useSecurityVaultStore.getState().getValidToken();
+    if (elevationToken && config.headers) {
+      config.headers['X-Admin-Elevation-Token'] = elevationToken;
     }
     return config;
   },
@@ -135,6 +140,17 @@ adminApi.interceptors.response.use(
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;
+      }
+    }
+
+    if (status === 403) {
+      const errorCode = error.response?.data?.error?.code;
+      if (errorCode === 'ELEVATION_REQUIRED') {
+        const vault = useSecurityVaultStore.getState();
+        vault.lock();
+        vault.requestUnlock(
+          'Esta acción requiere verificación de seguridad. Ingresá tu clave operativa para continuar.',
+        );
       }
     }
 

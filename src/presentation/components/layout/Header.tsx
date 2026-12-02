@@ -6,6 +6,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { GlobalSearch } from './GlobalSearch';
 import { getPageTitle } from './pageTitles';
 import { NotificationBell } from '../../notifications/components/NotificationBell';
+import { VaultStatusButton } from '../../security/components/VaultStatusButton';
+import { useSecurityVaultStore } from '../../security/store/useSecurityVaultStore';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -24,6 +26,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   }, [pageTitle]);
 
   const handleLogout = () => {
+    useSecurityVaultStore.getState().lock();
     logout();
     navigate('/login', { replace: true });
   };
@@ -61,6 +64,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
 
       <div className="flex items-center gap-2 lg:gap-4">
         <GlobalSearch />
+
+        {/* Modo Privado / Bóveda de Seguridad */}
+        <VaultStatusButton />
 
         {/* Centro de Notificaciones Operativas */}
         <NotificationBell />

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   AlertTriangle,
@@ -80,8 +80,8 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
 
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     setValue,
     setError,
     reset,
@@ -90,6 +90,8 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
     resolver: zodResolver(promotionFormSchema),
     defaultValues: getDefaultPromotionFormValues(defaultMerchantId),
   });
+
+  const watchedValues = useWatch({ control }) as PromotionFormValues;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -104,7 +106,7 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, editingPromotion, reset]);
 
-  const currentMerchantId = watch('merchantId');
+  const currentMerchantId = watchedValues?.merchantId;
   useEffect(() => {
     if (isOpen && !editingPromotion && !currentMerchantId && defaultMerchantId) {
       setValue('merchantId', defaultMerchantId, { shouldValidate: false });
@@ -120,8 +122,7 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isSubmitting, onClose]);
 
-  const watchedValues = watch();
-  const discountType = watchedValues.discountType;
+  const discountType = watchedValues?.discountType ?? 'PERCENTAGE';
 
   // Limpia maxDiscountAmount cuando cambia a FIXED_AMOUNT para cumplir validacion de backend
   const handleSelectDiscountType = (nextType: 'PERCENTAGE' | 'FIXED_AMOUNT') => {

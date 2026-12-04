@@ -108,7 +108,7 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
         isRefreshing && 'opacity-80',
       )}
     >
-      <div className="px-5 py-3.5 border-b border-gray-100 dark:border-dark-border flex items-center justify-between gap-3">
+      <div className="px-4 py-3.5 border-b border-gray-100 dark:border-dark-border flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-gray-900 dark:text-white">
             Auditoría de vouchers
@@ -126,29 +126,20 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left border-collapse table-auto">
           <thead>
             <tr className="border-b border-gray-100 dark:border-dark-border bg-gray-50/60 dark:bg-dark-card">
-              <th className="px-5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                Código
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                Cupón / Usuario
               </th>
-              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                Estado
-              </th>
-              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+              <th className="px-3.5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 Comercio / Promoción
               </th>
-              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                Pasajero
+              <th className="px-3.5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Estado
               </th>
-              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                Emitido
-              </th>
-              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                Vencimiento
-              </th>
-              <th className="px-5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
-                Canjeado
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap hidden md:table-cell">
+                Fechas
               </th>
             </tr>
           </thead>
@@ -157,18 +148,15 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
             {isLoading && items.length === 0 ? (
               Array.from({ length: 5 }).map((_, index) => (
                 <tr key={index} className="animate-pulse">
-                  <td className="py-4 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28" /></td>
-                  <td className="py-4 px-4"><div className="h-5 bg-gray-200 dark:bg-white/10 rounded-full w-20" /></td>
-                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-44" /></td>
-                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-36" /></td>
-                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
-                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
-                  <td className="py-4 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
+                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32" /></td>
+                  <td className="py-4 px-3.5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-44" /></td>
+                  <td className="py-4 px-3.5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16" /></td>
+                  <td className="py-4 px-4 hidden md:table-cell"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32" /></td>
                 </tr>
               ))
             ) : items.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center">
+                <td colSpan={4} className="py-12 text-center">
                   <div className="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
                     <Inbox className="w-11 h-11 mb-3 text-gray-300 dark:text-gray-600" />
                     <p className="text-base font-semibold text-gray-900 dark:text-white">
@@ -190,9 +178,9 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
                     key={item.id}
                     className="hover:bg-gray-50/80 dark:hover:bg-white/[0.03] transition-colors"
                   >
-                    <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-2">
-                        <code className="font-mono text-xs font-semibold px-2 py-1 rounded-lg bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-200 border border-gray-200/70 dark:border-white/10">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-1.5">
+                        <code className="font-mono text-xs font-semibold text-gray-900 dark:text-white">
                           {item.code}
                         </code>
                         <button
@@ -209,19 +197,18 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
                           )}
                         </button>
                       </div>
+                      <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate max-w-[200px] mt-0.5">
+                        {item.user?.email || 'Sin email registrado'}
+                      </p>
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <VoucherStatusBadge status={effectiveStatus} />
-                    </td>
-
-                    <td className="py-3.5 px-4">
-                      <p className="font-semibold text-gray-900 dark:text-white leading-snug">
+                    <td className="py-3.5 px-3.5">
+                      <p className="font-semibold text-gray-900 dark:text-white leading-snug text-[13px]">
                         {item.merchant.name}
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                      <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-x-2 gap-y-0.5 flex-wrap">
                         <span>{item.promotion.title}</span>
-                        <span className="inline-flex px-1.5 py-0.2 rounded bg-champagne-gold/15 text-amber-800 dark:text-champagne-gold font-semibold text-[11px]">
+                        <span className="font-semibold text-amber-700 dark:text-champagne-gold text-[11px] tabular-nums">
                           {formatDiscount(
                             item.promotion.discountType,
                             item.promotion.discountValue,
@@ -230,30 +217,26 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
                         {item.promotion.targetAudience && (
                           <PromotionAudienceBadge audience={item.promotion.targetAudience} />
                         )}
-                      </p>
+                      </div>
                     </td>
 
-                    <td className="py-3.5 px-4">
-                      <span className="text-xs text-gray-600 dark:text-gray-300">
-                        {item.user?.email || 'Sin email registrado'}
-                      </span>
+                    <td className="py-3.5 px-3.5 whitespace-nowrap">
+                      <VoucherStatusBadge status={effectiveStatus} />
                     </td>
 
-                    <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap tabular-nums">
-                      {formatDateTime(item.issuedAt)}
-                    </td>
-
-                    <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap tabular-nums">
-                      {formatDateTime(item.expiresAt)}
-                    </td>
-
-                    <td className="py-3.5 px-5 text-xs whitespace-nowrap tabular-nums">
-                      {item.redeemedAt ? (
-                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                          {formatDateTime(item.redeemedAt)}
-                        </span>
-                      ) : (
-                        <span className="text-gray-400 dark:text-gray-500">—</span>
+                    <td className="py-3.5 px-4 text-[11.5px] text-gray-600 dark:text-gray-300 whitespace-nowrap tabular-nums hidden md:table-cell">
+                      <div>
+                        <span className="text-gray-400">Emitido:</span>{' '}
+                        {formatDateTime(item.issuedAt)}
+                      </div>
+                      <div>
+                        <span className="text-gray-400">Vence:</span>{' '}
+                        {formatDateTime(item.expiresAt)}
+                      </div>
+                      {item.redeemedAt && (
+                        <div className="text-emerald-600 dark:text-emerald-400 font-medium">
+                          Canjeado: {formatDateTime(item.redeemedAt)}
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -265,7 +248,7 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
       </div>
 
       {totalPages > 1 && (
-        <div className="px-5 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between gap-4 bg-gray-50/40 dark:bg-dark-card/60">
+        <div className="px-4 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between gap-4 bg-gray-50/40 dark:bg-dark-card/60">
           <p className="text-xs text-gray-500 dark:text-gray-400">
             Página{' '}
             <span className="font-semibold text-gray-900 dark:text-white">

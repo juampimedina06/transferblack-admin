@@ -101,22 +101,22 @@ export const VoucherBreakdownSection: React.FC<VoucherBreakdownSectionProps> = (
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-gray-100 dark:border-dark-border bg-gray-50/60 dark:bg-dark-card">
-                <th className="px-5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                   {activeTab === 'merchant' ? 'Comercio' : 'Promoción'}
                 </th>
-                <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
+                <th className="px-3.5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
                   Emitidos
                 </th>
-                <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
+                <th className="px-3.5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
                   Canjeados
                 </th>
-                <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
+                <th className="px-3.5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right hidden lg:table-cell">
                   Vigentes
                 </th>
-                <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
+                <th className="px-3.5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right hidden lg:table-cell">
                   Vencidos
                 </th>
-                <th className="px-5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right w-48">
+                <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap text-right">
                   Conversión
                 </th>
               </tr>
@@ -154,10 +154,10 @@ export const VoucherBreakdownSection: React.FC<VoucherBreakdownSectionProps> = (
                         <td className="py-3.5 px-4 text-right font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                           {row.totalRedeemed.toLocaleString('es-AR')}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-sky-600 dark:text-sky-400 tabular-nums">
+                        <td className="py-3.5 px-3.5 text-right text-sky-600 dark:text-sky-400 tabular-nums hidden lg:table-cell">
                           {row.totalActiveIssued.toLocaleString('es-AR')}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-amber-600 dark:text-amber-400 tabular-nums">
+                        <td className="py-3.5 px-3.5 text-right text-amber-600 dark:text-amber-400 tabular-nums hidden lg:table-cell">
                           {row.totalExpired.toLocaleString('es-AR')}
                         </td>
                         <td className="py-3.5 px-5">
@@ -210,10 +210,10 @@ export const VoucherBreakdownSection: React.FC<VoucherBreakdownSectionProps> = (
                         <td className="py-3.5 px-4 text-right font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                           {row.totalRedeemed.toLocaleString('es-AR')}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-sky-600 dark:text-sky-400 tabular-nums">
+                        <td className="py-3.5 px-3.5 text-right text-sky-600 dark:text-sky-400 tabular-nums hidden lg:table-cell">
                           {row.totalActiveIssued.toLocaleString('es-AR')}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-amber-600 dark:text-amber-400 tabular-nums">
+                        <td className="py-3.5 px-3.5 text-right text-amber-600 dark:text-amber-400 tabular-nums hidden lg:table-cell">
                           {row.totalExpired.toLocaleString('es-AR')}
                         </td>
                         <td className="py-3.5 px-5">

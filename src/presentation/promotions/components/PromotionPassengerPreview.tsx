@@ -56,7 +56,7 @@ export const PromotionPassengerPreview: React.FC<PromotionPassengerPreviewProps>
   values,
   merchant,
 }) => {
-  const [mode, setMode] = useState<PreviewMode>('catalog');
+  const [mode, setMode] = useState<PreviewMode>('detail');
 
   const numericDiscount = Number((values.discountValue || '').replace(',', '.'));
   const hasValidDiscount = Number.isFinite(numericDiscount) && numericDiscount > 0;

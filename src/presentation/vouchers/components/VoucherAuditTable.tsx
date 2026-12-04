@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import {
-  AlertTriangle,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
+  Inbox,
   RefreshCw,
-  Ticket,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { Button } from '../../components/common';
 import {
   getEffectiveVoucherStatus,
   type VoucherAuditItem,
@@ -69,54 +69,29 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
         setCopiedId((prev) => (prev === id ? null : prev));
       }, 1500);
     } catch {
-      // Clipboard API may be unavailable in insecure contexts; ignore silently.
+      // Clipboard API may be unavailable in insecure contexts.
     }
   };
 
-  if (isLoading && items.length === 0) {
-    return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-6 space-y-3 animate-pulse">
-        {Array.from({ length: 5 }).map((_, index) => (
-          <div key={index} className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800/70" />
-        ))}
-      </div>
-    );
-  }
-
   if (isError && items.length === 0) {
     return (
-      <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/20 p-8 text-center">
-        <AlertTriangle className="w-8 h-8 text-rose-600 dark:text-rose-400 mx-auto mb-3" />
-        <h3 className="text-sm font-semibold text-rose-800 dark:text-rose-200">
-          Error al cargar la auditoría de vouchers
-        </h3>
-        <p className="text-xs text-rose-700/80 dark:text-rose-300/80 mt-1 max-w-md mx-auto">
-          {errorMessage || 'Ocurrió un problema al consultar los cupones.'}
+      <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-xl border border-red-200 dark:border-red-900/40 text-center">
+        <p className="text-red-600 dark:text-red-400 font-medium">
+          Ocurrió un error al cargar la auditoría de vouchers.
         </p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          Reintentar
-        </button>
-      </div>
-    );
-  }
-
-  if (items.length === 0) {
-    return (
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-12 text-center">
-        <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 flex items-center justify-center mx-auto mb-3">
-          <Ticket className="w-6 h-6" />
+        <p className="text-sm text-red-500 dark:text-red-400/80 mt-1">
+          {errorMessage || 'Intentá nuevamente en unos segundos.'}
+        </p>
+        <div className="mt-4">
+          <Button
+            variant="danger"
+            size="sm"
+            leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+            onClick={onRetry}
+          >
+            Reintentar
+          </Button>
         </div>
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-          No se encontraron vouchers
-        </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-          No hay registros que coincidan con el rango de fechas, estado, comercio o código buscado.
-        </p>
       </div>
     );
   }
@@ -128,22 +103,22 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
   return (
     <div
       className={clsx(
-        'rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 shadow-sm overflow-hidden transition-opacity duration-200',
-        isRefreshing && 'opacity-75',
+        'bg-white dark:bg-dark-surface rounded-xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-all duration-200',
+        isRefreshing && 'opacity-80',
       )}
     >
-      <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div className="px-5 py-3.5 border-b border-gray-100 dark:border-dark-border flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-sm font-bold text-gray-900 dark:text-white">
             Auditoría de vouchers
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             {totalCount.toLocaleString('es-AR')} registros encontrados
           </p>
         </div>
         {isRefreshing && (
-          <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+          <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-champagne-gold" />
             Actualizando...
           </span>
         )}
@@ -152,127 +127,170 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th className="py-3 px-5">Código</th>
-              <th className="py-3 px-4">Estado</th>
-              <th className="py-3 px-4">Comercio / Promoción</th>
-              <th className="py-3 px-4">Pasajero</th>
-              <th className="py-3 px-4">Emitido</th>
-              <th className="py-3 px-4">Vencimiento</th>
-              <th className="py-3 px-5">Canjeado</th>
+            <tr className="border-b border-gray-100 dark:border-dark-border bg-gray-50/60 dark:bg-dark-card">
+              <th className="px-5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Código
+              </th>
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Estado
+              </th>
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Comercio / Promoción
+              </th>
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Pasajero
+              </th>
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Emitido
+              </th>
+              <th className="px-4 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Vencimiento
+              </th>
+              <th className="px-5 py-3 text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap">
+                Canjeado
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
-            {items.map((item) => {
-              const effectiveStatus = getEffectiveVoucherStatus(item);
-              const isCopied = copiedId === item.id;
 
-              return (
-                <tr
-                  key={item.id}
-                  className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
-                >
-                  <td className="py-3.5 px-5">
-                    <div className="flex items-center gap-2">
-                      <code className="font-mono text-xs font-semibold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700/70">
-                        {item.code}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyCode(item.id, item.code)}
-                        className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                        title="Copiar código"
-                        aria-label={`Copiar código ${item.code}`}
-                      >
-                        {isCopied ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-500" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                    </div>
-                  </td>
-
-                  <td className="py-3.5 px-4">
-                    <VoucherStatusBadge status={effectiveStatus} />
-                  </td>
-
-                  <td className="py-3.5 px-4">
-                    <p className="font-semibold text-slate-900 dark:text-white leading-snug">
-                      {item.merchant.name}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                      <span>{item.promotion.title}</span>
-                      <span className="inline-flex px-1.5 py-0.2 rounded bg-amber-50 dark:bg-champagne-gold/15 text-amber-700 dark:text-champagne-gold font-semibold text-[11px]">
-                        {formatDiscount(
-                          item.promotion.discountType,
-                          item.promotion.discountValue,
-                        )}
-                      </span>
-                    </p>
-                  </td>
-
-                  <td className="py-3.5 px-4">
-                    <span className="text-xs text-slate-600 dark:text-slate-300">
-                      {item.user?.email || 'Sin email registrado'}
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">
-                    {formatDateTime(item.issuedAt)}
-                  </td>
-
-                  <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap tabular-nums">
-                    {formatDateTime(item.expiresAt)}
-                  </td>
-
-                  <td className="py-3.5 px-5 text-xs whitespace-nowrap tabular-nums">
-                    {item.redeemedAt ? (
-                      <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                        {formatDateTime(item.redeemedAt)}
-                      </span>
-                    ) : (
-                      <span className="text-slate-400 dark:text-slate-500">—</span>
-                    )}
-                  </td>
+          <tbody className="divide-y divide-gray-100 dark:divide-dark-border text-sm">
+            {isLoading && items.length === 0 ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <tr key={index} className="animate-pulse">
+                  <td className="py-4 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28" /></td>
+                  <td className="py-4 px-4"><div className="h-5 bg-gray-200 dark:bg-white/10 rounded-full w-20" /></td>
+                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-44" /></td>
+                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-36" /></td>
+                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
+                  <td className="py-4 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
+                  <td className="py-4 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
                 </tr>
-              );
-            })}
+              ))
+            ) : items.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-12 text-center">
+                  <div className="flex flex-col items-center justify-center text-gray-500 dark:text-gray-400">
+                    <Inbox className="w-11 h-11 mb-3 text-gray-300 dark:text-gray-600" />
+                    <p className="text-base font-semibold text-gray-900 dark:text-white">
+                      No se encontraron vouchers
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-sm">
+                      No hay registros que coincidan con el rango de fechas, estado, comercio o código buscado.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              items.map((item) => {
+                const effectiveStatus = getEffectiveVoucherStatus(item);
+                const isCopied = copiedId === item.id;
+
+                return (
+                  <tr
+                    key={item.id}
+                    className="hover:bg-gray-50/80 dark:hover:bg-white/[0.03] transition-colors"
+                  >
+                    <td className="py-3.5 px-5">
+                      <div className="flex items-center gap-2">
+                        <code className="font-mono text-xs font-semibold px-2 py-1 rounded-lg bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-200 border border-gray-200/70 dark:border-white/10">
+                          {item.code}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyCode(item.id, item.code)}
+                          className="p-1 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                          title="Copiar código"
+                          aria-label={`Copiar código ${item.code}`}
+                        >
+                          {isCopied ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <VoucherStatusBadge status={effectiveStatus} />
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <p className="font-semibold text-gray-900 dark:text-white leading-snug">
+                        {item.merchant.name}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                        <span>{item.promotion.title}</span>
+                        <span className="inline-flex px-1.5 py-0.2 rounded bg-champagne-gold/15 text-amber-800 dark:text-champagne-gold font-semibold text-[11px]">
+                          {formatDiscount(
+                            item.promotion.discountType,
+                            item.promotion.discountValue,
+                          )}
+                        </span>
+                      </p>
+                    </td>
+
+                    <td className="py-3.5 px-4">
+                      <span className="text-xs text-gray-600 dark:text-gray-300">
+                        {item.user?.email || 'Sin email registrado'}
+                      </span>
+                    </td>
+
+                    <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap tabular-nums">
+                      {formatDateTime(item.issuedAt)}
+                    </td>
+
+                    <td className="py-3.5 px-4 text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap tabular-nums">
+                      {formatDateTime(item.expiresAt)}
+                    </td>
+
+                    <td className="py-3.5 px-5 text-xs whitespace-nowrap tabular-nums">
+                      {item.redeemedAt ? (
+                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                          {formatDateTime(item.redeemedAt)}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 dark:text-gray-500">—</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
 
       {totalPages > 1 && (
-        <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50/40 dark:bg-slate-950/30">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="px-5 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between gap-4 bg-gray-50/40 dark:bg-dark-card/60">
+          <p className="text-xs text-gray-500 dark:text-gray-400">
             Página{' '}
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
+            <span className="font-semibold text-gray-900 dark:text-white">
               {currentPage}
             </span>{' '}
             de{' '}
-            <span className="font-semibold text-slate-800 dark:text-slate-200">
+            <span className="font-semibold text-gray-900 dark:text-white">
               {totalPages}
             </span>
           </p>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onPageChange(currentPage - 1)}
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<ChevronLeft className="w-3.5 h-3.5" />}
               disabled={currentPage <= 1 || isRefreshing}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              onClick={() => onPageChange(currentPage - 1)}
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
               Anterior
-            </button>
-            <button
-              type="button"
-              onClick={() => onPageChange(currentPage + 1)}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              rightIcon={<ChevronRight className="w-3.5 h-3.5" />}
               disabled={currentPage >= totalPages || isRefreshing}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              onClick={() => onPageChange(currentPage + 1)}
             >
               Siguiente
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           </div>
         </div>
       )}

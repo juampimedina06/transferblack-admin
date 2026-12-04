@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { Button, Card } from '../../components/common';
 import { AnimatedNumber } from '../../components/common/AnimatedNumber';
 import type { VoucherKpisData } from '../../../core/vouchers/interfaces/voucher-analytics.interface';
 
@@ -34,17 +35,14 @@ export const VoucherKpiCards: React.FC<VoucherKpiCardsProps> = ({
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 animate-pulse"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="h-3.5 w-28 rounded bg-slate-200 dark:bg-slate-800" />
-              <div className="h-9 w-9 rounded-xl bg-slate-200 dark:bg-slate-800" />
+          <Card key={index} className="animate-pulse">
+            <div className="flex items-center justify-between mb-3">
+              <div className="h-3.5 w-28 rounded bg-gray-200 dark:bg-white/10" />
+              <div className="h-10 w-10 rounded-xl bg-gray-200 dark:bg-white/10" />
             </div>
-            <div className="h-8 w-24 rounded bg-slate-200 dark:bg-slate-800 mb-2" />
-            <div className="h-3 w-40 rounded bg-slate-100 dark:bg-slate-800/70" />
-          </div>
+            <div className="h-7 w-20 rounded bg-gray-200 dark:bg-white/10 mb-2" />
+            <div className="h-3 w-36 rounded bg-gray-100 dark:bg-white/5" />
+          </Card>
         ))}
       </div>
     );
@@ -52,26 +50,26 @@ export const VoucherKpiCards: React.FC<VoucherKpiCardsProps> = ({
 
   if (isError && !data) {
     return (
-      <div className="rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/70 dark:bg-rose-950/20 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-950/20 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 flex-shrink-0 mt-0.5" />
+          <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-rose-800 dark:text-rose-200">
+            <p className="text-sm font-semibold text-red-700 dark:text-red-300">
               No pudimos cargar las métricas de vouchers
             </p>
-            <p className="text-xs text-rose-700/80 dark:text-rose-300/80 mt-0.5">
+            <p className="text-xs text-red-600/80 dark:text-red-400/80 mt-0.5">
               {errorMessage || 'Verificá tu conexión e intentá nuevamente.'}
             </p>
           </div>
         </div>
-        <button
-          type="button"
+        <Button
+          variant="danger"
+          size="sm"
+          leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           onClick={onRetry}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors"
         >
-          <RefreshCw className="w-3.5 h-3.5" />
           Reintentar
-        </button>
+        </Button>
       </div>
     );
   }
@@ -99,19 +97,21 @@ export const VoucherKpiCards: React.FC<VoucherKpiCardsProps> = ({
       )}
     >
       {/* Emitidos */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+      <Card>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Cupones emitidos
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-            <Ticket className="w-4 h-4" />
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              Cupones emitidos
+            </p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1 tabular-nums">
+              <AnimatedNumber value={summary.totalIssued} />
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-champagne-gold/15 text-champagne-gold flex items-center justify-center shrink-0">
+            <Ticket className="w-5 h-5" />
           </div>
         </div>
-        <div className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <AnimatedNumber value={summary.totalIssued} />
-        </div>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
           <span className="font-semibold text-sky-600 dark:text-sky-400">
             {summary.totalActiveIssued}
           </span>{' '}
@@ -124,36 +124,38 @@ export const VoucherKpiCards: React.FC<VoucherKpiCardsProps> = ({
             <>
               {' '}
               ·{' '}
-              <span className="font-medium text-rose-600 dark:text-rose-400">
+              <span className="font-medium text-red-600 dark:text-red-400">
                 {summary.totalCancelled}
               </span>{' '}
               cancelados
             </>
           )}
         </p>
-      </div>
+      </Card>
 
       {/* Canjeados */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+      <Card>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Cupones canjeados
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <CheckCircle2 className="w-4 h-4" />
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              Cupones canjeados
+            </p>
+            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
+              <AnimatedNumber value={summary.totalRedeemed} />
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
           </div>
         </div>
-        <div className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <AnimatedNumber value={summary.totalRedeemed} />
-        </div>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
           {redemptionLogs.totalAttempts > 0 ? (
             <>
               <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                 {redemptionLogs.successfulRedemptions}
               </span>{' '}
               exitosos ·{' '}
-              <span className="font-medium text-rose-600 dark:text-rose-400">
+              <span className="font-medium text-red-600 dark:text-red-400">
                 {redemptionLogs.rejectedAttempts}
               </span>{' '}
               rechazados
@@ -162,59 +164,63 @@ export const VoucherKpiCards: React.FC<VoucherKpiCardsProps> = ({
             'Sin intentos de canje registrados'
           )}
         </p>
-      </div>
+      </Card>
 
       {/* Tasa de conversión */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+      <Card>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Tasa de conversión
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-champagne-gold/15 text-amber-600 dark:text-champagne-gold flex items-center justify-center">
-            <TrendingUp className="w-4 h-4" />
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              Tasa de conversión
+            </p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-champagne-gold mt-1 tabular-nums">
+              <AnimatedNumber
+                value={summary.conversionRatePercent}
+                decimals={1}
+                suffix="%"
+              />
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-champagne-gold/15 text-amber-600 dark:text-champagne-gold flex items-center justify-center shrink-0">
+            <TrendingUp className="w-5 h-5" />
           </div>
         </div>
-        <div className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <AnimatedNumber
-            value={summary.conversionRatePercent}
-            decimals={1}
-            suffix="%"
-          />
-        </div>
-        <div className="mt-2.5 space-y-1">
-          <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div className="mt-3 space-y-1">
+          <div className="h-1.5 w-full rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500 dark:from-champagne-gold dark:to-emerald-400 transition-all duration-500"
+              className="h-full rounded-full bg-champagne-gold transition-all duration-500"
               style={{ width: `${Math.min(100, Math.max(0, summary.conversionRatePercent))}%` }}
             />
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] text-gray-500 dark:text-gray-400">
             Canjeados sobre total emitidos
           </p>
         </div>
-      </div>
+      </Card>
 
       {/* Comercios activos */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-5 shadow-sm hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
+      <Card>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Comercios activos
-          </span>
-          <div className="w-9 h-9 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center">
-            <Store className="w-4 h-4" />
+          <div>
+            <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+              Comercios activos
+            </p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1 tabular-nums">
+              <AnimatedNumber value={activeMerchantsInPeriod} />
+            </p>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-platinum flex items-center justify-center shrink-0">
+            <Store className="w-5 h-5" />
           </div>
         </div>
-        <div className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          <AnimatedNumber value={activeMerchantsInPeriod} />
-        </div>
-        <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
           Con actividad en el filtro ·{' '}
-          <span className="font-semibold text-slate-700 dark:text-slate-300">
+          <span className="font-semibold text-gray-700 dark:text-gray-200">
             {totalCatalogActiveMerchants}
           </span>{' '}
           habilitados
         </p>
-      </div>
+      </Card>
     </div>
   );
 };

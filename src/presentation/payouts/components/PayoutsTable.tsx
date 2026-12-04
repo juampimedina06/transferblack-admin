@@ -117,12 +117,24 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
       }),
 
       columnHelper.accessor('type', {
-        header: 'TIPO / VENTANA',
+        header: 'TIPO / FECHA',
         cell: (info) => {
           const row = info.row.original;
+          const dateStr = row.requested_at || row.created_at;
+          let dateLabel = '-';
+          if (dateStr) {
+            try {
+              dateLabel = format(new Date(dateStr), 'dd/MM/yy HH:mm', { locale: es });
+            } catch {
+              dateLabel = dateStr;
+            }
+          }
           return (
-            <div className="flex flex-col gap-1 items-start">
+            <div className="flex flex-col gap-0.5 items-start">
               <PayoutTypeBadge type={row.type} showFeeLabel />
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap tabular-nums">
+                {dateLabel}
+              </span>
               {row.is_outside_hours && <PayoutOutsideHoursBadge />}
             </div>
           );
@@ -228,23 +240,6 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
               </div>
             </div>
           );
-        },
-      }),
-
-      columnHelper.accessor('requested_at', {
-        header: 'SOLICITADO',
-        cell: (info) => {
-          const dateStr = info.getValue() || info.row.original.created_at;
-          if (!dateStr) return <span className="text-xs text-gray-400">-</span>;
-          try {
-            return (
-              <span className="text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                {format(new Date(dateStr), "dd/MM/yyyy HH:mm", { locale: es })}
-              </span>
-            );
-          } catch {
-            return <span className="text-xs text-gray-500">{dateStr}</span>;
-          }
         },
       }),
 
@@ -379,7 +374,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-4 py-3.5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider select-none"
+                    className="px-3.5 py-3 text-[10.5px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider select-none whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -394,35 +389,32 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
               // Skeleton Rows
               Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={idx} className="animate-pulse">
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-36 mb-1.5" />
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32 mb-1.5" />
                     <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-24" />
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" />
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28 mb-1.5" />
-                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-36" />
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28 mb-1.5" />
-                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-24" />
-                  </td>
-                  <td className="px-4 py-4">
+                  <td className="px-3.5 py-3.5">
                     <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" />
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="h-5 bg-gray-200 dark:bg-white/10 rounded-full w-20" />
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24 mb-1.5" />
+                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-32" />
                   </td>
-                  <td className="px-4 py-4 text-right">
-                    <div className="h-8 bg-gray-200 dark:bg-white/10 rounded w-28 ml-auto" />
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28 mb-1.5" />
+                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-20" />
+                  </td>
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" />
+                  </td>
+                  <td className="px-3.5 py-3.5 text-right">
+                    <div className="h-8 bg-gray-200 dark:bg-white/10 rounded w-24 ml-auto" />
                   </td>
                 </tr>
               ))
             ) : payouts.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-16 text-center">
+                <td colSpan={columns.length} className="px-4 py-16 text-center">
                   <div className="flex flex-col items-center justify-center">
                     <div className="p-3 bg-gray-100 dark:bg-white/5 rounded-full text-gray-400 mb-3">
                       <Inbox className="w-8 h-8" />

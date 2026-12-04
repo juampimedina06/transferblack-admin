@@ -8,88 +8,52 @@ interface TripsBadgeProps {
 
 const STATUS_CONFIG: Record<
   TripStatus,
-  { label: string; bgLight: string; textLight: string; borderLight: string; bgDark: string; textDark: string; borderDark: string }
+  { label: string; text: string; dot: string }
 > = {
   in_progress: {
     label: 'En viaje',
-    bgLight: 'bg-amber-50',
-    textLight: 'text-amber-800',
-    borderLight: 'border-amber-300',
-    bgDark: 'dark:bg-amber-950/40',
-    textDark: 'dark:text-amber-300',
-    borderDark: 'dark:border-amber-700/60',
+    text: 'text-amber-700 dark:text-amber-400',
+    dot: 'bg-amber-500 animate-pulse',
   },
   driver_arrived: {
     label: 'Conductor llegó',
-    bgLight: 'bg-sky-50',
-    textLight: 'text-sky-700',
-    borderLight: 'border-sky-200',
-    bgDark: 'dark:bg-sky-950/40',
-    textDark: 'dark:text-sky-300',
-    borderDark: 'dark:border-sky-700/60',
+    text: 'text-sky-700 dark:text-sky-400',
+    dot: 'bg-sky-500',
   },
   driver_arriving: {
-    label: 'Conductor en camino',
-    bgLight: 'bg-sky-50',
-    textLight: 'text-sky-700',
-    borderLight: 'border-sky-200',
-    bgDark: 'dark:bg-sky-950/40',
-    textDark: 'dark:text-sky-300',
-    borderDark: 'dark:border-sky-700/60',
+    label: 'En camino',
+    text: 'text-sky-700 dark:text-sky-400',
+    dot: 'bg-sky-500',
   },
   assigned: {
     label: 'Asignado',
-    bgLight: 'bg-blue-50',
-    textLight: 'text-blue-700',
-    borderLight: 'border-blue-200',
-    bgDark: 'dark:bg-blue-950/40',
-    textDark: 'dark:text-blue-300',
-    borderDark: 'dark:border-blue-700/60',
+    text: 'text-blue-700 dark:text-blue-400',
+    dot: 'bg-blue-500',
   },
   searching: {
-    label: 'Buscando conductor',
-    bgLight: 'bg-amber-50/80',
-    textLight: 'text-amber-700',
-    borderLight: 'border-amber-200',
-    bgDark: 'dark:bg-amber-950/30',
-    textDark: 'dark:text-amber-300',
-    borderDark: 'dark:border-amber-700/40',
+    label: 'Buscando',
+    text: 'text-amber-700 dark:text-amber-400',
+    dot: 'bg-amber-500 animate-pulse',
   },
   scheduled: {
     label: 'Programado',
-    bgLight: 'bg-purple-50',
-    textLight: 'text-purple-700',
-    borderLight: 'border-purple-200',
-    bgDark: 'dark:bg-purple-950/40',
-    textDark: 'dark:text-purple-300',
-    borderDark: 'dark:border-purple-700/60',
+    text: 'text-violet-700 dark:text-violet-400',
+    dot: 'bg-violet-500',
   },
   completed: {
     label: 'Completado',
-    bgLight: 'bg-emerald-50',
-    textLight: 'text-emerald-700',
-    borderLight: 'border-emerald-200',
-    bgDark: 'dark:bg-emerald-950/40',
-    textDark: 'dark:text-emerald-300',
-    borderDark: 'dark:border-emerald-700/60',
+    text: 'text-emerald-700 dark:text-emerald-400',
+    dot: 'bg-emerald-500',
   },
   cancelled: {
     label: 'Cancelado',
-    bgLight: 'bg-rose-50',
-    textLight: 'text-rose-700',
-    borderLight: 'border-rose-200',
-    bgDark: 'dark:bg-rose-950/40',
-    textDark: 'dark:text-rose-300',
-    borderDark: 'dark:border-rose-700/60',
+    text: 'text-red-600 dark:text-red-400',
+    dot: 'bg-red-500',
   },
   draft: {
     label: 'Borrador',
-    bgLight: 'bg-gray-50',
-    textLight: 'text-gray-700',
-    borderLight: 'border-gray-200',
-    bgDark: 'dark:bg-gray-800',
-    textDark: 'dark:text-gray-300',
-    borderDark: 'dark:border-gray-700',
+    text: 'text-gray-600 dark:text-gray-400',
+    dot: 'bg-gray-400',
   },
 };
 
@@ -98,8 +62,9 @@ export const TripsBadge: React.FC<TripsBadgeProps> = ({ status, className = '' }
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${config.bgLight} ${config.textLight} ${config.borderLight} ${config.bgDark} ${config.textDark} ${config.borderDark} transition-colors ${className}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none ${config.text} ${className}`}
     >
+      <span className={`w-2 h-2 rounded-full shrink-0 ${config.dot}`} />
       {config.label}
     </span>
   );

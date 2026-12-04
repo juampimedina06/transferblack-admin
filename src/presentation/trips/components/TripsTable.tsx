@@ -51,84 +51,71 @@ export const TripsTable: React.FC<TripsTableProps> = ({
   const columns = useMemo(
     () => [
       columnHelper.accessor('publicCode', {
-        header: 'CÓDIGO',
-        cell: (info) => (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectTrip(info.row.original.id);
-            }}
-            className="text-xs font-bold text-gray-900 dark:text-white hover:text-champagne-gold transition-colors text-left"
-          >
-            {info.getValue() || 'TB-0000'}
-          </button>
-        ),
-      }),
-      columnHelper.accessor('createdAt', {
-        header: 'FECHA Y HORA',
+        header: 'VIAJE',
         cell: (info) => {
+          const trip = info.row.original;
+          let dateText = '—';
           try {
-            return (
-              <span className="text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                {format(new Date(info.getValue()), 'dd/MM HH:mm', { locale: es })}
-              </span>
-            );
+            dateText = format(new Date(trip.createdAt), 'dd/MM HH:mm', { locale: es });
           } catch {
-            return <span className="text-xs text-gray-500">—</span>;
+            dateText = '—';
           }
+          const isScheduled = trip.bookingType === 'scheduled';
+          return (
+            <div className="whitespace-nowrap">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectTrip(trip.id);
+                }}
+                className="text-xs font-bold text-gray-900 dark:text-white hover:text-champagne-gold transition-colors text-left cursor-pointer"
+              >
+                {info.getValue() || 'TB-0000'}
+              </button>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums">
+                {dateText} · {isScheduled ? 'Programado' : 'Inmediato'}
+              </p>
+            </div>
+          );
         },
       }),
+      columnHelper.accessor('status', {
+        header: 'ESTADO',
+        cell: (info) => <TripsBadge status={info.getValue()} />,
+      }),
       columnHelper.accessor('passenger', {
-        header: 'PASAJERO',
+        header: 'PASAJERO / CONDUCTOR',
         cell: (info) => {
           const trip = info.row.original;
           const isThirdParty = Boolean(trip.thirdParty);
           const passengerName = trip.passenger
             ? `${trip.passenger.firstName} ${trip.passenger.lastName}`.trim()
             : 'Pasajero';
+          const driverName =
+            trip.driver && trip.driver.firstName
+              ? `${trip.driver.firstName} ${trip.driver.lastName}`.trim()
+              : null;
 
           return (
-            <div className="flex items-center gap-1.5 max-w-[180px]">
-              <span className="text-xs font-medium text-gray-900 dark:text-white truncate" title={passengerName}>
-                {passengerName}
-              </span>
-              {isThirdParty && (
-                <span
-                  title={`Viaje solicitado para: ${trip.thirdParty?.name || 'Tercero'}`}
-                  className="inline-flex items-center text-champagne-gold shrink-0 cursor-help"
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span className="text-[10px] font-bold leading-none ml-0.5">*</span>
+            <div className="max-w-[190px]">
+              <div className="flex items-center gap-1">
+                <span className="text-xs font-semibold text-gray-900 dark:text-white truncate" title={passengerName}>
+                  {passengerName}
                 </span>
-              )}
+                {isThirdParty && (
+                  <span
+                    title={`Viaje solicitado para: ${trip.thirdParty?.name || 'Tercero'}`}
+                    className="inline-flex items-center text-champagne-gold shrink-0 cursor-help"
+                  >
+                    <Users className="w-3 h-3" />
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                {driverName ? driverName : <span className="italic text-gray-400">Sin conductor</span>}
+              </p>
             </div>
-          );
-        },
-      }),
-      columnHelper.accessor('driver', {
-        header: 'CONDUCTOR',
-        cell: (info) => {
-          const driver = info.getValue();
-          if (!driver || !driver.firstName) {
-            return <span className="text-xs text-gray-400 italic">Sin asignar</span>;
-          }
-          const driverName = `${driver.firstName} ${driver.lastName}`.trim();
-          return (
-            <span className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate max-w-[160px]" title={driverName}>
-              {driverName}
-            </span>
-          );
-        },
-      }),
-      columnHelper.accessor('bookingType', {
-        header: 'TIPO',
-        cell: (info) => {
-          const isScheduled = info.getValue() === 'scheduled';
-          return (
-            <span className="text-xs text-gray-600 dark:text-gray-300">
-              {isScheduled ? 'Programado' : 'Inmediato'}
-            </span>
           );
         },
       }),
@@ -147,7 +134,7 @@ export const TripsTable: React.FC<TripsTableProps> = ({
 
           return (
             <div
-              className="flex items-center gap-1 max-w-[220px] text-xs text-gray-600 dark:text-gray-300 truncate"
+              className="flex items-center gap-1 max-w-[230px] text-xs text-gray-600 dark:text-gray-300 truncate"
               title={routeSummary}
             >
               <span className="truncate">{origin || 'Origen'}</span>
@@ -172,19 +159,11 @@ export const TripsTable: React.FC<TripsTableProps> = ({
           );
         },
       }),
-      columnHelper.accessor('status', {
-        header: 'ESTADO',
-        cell: (info) => <TripsBadge status={info.getValue()} />,
-      }),
     ],
     [onSelectTrip]
   );
 
   const table = useReactTable({
-    // El estado va al lado del codigo: antes quedaba ultimo, fuera de la vista sin scroll horizontal.
-    initialState: {
-      columnOrder: ['publicCode', 'status', 'createdAt', 'passenger', 'driver', 'bookingType', 'route', 'fare'],
-    },
     data: data?.data ?? [],
     columns,
     getCoreRowModel: getCoreRowModel(),
@@ -238,7 +217,7 @@ export const TripsTable: React.FC<TripsTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-5 py-3 text-[10.5px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap"
+                    className="px-4 py-3 text-[10.5px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -254,14 +233,11 @@ export const TripsTable: React.FC<TripsTableProps> = ({
               // Skeleton loading rows
               Array.from({ length: 8 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16" /></td>
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" /></td>
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28" /></td>
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28" /></td>
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16" /></td>
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-36" /></td>
-                  <td className="py-3 px-5"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" /></td>
-                  <td className="py-3 px-5"><div className="h-6 bg-gray-200 dark:bg-white/10 rounded-full w-24" /></td>
+                  <td className="py-3 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
+                  <td className="py-3 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" /></td>
+                  <td className="py-3 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32" /></td>
+                  <td className="py-3 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-40" /></td>
+                  <td className="py-3 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" /></td>
                 </tr>
               ))
             ) : table.getRowModel().rows.length === 0 ? (
@@ -288,7 +264,7 @@ export const TripsTable: React.FC<TripsTableProps> = ({
                   className="hover:bg-gray-50/70 dark:hover:bg-white/5 transition-colors cursor-pointer text-gray-800 dark:text-gray-200 h-[46px]"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-5 whitespace-nowrap">
+                    <td key={cell.id} className="px-4 py-3 whitespace-nowrap">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

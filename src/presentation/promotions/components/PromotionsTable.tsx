@@ -18,6 +18,7 @@ import {
   type PromotionItem,
 } from '../../../core/promotions/interfaces/promotion.interface';
 import { summarizePromotionRules } from '../schemas/promotionForm.schema';
+import { PromotionAudienceBadge } from './PromotionAudienceBadge';
 import { PromotionStatusBadge } from './PromotionStatusBadge';
 
 interface PromotionsTableProps {
@@ -145,6 +146,9 @@ export const PromotionsTable: React.FC<PromotionsTableProps> = ({
                         {merchant?.name || 'Comercio asociado'}
                         {merchant?.category ? ` · ${merchant.category}` : ''}
                       </p>
+                      <div className="mt-1.5">
+                        <PromotionAudienceBadge audience={promo.targetAudience} />
+                      </div>
                     </td>
 
                     <td className="px-5 py-3.5 whitespace-nowrap">

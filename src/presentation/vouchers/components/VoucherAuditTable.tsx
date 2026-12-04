@@ -14,6 +14,7 @@ import {
   type VoucherAuditItem,
   type VoucherAuditPagination,
 } from '../../../core/vouchers/interfaces/voucher-analytics.interface';
+import { PromotionAudienceBadge } from '../../promotions/components/PromotionAudienceBadge';
 import { VoucherStatusBadge } from './VoucherStatusBadge';
 
 interface VoucherAuditTableProps {
@@ -226,6 +227,9 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
                             item.promotion.discountValue,
                           )}
                         </span>
+                        {item.promotion.targetAudience && (
+                          <PromotionAudienceBadge audience={item.promotion.targetAudience} />
+                        )}
                       </p>
                     </td>
 

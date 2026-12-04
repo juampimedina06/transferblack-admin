@@ -1,4 +1,5 @@
 export type PromotionDiscountType = 'PERCENTAGE' | 'FIXED_AMOUNT';
+export type PromotionTargetAudience = 'PASSENGER' | 'DRIVER' | 'BOTH';
 
 export interface PromotionRulesJson {
   minTripsCompleted?: number;
@@ -52,6 +53,7 @@ export interface PromotionItem {
   title: string;
   description: string | null;
   discountType: PromotionDiscountType;
+  targetAudience?: PromotionTargetAudience;
   discountValue: string;
   maxDiscountAmount: string | null;
   voucherTtlMinutes: number;
@@ -83,6 +85,7 @@ export interface ListPromotionsFilters {
   limit: number;
   merchantId?: string;
   discountType?: PromotionDiscountType;
+  targetAudience?: PromotionTargetAudience;
   isActive?: boolean;
   onlyAvailable?: boolean;
   search?: string;
@@ -93,6 +96,7 @@ export interface CreatePromotionPayload {
   title: string;
   description?: string | null;
   discountType: PromotionDiscountType;
+  targetAudience?: PromotionTargetAudience;
   discountValue: number;
   maxDiscountAmount?: number | null;
   validFrom: string;

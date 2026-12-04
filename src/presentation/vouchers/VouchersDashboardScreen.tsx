@@ -11,6 +11,7 @@ import {
 import clsx from 'clsx';
 import { Button, Card } from '../components/common';
 import { extractApiErrorMessage } from '../../core/api/adminApi';
+import type { PromotionTargetAudience } from '../../core/promotions/interfaces/promotion.interface';
 import type { VoucherStatus } from '../../core/vouchers/interfaces/voucher-analytics.interface';
 import { useMerchantsSelector } from '../promotions/hooks/usePromotions';
 import {
@@ -53,12 +54,20 @@ const STATUS_OPTIONS: Array<{ value: '' | VoucherStatus; label: string }> = [
   { value: 'CANCELLED', label: 'Cancelados' },
 ];
 
+const AUDIENCE_OPTIONS: Array<{ value: '' | PromotionTargetAudience; label: string }> = [
+  { value: '', label: 'Todas las audiencias' },
+  { value: 'PASSENGER', label: 'Solo Pasajeros' },
+  { value: 'DRIVER', label: 'Solo Choferes' },
+  { value: 'BOTH', label: 'Ambos' },
+];
+
 export const VouchersDashboardScreen: React.FC = () => {
   const [datePreset, setDatePreset] = useState<DatePreset>('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [merchantId, setMerchantId] = useState('');
   const [promotionId, setPromotionId] = useState('');
+  const [targetAudience, setTargetAudience] = useState<'' | PromotionTargetAudience>('');
   const [status, setStatus] = useState<'' | VoucherStatus>('');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -96,8 +105,9 @@ export const VouchersDashboardScreen: React.FC = () => {
       to: toIso,
       merchantId: merchantId || undefined,
       promotionId: promotionId || undefined,
+      targetAudience: targetAudience || undefined,
     }),
-    [fromIso, toIso, merchantId, promotionId],
+    [fromIso, toIso, merchantId, promotionId, targetAudience],
   );
 
   const auditFilters = useMemo(
@@ -118,7 +128,10 @@ export const VouchersDashboardScreen: React.FC = () => {
     [merchants],
   );
 
-  const { data: promotionsData } = usePromotionsSelector(merchantId || undefined);
+  const { data: promotionsData } = usePromotionsSelector(
+    merchantId || undefined,
+    targetAudience || undefined,
+  );
   const promotions = promotionsData?.data ?? [];
 
   const kpisQuery = useVoucherKpis(kpisFilters, !hasInvalidDateRange);
@@ -179,6 +192,7 @@ export const VouchersDashboardScreen: React.FC = () => {
     setToDate('');
     setMerchantId('');
     setPromotionId('');
+    setTargetAudience('');
     setStatus('');
     setSearchInput('');
     setDebouncedSearch('');
@@ -186,7 +200,7 @@ export const VouchersDashboardScreen: React.FC = () => {
   };
 
   const hasActiveFilters = Boolean(
-    fromDate || toDate || merchantId || promotionId || status || debouncedSearch,
+    fromDate || toDate || merchantId || promotionId || targetAudience || status || debouncedSearch,
   );
 
   const handleRefreshAll = () => {
@@ -203,6 +217,7 @@ export const VouchersDashboardScreen: React.FC = () => {
         to: toIso,
         merchantId: merchantId || undefined,
         promotionId: promotionId || undefined,
+        targetAudience: targetAudience || undefined,
         status: status || undefined,
         search: debouncedSearch || undefined,
       });
@@ -344,7 +359,7 @@ export const VouchersDashboardScreen: React.FC = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
           {/* Desde */}
           <div>
             <label
@@ -435,6 +450,32 @@ export const VouchersDashboardScreen: React.FC = () => {
               {promotions.map((promo) => (
                 <option key={promo.id} value={promo.id}>
                   {promo.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Audiencia */}
+          <div>
+            <label
+              htmlFor="voucher-filter-audience"
+              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
+            >
+              Audiencia
+            </label>
+            <select
+              id="voucher-filter-audience"
+              value={targetAudience}
+              onChange={(e) => {
+                setTargetAudience(e.target.value as '' | PromotionTargetAudience);
+                setPromotionId('');
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
+            >
+              {AUDIENCE_OPTIONS.map((opt) => (
+                <option key={opt.value || 'all'} value={opt.value}>
+                  {opt.label}
                 </option>
               ))}
             </select>

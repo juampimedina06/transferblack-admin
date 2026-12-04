@@ -10,13 +10,14 @@ import type {
   VoucherKpisFilters,
 } from '../../../core/vouchers/interfaces/voucher-analytics.interface';
 import { getAdminPromotions } from '../../../core/promotions/actions/promotion.actions';
+import type { PromotionTargetAudience } from '../../../core/promotions/interfaces/promotion.interface';
 
 export const voucherAnalyticsQueryKeys = {
   all: ['voucher-analytics'] as const,
   kpis: (filters: VoucherKpisFilters) => ['voucher-analytics', 'kpis', filters] as const,
   audit: (filters: VoucherAuditFilters) => ['voucher-analytics', 'audit', filters] as const,
-  promotionsSelector: (merchantId?: string) =>
-    ['voucher-analytics', 'promotions-selector', merchantId ?? 'all'] as const,
+  promotionsSelector: (merchantId?: string, targetAudience?: PromotionTargetAudience) =>
+    ['voucher-analytics', 'promotions-selector', merchantId ?? 'all', targetAudience ?? 'all'] as const,
 };
 
 export const useVoucherKpis = (filters: VoucherKpisFilters, enabled = true) => {
@@ -40,14 +41,18 @@ export const useVoucherAudit = (filters: VoucherAuditFilters, enabled = true) =>
   });
 };
 
-export const usePromotionsSelector = (merchantId?: string) => {
+export const usePromotionsSelector = (
+  merchantId?: string,
+  targetAudience?: PromotionTargetAudience,
+) => {
   return useQuery({
-    queryKey: voucherAnalyticsQueryKeys.promotionsSelector(merchantId),
+    queryKey: voucherAnalyticsQueryKeys.promotionsSelector(merchantId, targetAudience),
     queryFn: () =>
       getAdminPromotions({
         page: 1,
         limit: 100,
         merchantId: merchantId || undefined,
+        targetAudience: targetAudience || undefined,
       }),
     staleTime: 60_000,
     placeholderData: keepPreviousData,

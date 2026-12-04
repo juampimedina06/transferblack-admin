@@ -4,10 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   AlertTriangle,
   CalendarClock,
+  Car,
   DollarSign,
   Percent,
   SlidersHorizontal,
   Tag,
+  User,
+  Users,
   X,
 } from 'lucide-react';
 import { Button, Input, Textarea } from '../../components/common';
@@ -47,6 +50,7 @@ const SERVER_MAPPED_FIELDS = [
   'title',
   'description',
   'discountType',
+  'targetAudience',
   'discountValue',
   'maxDiscountAmount',
   'validFrom',
@@ -255,11 +259,46 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
               </div>
 
               <Input
-                label="Título visible para el pasajero *"
+                label="Título visible en la app *"
                 placeholder="Ej: 20% OFF en Cafetería Gourmet"
                 {...register('title')}
                 error={errors.title?.message}
               />
+
+              <div>
+                <span className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                  Audiencia destino *
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { value: 'PASSENGER', label: 'Solo Pasajeros', Icon: User },
+                      { value: 'DRIVER', label: 'Solo Choferes', Icon: Car },
+                      { value: 'BOTH', label: 'Ambos', Icon: Users },
+                    ] as const
+                  ).map(({ value, label, Icon }) => {
+                    const selected = (watchedValues.targetAudience ?? 'PASSENGER') === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => setValue('targetAudience', value, { shouldValidate: true })}
+                        className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          selected
+                            ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian border-obsidian dark:border-champagne-gold shadow-sm'
+                            : 'bg-white dark:bg-dark-card text-gray-700 dark:text-gray-300 border-gray-200 dark:border-dark-border hover:border-champagne-gold/50'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {errors.targetAudience && (
+                  <p className="text-xs text-red-500 mt-1">{errors.targetAudience.message}</p>
+                )}
+              </div>
 
               <Textarea
                 label="Descripción del beneficio"

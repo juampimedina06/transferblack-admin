@@ -26,6 +26,7 @@ export const getVoucherKpisAction = async (
     to: filters.to,
     merchantId: filters.merchantId,
     promotionId: filters.promotionId,
+    targetAudience: filters.targetAudience,
   });
 
   const { data } = await adminApi.get<VoucherKpisResponse>('/admin/vouchers/kpis', { params });
@@ -42,6 +43,7 @@ export const getVoucherAuditAction = async (
     to: filters.to,
     merchantId: filters.merchantId,
     promotionId: filters.promotionId,
+    targetAudience: filters.targetAudience,
     status: filters.status,
     search: filters.search?.trim() || undefined,
   });
@@ -85,6 +87,7 @@ export const exportVoucherAuditCsvAction = async (
     to: filters.to,
     merchantId: filters.merchantId,
     promotionId: filters.promotionId,
+    targetAudience: filters.targetAudience,
     status: filters.status,
     search: filters.search?.trim() || undefined,
   });

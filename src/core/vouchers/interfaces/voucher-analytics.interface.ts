@@ -1,3 +1,5 @@
+import type { PromotionTargetAudience } from '../../promotions/interfaces/promotion.interface';
+
 export type VoucherStatus = 'ISSUED' | 'REDEEMED' | 'EXPIRED' | 'CANCELLED';
 
 export interface VoucherKpiMetrics {
@@ -35,6 +37,7 @@ export interface VoucherKpisData {
     to: string | null;
     merchantId: string | null;
     promotionId: string | null;
+    targetAudience?: PromotionTargetAudience | null;
   };
   summary: VoucherKpiMetrics;
   redemptionLogs: VoucherRedemptionLogsSummary;
@@ -69,6 +72,7 @@ export interface VoucherAuditItem {
     title: string;
     discountType: string;
     discountValue: string;
+    targetAudience?: PromotionTargetAudience;
   };
 }
 
@@ -89,6 +93,7 @@ export interface VoucherKpisFilters {
   to?: string;
   merchantId?: string;
   promotionId?: string;
+  targetAudience?: PromotionTargetAudience;
 }
 
 export interface VoucherAuditFilters extends VoucherKpisFilters {

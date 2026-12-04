@@ -16,6 +16,7 @@ export const getAdminPromotions = async (
   if (filters.limit !== undefined) params.limit = filters.limit;
   if (filters.merchantId) params.merchantId = filters.merchantId;
   if (filters.discountType) params.discountType = filters.discountType;
+  if (filters.targetAudience) params.targetAudience = filters.targetAudience;
   if (filters.isActive !== undefined) params.isActive = filters.isActive;
   if (filters.onlyAvailable !== undefined) params.onlyAvailable = filters.onlyAvailable;
   if (filters.search?.trim()) params.search = filters.search.trim();

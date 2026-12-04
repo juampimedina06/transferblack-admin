@@ -2,12 +2,16 @@ import React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Calendar, Clock, Lock, Sparkles, Store, Ticket } from 'lucide-react';
-import type { MerchantOption } from '../../../core/promotions/interfaces/promotion.interface';
+import type {
+  MerchantOption,
+  PromotionTargetAudience,
+} from '../../../core/promotions/interfaces/promotion.interface';
 import {
   buildRulesJsonFromForm,
   summarizePromotionRules,
   type PromotionFormValues,
 } from '../schemas/promotionForm.schema';
+import { PromotionAudienceBadge } from './PromotionAudienceBadge';
 
 interface PromotionPassengerPreviewProps {
   values: PromotionFormValues;
@@ -65,11 +69,19 @@ export const PromotionPassengerPreview: React.FC<PromotionPassengerPreviewProps>
     .join('')
     .toUpperCase();
 
+  const targetAudience: PromotionTargetAudience = values.targetAudience ?? 'PASSENGER';
+  const previewAudienceTitle =
+    targetAudience === 'DRIVER'
+      ? 'Vista previa · App Conductor'
+      : targetAudience === 'BOTH'
+        ? 'Vista previa · Pasajero y Conductor'
+        : 'Vista previa · App Pasajero';
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-ash">
-          Vista previa · App Pasajero
+          {previewAudienceTitle}
         </span>
         <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-champagne-gold">
           <Sparkles className="w-3 h-3" /> En tiempo real
@@ -110,14 +122,17 @@ export const PromotionPassengerPreview: React.FC<PromotionPassengerPreviewProps>
             </span>
           </div>
 
-          {values.discountType === 'PERCENTAGE' &&
-            numericMaxCap !== null &&
-            Number.isFinite(numericMaxCap) &&
-            numericMaxCap > 0 && (
-              <p className="mt-2.5 text-[11px] font-medium text-champagne-gold">
-                Tope máximo de reintegro: {formatArs(numericMaxCap)}
-              </p>
-            )}
+          <div className="mt-2.5 flex items-center justify-between gap-2 flex-wrap">
+            <PromotionAudienceBadge audience={targetAudience} />
+            {values.discountType === 'PERCENTAGE' &&
+              numericMaxCap !== null &&
+              Number.isFinite(numericMaxCap) &&
+              numericMaxCap > 0 && (
+                <p className="text-[11px] font-medium text-champagne-gold">
+                  Tope máx.: {formatArs(numericMaxCap)}
+                </p>
+              )}
+          </div>
         </div>
 
         {/* Body */}

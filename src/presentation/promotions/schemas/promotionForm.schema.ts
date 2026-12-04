@@ -4,6 +4,7 @@ import type {
   PromotionDiscountType,
   PromotionItem,
   PromotionRulesJson,
+  PromotionTargetAudience,
   UpdatePromotionPayload,
 } from '../../../core/promotions/interfaces/promotion.interface';
 
@@ -44,6 +45,7 @@ export const promotionFormSchema = z
       .max(160, 'El título no puede superar los 160 caracteres'),
     description: z.string().trim().max(2000, 'Máximo 2000 caracteres').optional().default(''),
     discountType: z.enum(['PERCENTAGE', 'FIXED_AMOUNT']),
+    targetAudience: z.enum(['PASSENGER', 'DRIVER', 'BOTH']).default('PASSENGER'),
     discountValue: z
       .string()
       .trim()
@@ -262,6 +264,7 @@ export function getDefaultPromotionFormValues(defaultMerchantId = ''): Promotion
     title: '',
     description: '',
     discountType: 'PERCENTAGE',
+    targetAudience: 'PASSENGER',
     discountValue: '20',
     maxDiscountAmount: '5000',
     validFrom: toLocalDatetimeInput(now),
@@ -315,6 +318,7 @@ export function promotionToFormValues(promo: PromotionItem): PromotionFormValues
     title: promo.title,
     description: promo.description ?? '',
     discountType: promo.discountType as PromotionDiscountType,
+    targetAudience: (promo.targetAudience ?? 'PASSENGER') as PromotionTargetAudience,
     discountValue: String(Number(promo.discountValue)),
     maxDiscountAmount:
       promo.discountType === 'PERCENTAGE' && promo.maxDiscountAmount
@@ -397,6 +401,7 @@ export function formValuesToCreatePayload(values: PromotionFormValues): CreatePr
     title: values.title.trim(),
     description: values.description?.trim() ? values.description.trim() : null,
     discountType: values.discountType,
+    targetAudience: values.targetAudience ?? 'PASSENGER',
     discountValue: Number(values.discountValue.replace(',', '.')),
     maxDiscountAmount: maxDiscount,
     validFrom: new Date(values.validFrom).toISOString(),

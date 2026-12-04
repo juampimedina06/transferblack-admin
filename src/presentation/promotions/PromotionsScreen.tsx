@@ -9,6 +9,7 @@ import {
   type ListPromotionsFilters,
   type PromotionDiscountType,
   type PromotionItem,
+  type PromotionTargetAudience,
 } from '../../core/promotions/interfaces/promotion.interface';
 import {
   useMerchantsSelector,
@@ -41,6 +42,9 @@ export const PromotionsScreen: React.FC = () => {
   const discountTypeParam = (searchParams.get('discountType') || '') as
     | ''
     | PromotionDiscountType;
+  const targetAudienceParam = (searchParams.get('targetAudience') || '') as
+    | ''
+    | PromotionTargetAudience;
   const searchTerm = searchParams.get('search') || '';
   const trimmedSearch = searchTerm.trim();
 
@@ -49,6 +53,7 @@ export const PromotionsScreen: React.FC = () => {
     limit: 12,
     ...(merchantParam && { merchantId: merchantParam }),
     ...(discountTypeParam && { discountType: discountTypeParam }),
+    ...(targetAudienceParam && { targetAudience: targetAudienceParam }),
     ...(statusParam === 'active' && { isActive: true }),
     ...(statusParam === 'paused' && { isActive: false }),
     ...(trimmedSearch && { search: trimmedSearch }),
@@ -300,6 +305,18 @@ export const PromotionsScreen: React.FC = () => {
             <option value="">Todos los tipos</option>
             <option value="PERCENTAGE">Porcentaje (%)</option>
             <option value="FIXED_AMOUNT">Monto fijo ($)</option>
+          </select>
+
+          <select
+            value={targetAudienceParam}
+            onChange={(e) => updateParam('targetAudience', e.target.value || null)}
+            aria-label="Filtrar por audiencia"
+            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
+          >
+            <option value="">Todas las audiencias</option>
+            <option value="PASSENGER">Solo Pasajeros</option>
+            <option value="DRIVER">Solo Choferes</option>
+            <option value="BOTH">Ambos</option>
           </select>
         </div>
       </div>

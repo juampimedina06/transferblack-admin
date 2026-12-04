@@ -15,7 +15,7 @@ import {
   Check,
   Eye,
   ExternalLink,
-  ArrowRight,
+  XCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { AdminPayoutItem, AdminPayoutPagination } from '../../../core/payouts/interfaces/payout.interface';
@@ -142,7 +142,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
       }),
 
       columnHelper.accessor('net_amount', {
-        header: 'MONTO NETO A TRANSFERIR',
+        header: 'MONTO NETO',
         cell: (info) => {
           const row = info.row.original;
           const gross = parseFloat(String(row.amount)) || 0;
@@ -153,21 +153,23 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
             ? parseFloat(String(row.net_amount)) || 0
             : gross - fee;
 
-          const formatCurrency = (val: number) =>
+          const formatCurrency = (val: number, compact = false) =>
             new Intl.NumberFormat('es-AR', {
               style: 'currency',
               currency: row.currency || 'ARS',
-              minimumFractionDigits: 2,
+              minimumFractionDigits: compact && Number.isInteger(val) ? 0 : 2,
+              maximumFractionDigits: 2,
             }).format(val);
 
           return (
-            <div className="flex flex-col">
-              <span className="text-[14px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
+            <div className="flex flex-col whitespace-nowrap">
+              <span className="text-[13.5px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
                 {formatCurrency(net)}
               </span>
-              <div className="text-[10px] text-gray-500 dark:text-gray-400 font-mono mt-0.5">
-                Bruto: {formatCurrency(gross)} {fee > 0 && `• Fee: ${formatCurrency(fee)}`}
-              </div>
+              <span className="text-[10.5px] text-gray-500 dark:text-gray-400 font-mono mt-0.5">
+                Bruto {formatCurrency(gross, true)}
+                {fee > 0 ? ` · Fee ${formatCurrency(fee, true)}` : ''}
+              </span>
             </div>
           );
         },
@@ -250,7 +252,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
 
       columnHelper.display({
         id: 'actions',
-        header: 'ACCIONES',
+        header: () => <span className="block text-right">ACCIONES</span>,
         cell: (info) => {
           const row = info.row.original;
           const isPending = row.status === 'pending' || row.status === 'requested';
@@ -258,24 +260,32 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
           const isCompleted = row.status === 'completed' || row.status === 'paid';
 
           return (
-            <div className="flex items-center gap-1.5 justify-end" onClick={(e) => e.stopPropagation()}>
-              {/* Para pendientes: Botón En gestión, Transferir y Rechazar */}
+            <div
+              className="flex items-center gap-1.5 justify-end whitespace-nowrap"
+              onClick={(e) => e.stopPropagation()}
+            >
               {isPending && (
+                <button
+                  type="button"
+                  onClick={() => onApprove(row)}
+                  title="Pasar a En Gestión bancaria"
+                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-200 hover:border-champagne-gold/60 hover:text-gray-900 dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Gestionar
+                </button>
+              )}
+
+              {(isPending || isProcessing) && (
                 <>
                   <button
                     type="button"
-                    onClick={() => onApprove(row)}
-                    title="Pasar a En Gestión bancaria"
-                    className="px-2.5 py-1 text-xs font-semibold rounded-md bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/40 hover:bg-sky-100 transition-colors flex items-center gap-1"
-                  >
-                    <span>En gestión</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => onPay(row)}
-                    title="Marcar como transferido directamente"
-                    className="px-2.5 py-1 text-xs font-bold rounded-md bg-champagne-gold text-obsidian hover:bg-champagne-gold/90 transition-all shadow-sm"
+                    title={
+                      isProcessing
+                        ? 'Completar transferencia con comprobante'
+                        : 'Marcar como transferido directamente'
+                    }
+                    className="px-3 py-1.5 text-xs font-bold rounded-lg bg-champagne-gold text-obsidian hover:bg-champagne-gold/90 transition-all shadow-sm whitespace-nowrap cursor-pointer"
                   >
                     Transferir
                   </button>
@@ -283,54 +293,32 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
                     type="button"
                     onClick={() => onReject(row)}
                     title="Rechazar solicitud (reintegra saldo)"
-                    className="px-2 py-1 text-xs font-semibold rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                    aria-label="Rechazar solicitud"
+                    className="p-1.5 rounded-lg text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                   >
-                    Rechazar
+                    <XCircle className="w-4 h-4" />
                   </button>
                 </>
               )}
 
-              {/* Para en gestión (processing): Botón Transferir y Rechazar */}
-              {isProcessing && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onPay(row)}
-                    title="Completar transferencia con comprobante"
-                    className="px-3 py-1 text-xs font-bold rounded-md bg-champagne-gold text-obsidian hover:bg-champagne-gold/90 transition-all shadow-sm"
-                  >
-                    Transferir
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onReject(row)}
-                    title="Rechazar solicitud"
-                    className="px-2 py-1 text-xs font-semibold rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
-                  >
-                    Rechazar
-                  </button>
-                </>
-              )}
-
-              {/* Para completados: Ver comprobante si existe */}
               {isCompleted && row.receipt_url && (
                 <a
                   href={row.receipt_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 text-xs font-medium text-champagne-gold hover:underline flex items-center gap-1"
+                  className="px-2.5 py-1 text-xs font-medium text-champagne-gold hover:underline inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>Comprobante</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
 
-              {/* Ver detalle general */}
               <button
                 type="button"
                 onClick={() => onViewDetail(row)}
                 title="Ver detalle completo"
-                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-colors"
+                aria-label="Ver detalle completo"
+                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               >
                 <Eye className="w-4 h-4" />
               </button>

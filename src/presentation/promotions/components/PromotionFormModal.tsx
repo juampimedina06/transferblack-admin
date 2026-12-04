@@ -37,6 +37,7 @@ import { PromotionPassengerPreview } from './PromotionPassengerPreview';
 interface PromotionFormModalProps {
   isOpen: boolean;
   editingPromotion: PromotionItem | null;
+  initialMerchantId?: string;
   merchants: MerchantOption[];
   isLoadingMerchants: boolean;
   isSubmitting: boolean;
@@ -64,6 +65,7 @@ const SERVER_MAPPED_FIELDS = [
 export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
   isOpen,
   editingPromotion,
+  initialMerchantId,
   merchants,
   isLoadingMerchants,
   isSubmitting,
@@ -74,7 +76,7 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
   const isEditing = Boolean(editingPromotion);
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const defaultMerchantId = merchants[0]?.id ?? '';
+  const defaultMerchantId = initialMerchantId || merchants[0]?.id || '';
 
   const {
     register,
@@ -439,7 +441,7 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
                 />
 
                 <Input
-                  label="Límite por pasajero (opcional)"
+                  label="Límite por usuario (opcional)"
                   type="number"
                   min={1}
                   placeholder="Ej: 1"
@@ -451,11 +453,50 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
 
             {/* 4. Constructor Simple de Reglas de Activación */}
             <div className="space-y-4 pt-5 border-t border-gray-100 dark:border-charcoal">
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-champagne-gold" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-ash">
-                  4. Reglas de elegibilidad / activación
-                </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="w-4 h-4 text-champagne-gold" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-ash">
+                    4. Reglas de elegibilidad / activación
+                  </h3>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setValue('requireRecentTrips', false);
+                      setValue('firstTripOnly', false);
+                      setValue('requireMinFare', false);
+                      setValue('restrictDaysOfWeek', false);
+                      setValue('restrictTimeWindow', false);
+                    }}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-white/15 transition-colors cursor-pointer"
+                  >
+                    Sin requisitos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setValue('requireRecentTrips', true);
+                      setValue('recentTripsCount', '3');
+                      setValue('recentTripsWindowDays', '30');
+                      setValue('firstTripOnly', false);
+                    }}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-champagne-gold/15 text-amber-800 dark:text-champagne-gold hover:bg-champagne-gold/25 transition-colors cursor-pointer"
+                  >
+                    Fidelización (3 viajes / 30d)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setValue('requireRecentTrips', false);
+                      setValue('firstTripOnly', true);
+                    }}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-500/25 transition-colors cursor-pointer"
+                  >
+                    Bienvenida (1er viaje)
+                  </button>
+                </div>
               </div>
 
               {/* Regla A: Viajes completados en los ultimos 15 / 30 / N dias */}

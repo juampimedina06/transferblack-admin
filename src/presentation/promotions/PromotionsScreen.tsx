@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { CheckCircle2, PauseCircle, Plus, Search, Ticket } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, PauseCircle, Plus, Search, Store, Ticket } from 'lucide-react';
 import { Button, Card } from '../components/common';
+import { AllianceSectionNav } from '../components/common/AllianceSectionNav';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { extractApiErrorMessage } from '../../core/api/adminApi';
 import {
@@ -26,6 +27,7 @@ const STATUS_TABS = [
 ] as const;
 
 export const PromotionsScreen: React.FC = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<PromotionItem | null>(null);
@@ -39,6 +41,21 @@ export const PromotionsScreen: React.FC = () => {
   const currentPage = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const statusParam = searchParams.get('status') || 'all';
   const merchantParam = searchParams.get('merchantId') || '';
+  const shouldOpenCreate = searchParams.get('create') === '1';
+
+  useEffect(() => {
+    if (!shouldOpenCreate) return;
+    setEditingPromotion(null);
+    setActionFeedback(null);
+    setIsModalOpen(true);
+    setSearchParams(
+      (prev) => {
+        prev.delete('create');
+        return prev;
+      },
+      { replace: true },
+    );
+  }, [shouldOpenCreate, setSearchParams]);
   const discountTypeParam = (searchParams.get('discountType') || '') as
     | ''
     | PromotionDiscountType;
@@ -160,9 +177,11 @@ export const PromotionsScreen: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 w-full px-4 py-6">
+      <AllianceSectionNav />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
             Promociones y Beneficios
           </h1>
@@ -178,11 +197,41 @@ export const PromotionsScreen: React.FC = () => {
           variant="primary"
           size="md"
           leftIcon={<Plus className="w-4 h-4" />}
+          disabled={!isLoadingMerchants && merchants.length === 0}
           onClick={handleOpenCreate}
         >
           Nueva promoción
         </Button>
       </div>
+
+      {/* Guided banner when no merchants exist yet */}
+      {!isLoadingMerchants && merchants.length === 0 && (
+        <Card className="!p-5 border-champagne-gold/40 bg-amber-50/60 dark:bg-champagne-gold/5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-champagne-gold/20 text-amber-700 dark:text-champagne-gold flex items-center justify-center shrink-0">
+                <Store className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-gray-900 dark:text-white">
+                  Primero cargá un comercio adherido
+                </p>
+                <p className="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
+                  Cada promoción pertenece a un comercio. Creá el primer comercio en menos de un minuto y después volvé acá para publicar descuentos.
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Plus className="w-4 h-4" />}
+              onClick={() => navigate('/comercios')}
+            >
+              Ir a Comercios
+            </Button>
+          </div>
+        </Card>
+      )}
 
       {/* KPIs Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -339,6 +388,7 @@ export const PromotionsScreen: React.FC = () => {
       <PromotionFormModal
         isOpen={isModalOpen}
         editingPromotion={editingPromotion}
+        initialMerchantId={merchantParam || undefined}
         merchants={merchants}
         isLoadingMerchants={isLoadingMerchants}
         isSubmitting={createMutation.isPending || updateMutation.isPending}

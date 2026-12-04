@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { Button, Card } from '../components/common';
+import { AllianceSectionNav } from '../components/common/AllianceSectionNav';
 import { extractApiErrorMessage } from '../../core/api/adminApi';
 import type { PromotionTargetAudience } from '../../core/promotions/interfaces/promotion.interface';
 import type { VoucherStatus } from '../../core/vouchers/interfaces/voucher-analytics.interface';
@@ -245,6 +246,8 @@ export const VouchersDashboardScreen: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6 w-full px-4 py-6">
+      <AllianceSectionNav />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3 flex-wrap">

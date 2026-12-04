@@ -38,6 +38,7 @@ export const usePromotionMutations = () => {
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: [PROMOTIONS_QUERY_KEY] });
+    queryClient.invalidateQueries({ queryKey: ['voucher-analytics', 'promotions-selector'] });
   };
 
   const createMutation = useMutation({

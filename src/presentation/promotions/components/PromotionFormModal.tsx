@@ -91,9 +91,19 @@ export const PromotionFormModal: React.FC<PromotionFormModalProps> = ({
     if (editingPromotion) {
       reset(promotionToFormValues(editingPromotion));
     } else {
-      reset(getDefaultPromotionFormValues(merchants[0]?.id ?? ''));
+      reset(getDefaultPromotionFormValues(defaultMerchantId));
     }
-  }, [isOpen, editingPromotion, merchants, reset]);
+    // Intentionally omit `defaultMerchantId` so background merchant refetches
+    // never wipe out in-progress form edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, editingPromotion, reset]);
+
+  const currentMerchantId = watch('merchantId');
+  useEffect(() => {
+    if (isOpen && !editingPromotion && !currentMerchantId && defaultMerchantId) {
+      setValue('merchantId', defaultMerchantId, { shouldValidate: false });
+    }
+  }, [isOpen, editingPromotion, currentMerchantId, defaultMerchantId, setValue]);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -11,8 +11,17 @@ import type {
 export const getAdminPromotions = async (
   filters: ListPromotionsFilters,
 ): Promise<PaginatedPromotionsResponse> => {
+  const params: Record<string, string | number | boolean> = {};
+  if (filters.page !== undefined) params.page = Math.max(1, filters.page);
+  if (filters.limit !== undefined) params.limit = filters.limit;
+  if (filters.merchantId) params.merchantId = filters.merchantId;
+  if (filters.discountType) params.discountType = filters.discountType;
+  if (filters.isActive !== undefined) params.isActive = filters.isActive;
+  if (filters.onlyAvailable !== undefined) params.onlyAvailable = filters.onlyAvailable;
+  if (filters.search?.trim()) params.search = filters.search.trim();
+
   const { data } = await adminApi.get<PaginatedPromotionsResponse>('/admin/promotions', {
-    params: filters,
+    params,
   });
   return data;
 };

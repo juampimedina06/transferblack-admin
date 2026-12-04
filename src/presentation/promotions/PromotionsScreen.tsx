@@ -34,13 +34,15 @@ export const PromotionsScreen: React.FC = () => {
     text: string;
   } | null>(null);
 
-  const currentPage = parseInt(searchParams.get('page') || '1', 10);
+  const parsedPage = Number.parseInt(searchParams.get('page') || '1', 10);
+  const currentPage = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const statusParam = searchParams.get('status') || 'all';
   const merchantParam = searchParams.get('merchantId') || '';
   const discountTypeParam = (searchParams.get('discountType') || '') as
     | ''
     | PromotionDiscountType;
   const searchTerm = searchParams.get('search') || '';
+  const trimmedSearch = searchTerm.trim();
 
   const filters: ListPromotionsFilters = {
     page: currentPage,
@@ -49,7 +51,7 @@ export const PromotionsScreen: React.FC = () => {
     ...(discountTypeParam && { discountType: discountTypeParam }),
     ...(statusParam === 'active' && { isActive: true }),
     ...(statusParam === 'paused' && { isActive: false }),
-    ...(searchTerm && { search: searchTerm }),
+    ...(trimmedSearch && { search: trimmedSearch }),
   };
 
   const { data, isLoading, isError } = usePromotions(filters);

@@ -13,6 +13,7 @@ import {
 
   UserCircle,
   Tag,
+  Ticket,
   Undo2,
   X,
   ChevronLeft,
@@ -221,6 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               />
               <NavItem to="/empresas" icon={Building} label="Empresas" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/promociones" icon={Tag} label="Promociones" isCollapsed={isSidebarCollapsed} />
+              <NavItem to="/vouchers" icon={Ticket} label="Vouchers y métricas" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/pasajeros" icon={UserCircle} label="Pasajeros" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/configuracion" icon={Settings} label="Configuración" isCollapsed={isSidebarCollapsed} />
             </nav>

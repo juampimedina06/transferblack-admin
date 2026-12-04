@@ -27,6 +27,7 @@ import { LiveMapScreen } from './presentation/map/LiveMapScreen';
 import SettingsScreen from './presentation/settings/SettingsScreen';
 import RefundClaimsScreen from './presentation/refundClaims/RefundClaimsScreen';
 import PromotionsScreen from './presentation/promotions/PromotionsScreen';
+import VouchersDashboardScreen from './presentation/vouchers/VouchersDashboardScreen';
 import { VaultProtectedSection } from './presentation/security/components/VaultProtectedSection';
 
 
@@ -90,6 +91,7 @@ function App() {
             <Route path="/pasajeros" element={<PassengersScreen />} />
             <Route path="/pasajeros/:id" element={<PassengerDetailScreen />} />
             <Route path="/promociones" element={<PromotionsScreen />} />
+            <Route path="/vouchers" element={<VouchersDashboardScreen />} />
             <Route
               path="/configuracion"
               element={

@@ -26,6 +26,7 @@ import RecurringTripsScreen from './presentation/recurringTrips/RecurringTripsSc
 import { LiveMapScreen } from './presentation/map/LiveMapScreen';
 import SettingsScreen from './presentation/settings/SettingsScreen';
 import RefundClaimsScreen from './presentation/refundClaims/RefundClaimsScreen';
+import PromotionsScreen from './presentation/promotions/PromotionsScreen';
 import { VaultProtectedSection } from './presentation/security/components/VaultProtectedSection';
 
 
@@ -88,6 +89,7 @@ function App() {
             <Route path="/empresas/:companyId" element={<CompanyDetailScreen />} />
             <Route path="/pasajeros" element={<PassengersScreen />} />
             <Route path="/pasajeros/:id" element={<PassengerDetailScreen />} />
+            <Route path="/promociones" element={<PromotionsScreen />} />
             <Route
               path="/configuracion"
               element={

@@ -6,7 +6,8 @@ import { TripDetailDrawer } from './components/TripDetailDrawer';
 import { useTrips } from './hooks/useTrips';
 import type { GetTripsFilters, TripStatus } from '../../core/trips/interfaces/trip.interface';
 import { endOfDayISO, startOfDayISO } from '../utils/dates';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
+import { PeriodSummaryModal } from './components/PeriodSummaryModal';
 import { exportTripsCsv, MAX_EXPORT_ROWS } from './exportTripsCsv';
 
 export const TripsScreen: React.FC = () => {
@@ -140,6 +141,7 @@ export const TripsScreen: React.FC = () => {
   };
 
   const [isExporting, setIsExporting] = useState(false);
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
   // Exporta lo filtrado (todas las paginas), no solo la pagina que se ve.
@@ -174,16 +176,27 @@ export const TripsScreen: React.FC = () => {
             Todos los viajes pedidos, con su estado, conductor y tarifa.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleExport}
-          disabled={isExporting || !data?.total}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 transition-colors"
-        >
-          <Download className="w-4 h-4" />
-          {isExporting ? 'Exportando…' : 'Exportar CSV'}
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setIsSummaryOpen(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors"
+          >
+            <FileText className="w-4 h-4" />
+            Resumen de período
+          </button>
+          <button
+            type="button"
+            onClick={handleExport}
+            disabled={isExporting || !data?.total}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-gray-300 dark:border-dark-border bg-white dark:bg-dark-surface text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            {isExporting ? 'Exportando…' : 'Exportar CSV'}
+          </button>
+        </div>
       </div>
+      {isSummaryOpen && <PeriodSummaryModal onClose={() => setIsSummaryOpen(false)} />}
       {exportNotice && <p className="text-xs text-amber-600 dark:text-amber-400">{exportNotice}</p>}
 
       {/* Toolbar */}

@@ -56,24 +56,43 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
     () => [
       columnHelper.accessor('scheduled_at', {
         header: 'RETIRO',
-        cell: (info) => (
-          <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-gray-700 dark:text-gray-200">
-            <CalendarClock className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-            {formatArgentineDateTime(info.getValue())}
-          </div>
-        ),
+        cell: ({ row }) => {
+          const isRecurring = Boolean(
+            row.original.recurring_schedule_id || (row.original as { recurringScheduleId?: string }).recurringScheduleId
+          );
+          return (
+            <div className="whitespace-nowrap">
+              <div className="flex items-center gap-1.5 text-xs text-gray-700 dark:text-gray-200">
+                <CalendarClock className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                {formatArgentineDateTime(row.original.scheduled_at)}
+              </div>
+              <p className="text-[11px] mt-0.5 text-gray-500 dark:text-gray-400">
+                {isRecurring ? (
+                  <span className="inline-flex items-center gap-1 font-medium text-amber-700 dark:text-champagne-gold">
+                    <Repeat className="w-3 h-3" /> Abono
+                  </span>
+                ) : (
+                  'Suelto'
+                )}
+              </p>
+            </div>
+          );
+        },
       }),
       columnHelper.accessor('passenger', {
-        header: 'PASAJERO',
-        cell: (info) => {
-          const passenger = info.getValue();
+        header: 'PASAJERO / CHOFER',
+        cell: ({ row }) => {
+          const passenger = row.original.passenger;
+          const driver = row.original.reserved_driver;
           const name = `${passenger.first_name} ${passenger.last_name}`.trim() || passenger.email;
           return (
-            <div className="max-w-[160px]">
-              <p className="truncate text-xs font-medium text-gray-900 dark:text-white" title={name}>
+            <div className="max-w-[180px]">
+              <p className="truncate text-xs font-semibold text-gray-900 dark:text-white" title={name}>
                 {name}
               </p>
-              <p className="truncate text-[11px] text-gray-400">{passenger.email}</p>
+              <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
+                {driver ? `${driver.first_name} ${driver.last_name}` : <span className="italic text-gray-400">Sin chofer</span>}
+              </p>
             </div>
           );
         },
@@ -85,7 +104,7 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
           const { origin, destination } = row.original;
           return (
             <div
-              className="flex max-w-[240px] items-center gap-1 truncate text-xs text-gray-600 dark:text-gray-300"
+              className="flex max-w-[220px] items-center gap-1 truncate text-xs text-gray-600 dark:text-gray-300"
               title={`${origin.address} → ${destination.address}`}
             >
               <span className="truncate">{origin.address}</span>
@@ -96,7 +115,7 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
         },
       }),
       columnHelper.accessor('agreed_fare', {
-        header: 'PRECIO ACORDADO',
+        header: 'PRECIO',
         cell: (info) => (
           <span className="whitespace-nowrap font-mono text-xs font-semibold text-gray-900 dark:text-white">
             {formatCurrency(info.getValue(), info.row.original.currency)}
@@ -104,50 +123,13 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
         ),
       }),
       columnHelper.accessor('status', {
-        header: 'ESTADO DEL VIAJE',
-        cell: (info) => <TripsBadge status={info.getValue()} />,
-      }),
-      columnHelper.display({
-        id: 'tripType',
-        header: 'MODALIDAD',
-        cell: ({ row }) => {
-          const isRecurring = Boolean(
-            row.original.recurring_schedule_id || (row.original as any).recurringScheduleId
-          );
-          if (isRecurring) {
-            return (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                <Repeat className="w-3 h-3" />
-                Abono
-              </span>
-            );
-          }
-          return (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 dark:bg-white/5 text-gray-500 dark:text-gray-400">
-              Suelto
-            </span>
-          );
-        },
-      }),
-      columnHelper.display({
-        id: 'payment',
-        header: 'COBRO',
-        cell: ({ row }) => <ScheduledTripPaymentBadge prepaidAt={row.original.prepaid_at} paymentMethod={row.original.payment_method} />,
-      }),
-      columnHelper.display({
-        id: 'driver',
-        header: 'CHOFER RESERVADO',
-        cell: ({ row }) => {
-          const driver = row.original.reserved_driver;
-          if (!driver) {
-            return <span className="text-xs italic text-gray-400">Sin chofer</span>;
-          }
-          return (
-            <span className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
-              {driver.first_name} {driver.last_name}
-            </span>
-          );
-        },
+        header: 'ESTADO / COBRO',
+        cell: ({ row }) => (
+          <div className="flex flex-col gap-1">
+            <TripsBadge status={row.original.status} />
+            <ScheduledTripPaymentBadge prepaidAt={row.original.prepaid_at} paymentMethod={row.original.payment_method} />
+          </div>
+        ),
       }),
     ],
     [],
@@ -191,7 +173,7 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="whitespace-nowrap px-5 py-3 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                    className="whitespace-nowrap px-4 py-3 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
@@ -234,7 +216,7 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
                     }`}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-5 whitespace-nowrap">
+                      <td key={cell.id} className="px-4 py-3 whitespace-nowrap">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}

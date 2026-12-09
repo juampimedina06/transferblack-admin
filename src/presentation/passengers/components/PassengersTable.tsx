@@ -38,49 +38,44 @@ export const PassengersTable: React.FC<PassengersTableProps> = ({
   const columns = React.useMemo(
     () => [
       columnHelper.accessor('fullName', {
-        header: 'NOMBRE',
-        cell: (info) => (
-          <span className="text-[12.5px] font-medium text-gray-900 dark:text-white">
-            {info.getValue() || 'Sin nombre'}
-          </span>
-        ),
-      }),
-      columnHelper.accessor('email', {
-        header: 'EMAIL',
-        cell: (info) => (
-          <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-            {info.getValue() || '-'}
-          </span>
-        ),
-      }),
-      columnHelper.accessor('phone', {
-        header: 'TELÉFONO',
-        cell: (info) => (
-          <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-            {info.getValue() || '-'}
-          </span>
-        ),
-      }),
-      columnHelper.accessor('emailVerifiedAt', {
-        header: 'EMAIL VERIFICADO',
-        cell: (info) =>
-          info.getValue() ? (
-            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-emerald-700 dark:text-emerald-400">
-              <CheckCircle2 className="w-3.5 h-3.5" /> Verificado
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[12px] text-gray-400 dark:text-gray-500">
-              <Clock className="w-3.5 h-3.5" /> Pendiente
-            </span>
-          ),
+        header: 'PASAJERO',
+        cell: ({ row }) => {
+          const p = row.original;
+          return (
+            <div className="min-w-0 max-w-[260px]">
+              <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+                {p.fullName || 'Sin nombre'}
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                {[p.email, p.phone].filter(Boolean).join(' · ') || '-'}
+              </p>
+            </div>
+          );
+        },
       }),
       columnHelper.accessor('createdAt', {
-        header: 'REGISTRO',
-        cell: (info) => (
-          <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-            {format(new Date(info.getValue()), 'dd/MM/yyyy', { locale: es })}
-          </span>
-        ),
+        header: 'REGISTRO / EMAIL',
+        cell: ({ row }) => {
+          const p = row.original;
+          return (
+            <div className="text-[12px] text-gray-600 dark:text-gray-300">
+              <p className="tabular-nums">
+                {format(new Date(p.createdAt), 'dd/MM/yyyy', { locale: es })}
+              </p>
+              <p className="text-[11px] mt-0.5">
+                {p.emailVerifiedAt ? (
+                  <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="w-3 h-3" /> Email verificado
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-gray-400 dark:text-gray-500">
+                    <Clock className="w-3 h-3" /> Sin verificar
+                  </span>
+                )}
+              </p>
+            </div>
+          );
+        },
       }),
       columnHelper.accessor('status', {
         header: 'ESTADO',
@@ -138,7 +133,7 @@ export const PassengersTable: React.FC<PassengersTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-6 h-[36px] text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap"
+                    className="px-4 h-[36px] text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -152,13 +147,10 @@ export const PassengersTable: React.FC<PassengersTableProps> = ({
             {isLoading ? (
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32" /></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-40" /></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" /></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" /></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" /></td>
-                  <td className="py-4 px-6"><div className="h-6 bg-gray-200 dark:bg-white/10 rounded-full w-20" /></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16" /></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-44" /></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28" /></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16" /></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16" /></td>
                 </tr>
               ))
             ) : table.getRowModel().rows.length === 0 ? (
@@ -180,7 +172,7 @@ export const PassengersTable: React.FC<PassengersTableProps> = ({
                   className="hover:bg-gray-50/50 dark:hover:bg-white/5 transition-colors h-[42px] text-gray-800 dark:text-gray-200"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-6 whitespace-nowrap">
+                    <td key={cell.id} className="px-4 py-3 whitespace-nowrap">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

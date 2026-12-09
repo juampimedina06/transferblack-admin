@@ -51,45 +51,42 @@ export const DriversTable: React.FC<DriversTableProps> = ({
 
   const columns = React.useMemo(() => [
     columnHelper.accessor('fullName', {
-      header: 'NOMBRE',
-      cell: (info) => (
-        <span className="text-[12.5px] font-medium text-gray-900 dark:text-white">{info.getValue()}</span>
-      ),
-    }),
-    columnHelper.accessor('email', {
-      header: 'EMAIL',
-      cell: (info) => (
-        <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-          {info.getValue() || '-'}
-        </span>
-      ),
-    }),
-    columnHelper.accessor('phone', {
-      header: 'TELÉFONO',
-      cell: (info) => (
-        <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-          {info.getValue() || '-'}
-        </span>
-      ),
+      header: 'CONDUCTOR',
+      cell: ({ row }) => {
+        const d = row.original;
+        return (
+          <div className="min-w-0 max-w-[240px]">
+            <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+              {d.fullName}
+            </p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+              {[d.email, d.phone].filter(Boolean).join(' · ') || '-'}
+            </p>
+          </div>
+        );
+      },
     }),
     columnHelper.accessor('createdAt', {
-      header: 'POSTULACIÓN',
-      cell: (info) => (
-        <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-          {format(new Date(info.getValue()), 'dd/MM/yyyy', { locale: es })}
-        </span>
-      ),
-    }),
-    columnHelper.accessor('meetingStatus', {
-      header: 'REUNIÓN',
-      cell: (info) => (
-        <span className="text-[12.5px] font-medium text-gray-600 dark:text-gray-300">
-          {info.getValue() ? MEETING_STATUS_LABELS[info.getValue() as string] ?? info.getValue() : 'Sin agendar'}
-        </span>
-      ),
+      header: 'POSTULACIÓN / REUNIÓN',
+      cell: ({ row }) => {
+        const d = row.original;
+        const meeting = d.meetingStatus
+          ? MEETING_STATUS_LABELS[d.meetingStatus as string] ?? d.meetingStatus
+          : 'Sin agendar';
+        return (
+          <div className="text-[12px] text-gray-600 dark:text-gray-300">
+            <p className="tabular-nums">
+              {format(new Date(d.createdAt), 'dd/MM/yyyy', { locale: es })}
+            </p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+              Reunión: {meeting}
+            </p>
+          </div>
+        );
+      },
     }),
     columnHelper.accessor('approvalStatus', {
-      header: 'ESTADO DEL LEGAJO',
+      header: 'ESTADO',
       cell: (info) => <DriverBadge status={info.getValue()} />,
     }),
     columnHelper.accessor('walletBalance', {
@@ -105,19 +102,17 @@ export const DriversTable: React.FC<DriversTableProps> = ({
         }
         if (balance < 0) {
           return (
-            <div className="inline-flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-semibold bg-red-100 text-red-700 border border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30">
-                {row.original.isCashRestricted && (
-                  <AlertTriangle className="w-3 h-3 text-red-600 dark:text-red-400 shrink-0" />
-                )}
-                {formatCurrency(balance)}
-              </span>
-            </div>
+            <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-red-600 dark:text-red-400 tabular-nums">
+              {row.original.isCashRestricted && (
+                <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
+              )}
+              {formatCurrency(balance)}
+            </span>
           );
         }
         return (
           <span
-            className={`text-[12.5px] font-medium ${
+            className={`text-[12.5px] font-medium tabular-nums ${
               balance > 0
                 ? 'text-emerald-700 dark:text-emerald-400'
                 : 'text-gray-600 dark:text-gray-300'
@@ -166,7 +161,7 @@ export const DriversTable: React.FC<DriversTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-6 h-[36px] text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap"
+                    className="px-4 h-[36px] text-[10.5px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -181,14 +176,11 @@ export const DriversTable: React.FC<DriversTableProps> = ({
               // Loading Skeleton
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32"></div></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32"></div></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24"></div></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24"></div></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24"></div></td>
-                  <td className="py-4 px-6"><div className="h-6 bg-gray-200 dark:bg-white/10 rounded-full w-28"></div></td>
-                  <td className="py-4 px-6"><div className="h-5 bg-gray-200 dark:bg-white/10 rounded-full w-20"></div></td>
-                  <td className="py-4 px-6"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-16"></div></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-40"></div></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28"></div></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20"></div></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20"></div></td>
+                  <td className="py-3.5 px-4"><div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-12"></div></td>
                 </tr>
               ))
             ) : table.getRowModel().rows.length === 0 ? (
@@ -225,7 +217,7 @@ export const DriversTable: React.FC<DriversTableProps> = ({
                     }`}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-6 whitespace-nowrap">
+                      <td key={cell.id} className="px-4 py-3 whitespace-nowrap">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}

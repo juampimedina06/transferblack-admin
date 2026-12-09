@@ -14,27 +14,32 @@ export const DriverBadge: React.FC<DriverBadgeProps> = ({ status, className }) =
       case 'pending':
         return {
           label: 'Pendiente',
-          styles: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-400 dark:border dark:border-yellow-800/40',
+          text: 'text-amber-700 dark:text-amber-400',
+          dot: 'bg-amber-500 dark:bg-amber-400',
         };
       case 'approved':
         return {
           label: 'Aprobado',
-          styles: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border dark:border-emerald-800/40',
+          text: 'text-emerald-700 dark:text-emerald-400',
+          dot: 'bg-emerald-500 dark:bg-emerald-400',
         };
       case 'rejected':
         return {
           label: 'Rechazado',
-          styles: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400 dark:border dark:border-red-800/40',
+          text: 'text-red-600 dark:text-red-400',
+          dot: 'bg-red-500 dark:bg-red-400',
         };
       case 'suspended':
         return {
           label: 'Suspendido',
-          styles: 'bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-300',
+          text: 'text-gray-600 dark:text-gray-400',
+          dot: 'bg-gray-400 dark:bg-gray-500',
         };
       default:
         return {
           label: status,
-          styles: 'bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400',
+          text: 'text-gray-600 dark:text-gray-400',
+          dot: 'bg-gray-400 dark:bg-gray-500',
         };
     }
   };
@@ -45,13 +50,14 @@ export const DriverBadge: React.FC<DriverBadgeProps> = ({ status, className }) =
     <span
       className={twMerge(
         clsx(
-          'inline-flex items-center px-2 py-1 rounded text-xs font-medium',
-          config.styles
+          'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
+          config.text,
         ),
-        className
+        className,
       )}
       aria-label={`Estado: ${config.label}`}
     >
+      <span className={clsx('w-2 h-2 rounded-full shrink-0', config.dot)} />
       {config.label}
     </span>
   );

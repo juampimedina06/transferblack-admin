@@ -55,120 +55,85 @@ export const RefundClaimsTable: React.FC<RefundClaimsTableProps> = ({
 
   const columns = React.useMemo(() => {
     const cols = [
-      columnHelper.accessor('cancelledAt', {
-        header: 'CANCELADO',
-        cell: (info) => (
-          <span className="text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
-            {formatDate(info.getValue())}
-          </span>
-        ),
-      }),
-
-      columnHelper.display({
-        id: 'passenger',
-        header: 'PASAJERO',
-        cell: (info) => {
-          const claim = info.row.original;
-          const fullName = claim.passenger ? `${claim.passenger.firstName} ${claim.passenger.lastName}`.trim() : '';
-          return (
-            <div className="flex flex-col max-w-[200px]">
-              <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
-                {fullName || `ID ${claim.passengerUserId.slice(0, 8)}…`}
-              </span>
-              {claim.passenger?.email && (
-                <span className="text-[11px] text-gray-500 dark:text-gray-400 truncate">{claim.passenger.email}</span>
-              )}
-            </div>
-          );
-        },
-      }),
-
       columnHelper.display({
         id: 'trip',
-        header: 'VIAJE',
+        header: 'VIAJE / FECHA',
         cell: (info) => {
           const claim = info.row.original;
           const isScheduled = claim.bookingType === 'scheduled';
           return (
-            <div className="flex flex-col gap-0.5">
-              <span className="text-xs font-mono font-semibold text-gray-800 dark:text-gray-200">
-                {claim.tripPublicCode}
-              </span>
-              {claim.bookingType && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
-                  {isScheduled ? <CalendarClock className="w-3 h-3" /> : <MapPin className="w-3 h-3" />}
-                  {isScheduled ? 'Reservado' : 'Inmediato'}
+            <div className="flex flex-col gap-0.5 whitespace-nowrap">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-mono font-semibold text-gray-900 dark:text-white">
+                  {claim.tripPublicCode}
                 </span>
-              )}
+                {claim.bookingType && (
+                  <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                    {isScheduled ? <CalendarClock className="w-3 h-3" /> : <MapPin className="w-3 h-3" />}
+                    {isScheduled ? 'Reservado' : 'Inmediato'}
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 tabular-nums">
+                {formatDate(claim.cancelledAt)}
+              </span>
             </div>
           );
         },
       }),
 
-      columnHelper.accessor('paymentMethod', {
-        header: 'MEDIO DE PAGO',
-        cell: (info) => (
-          <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-            {paymentMethodLabel(info.getValue())}
-          </span>
-        ),
-      }),
-
-      columnHelper.accessor('cancellationReasonCode', {
-        header: 'MOTIVO',
-        cell: (info) => (
-          <span className="text-xs text-gray-600 dark:text-gray-400">{cancellationReasonLabel(info.getValue())}</span>
-        ),
+      columnHelper.display({
+        id: 'passenger',
+        header: 'PASAJERO / MOTIVO',
+        cell: (info) => {
+          const claim = info.row.original;
+          const fullName = claim.passenger ? `${claim.passenger.firstName} ${claim.passenger.lastName}`.trim() : '';
+          return (
+            <div className="flex flex-col max-w-[220px]">
+              <span className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+                {fullName || `ID ${claim.passengerUserId.slice(0, 8)}…`}
+              </span>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                {paymentMethodLabel(claim.paymentMethod)} · {cancellationReasonLabel(claim.cancellationReasonCode)}
+              </span>
+            </div>
+          );
+        },
       }),
     ];
 
     if (hasDetailedAmounts) {
       cols.push(
         columnHelper.display({
-          id: 'claimAmount',
-          header: 'RECLAMADO',
+          id: 'amounts',
+          header: 'MONTOS',
           cell: (info) => {
             const claim = info.row.original;
-            const value = claim.claimAmount ?? claim.amount;
+            const claimed = claim.claimAmount ?? claim.amount;
             return (
-              <span className="text-[13px] font-bold text-gray-900 dark:text-white font-mono">
-                {formatMoney(value, claim.currency)}
-              </span>
-            );
-          },
-        }),
-        columnHelper.display({
-          id: 'refundedAmount',
-          header: 'DEVUELTO',
-          cell: (info) => {
-            const claim = info.row.original;
-            return (
-              <span className="text-[13px] font-semibold text-emerald-700 dark:text-emerald-400 font-mono">
-                {formatMoney(claim.refundedAmount ?? '0', claim.currency)}
-              </span>
-            );
-          },
-        }),
-        columnHelper.display({
-          id: 'pendingAmount',
-          header: 'PENDIENTE',
-          cell: (info) => {
-            const claim = info.row.original;
-            return (
-              <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-400 font-mono">
-                {formatMoney(claim.pendingAmount ?? '0', claim.currency)}
-              </span>
+              <div className="flex flex-col text-xs font-mono whitespace-nowrap">
+                <span className="font-bold text-gray-900 dark:text-white">
+                  {formatMoney(claimed, claim.currency)}
+                </span>
+                <span className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                  Dev: {formatMoney(claim.refundedAmount ?? '0', claim.currency)}
+                </span>
+                <span className="text-[11px] text-amber-700 dark:text-amber-400">
+                  Pend: {formatMoney(claim.pendingAmount ?? '0', claim.currency)}
+                </span>
+              </div>
             );
           },
         }),
       );
     } else {
       cols.push(
-        columnHelper.accessor('amount', {
-          header: activeTab === 'pending' ? 'MONTO RECLAMADO' : 'MONTO DEVUELTO',
+        columnHelper.display({
+          id: 'amount',
+          header: activeTab === 'pending' ? 'MONTO' : 'DEVUELTO',
           cell: (info) => (
-            <span className="text-[13px] font-bold text-gray-900 dark:text-white font-mono">
-              {formatMoney(info.getValue(), info.row.original.currency)}
+            <span className="text-[13px] font-bold text-gray-900 dark:text-white font-mono whitespace-nowrap">
+              {formatMoney(info.row.original.amount, info.row.original.currency)}
             </span>
           ),
         }),

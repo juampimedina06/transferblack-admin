@@ -15,7 +15,7 @@ import {
   Check,
   Eye,
   ExternalLink,
-  ArrowRight,
+  XCircle,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { AdminPayoutItem, AdminPayoutPagination } from '../../../core/payouts/interfaces/payout.interface';
@@ -117,12 +117,24 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
       }),
 
       columnHelper.accessor('type', {
-        header: 'TIPO / VENTANA',
+        header: 'TIPO / FECHA',
         cell: (info) => {
           const row = info.row.original;
+          const dateStr = row.requested_at || row.created_at;
+          let dateLabel = '-';
+          if (dateStr) {
+            try {
+              dateLabel = format(new Date(dateStr), 'dd/MM/yy HH:mm', { locale: es });
+            } catch {
+              dateLabel = dateStr;
+            }
+          }
           return (
-            <div className="flex flex-col gap-1 items-start">
+            <div className="flex flex-col gap-0.5 items-start">
               <PayoutTypeBadge type={row.type} showFeeLabel />
+              <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap tabular-nums">
+                {dateLabel}
+              </span>
               {row.is_outside_hours && <PayoutOutsideHoursBadge />}
             </div>
           );
@@ -130,7 +142,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
       }),
 
       columnHelper.accessor('net_amount', {
-        header: 'MONTO NETO A TRANSFERIR',
+        header: 'MONTO NETO',
         cell: (info) => {
           const row = info.row.original;
           const gross = parseFloat(String(row.amount)) || 0;
@@ -141,21 +153,23 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
             ? parseFloat(String(row.net_amount)) || 0
             : gross - fee;
 
-          const formatCurrency = (val: number) =>
+          const formatCurrency = (val: number, compact = false) =>
             new Intl.NumberFormat('es-AR', {
               style: 'currency',
               currency: row.currency || 'ARS',
-              minimumFractionDigits: 2,
+              minimumFractionDigits: compact && Number.isInteger(val) ? 0 : 2,
+              maximumFractionDigits: 2,
             }).format(val);
 
           return (
-            <div className="flex flex-col">
-              <span className="text-[14px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
+            <div className="flex flex-col whitespace-nowrap">
+              <span className="text-[13.5px] font-bold font-mono text-emerald-600 dark:text-emerald-400">
                 {formatCurrency(net)}
               </span>
-              <div className="text-[10px] text-gray-500 dark:text-gray-400 font-mono mt-0.5">
-                Bruto: {formatCurrency(gross)} {fee > 0 && `• Fee: ${formatCurrency(fee)}`}
-              </div>
+              <span className="text-[10.5px] text-gray-500 dark:text-gray-400 font-mono mt-0.5">
+                Bruto {formatCurrency(gross, true)}
+                {fee > 0 ? ` · Fee ${formatCurrency(fee, true)}` : ''}
+              </span>
             </div>
           );
         },
@@ -231,23 +245,6 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
         },
       }),
 
-      columnHelper.accessor('requested_at', {
-        header: 'SOLICITADO',
-        cell: (info) => {
-          const dateStr = info.getValue() || info.row.original.created_at;
-          if (!dateStr) return <span className="text-xs text-gray-400">-</span>;
-          try {
-            return (
-              <span className="text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                {format(new Date(dateStr), "dd/MM/yyyy HH:mm", { locale: es })}
-              </span>
-            );
-          } catch {
-            return <span className="text-xs text-gray-500">{dateStr}</span>;
-          }
-        },
-      }),
-
       columnHelper.accessor('status', {
         header: 'ESTADO',
         cell: (info) => <PayoutBadge status={info.getValue()} />,
@@ -255,7 +252,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
 
       columnHelper.display({
         id: 'actions',
-        header: 'ACCIONES',
+        header: () => <span className="block text-right">ACCIONES</span>,
         cell: (info) => {
           const row = info.row.original;
           const isPending = row.status === 'pending' || row.status === 'requested';
@@ -263,24 +260,32 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
           const isCompleted = row.status === 'completed' || row.status === 'paid';
 
           return (
-            <div className="flex items-center gap-1.5 justify-end" onClick={(e) => e.stopPropagation()}>
-              {/* Para pendientes: Botón En gestión, Transferir y Rechazar */}
+            <div
+              className="flex items-center gap-1.5 justify-end whitespace-nowrap"
+              onClick={(e) => e.stopPropagation()}
+            >
               {isPending && (
+                <button
+                  type="button"
+                  onClick={() => onApprove(row)}
+                  title="Pasar a En Gestión bancaria"
+                  className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-200 hover:border-champagne-gold/60 hover:text-gray-900 dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Gestionar
+                </button>
+              )}
+
+              {(isPending || isProcessing) && (
                 <>
                   <button
                     type="button"
-                    onClick={() => onApprove(row)}
-                    title="Pasar a En Gestión bancaria"
-                    className="px-2.5 py-1 text-xs font-semibold rounded-md bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/40 hover:bg-sky-100 transition-colors flex items-center gap-1"
-                  >
-                    <span>En gestión</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => onPay(row)}
-                    title="Marcar como transferido directamente"
-                    className="px-2.5 py-1 text-xs font-bold rounded-md bg-champagne-gold text-obsidian hover:bg-champagne-gold/90 transition-all shadow-sm"
+                    title={
+                      isProcessing
+                        ? 'Completar transferencia con comprobante'
+                        : 'Marcar como transferido directamente'
+                    }
+                    className="px-3 py-1.5 text-xs font-bold rounded-lg bg-champagne-gold text-obsidian hover:bg-champagne-gold/90 transition-all shadow-sm whitespace-nowrap cursor-pointer"
                   >
                     Transferir
                   </button>
@@ -288,54 +293,32 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
                     type="button"
                     onClick={() => onReject(row)}
                     title="Rechazar solicitud (reintegra saldo)"
-                    className="px-2 py-1 text-xs font-semibold rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                    aria-label="Rechazar solicitud"
+                    className="p-1.5 rounded-lg text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                   >
-                    Rechazar
+                    <XCircle className="w-4 h-4" />
                   </button>
                 </>
               )}
 
-              {/* Para en gestión (processing): Botón Transferir y Rechazar */}
-              {isProcessing && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onPay(row)}
-                    title="Completar transferencia con comprobante"
-                    className="px-3 py-1 text-xs font-bold rounded-md bg-champagne-gold text-obsidian hover:bg-champagne-gold/90 transition-all shadow-sm"
-                  >
-                    Transferir
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onReject(row)}
-                    title="Rechazar solicitud"
-                    className="px-2 py-1 text-xs font-semibold rounded-md text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
-                  >
-                    Rechazar
-                  </button>
-                </>
-              )}
-
-              {/* Para completados: Ver comprobante si existe */}
               {isCompleted && row.receipt_url && (
                 <a
                   href={row.receipt_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1 text-xs font-medium text-champagne-gold hover:underline flex items-center gap-1"
+                  className="px-2.5 py-1 text-xs font-medium text-champagne-gold hover:underline inline-flex items-center gap-1 whitespace-nowrap"
                 >
                   <span>Comprobante</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
 
-              {/* Ver detalle general */}
               <button
                 type="button"
                 onClick={() => onViewDetail(row)}
                 title="Ver detalle completo"
-                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 rounded-lg transition-colors"
+                aria-label="Ver detalle completo"
+                className="p-1.5 text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               >
                 <Eye className="w-4 h-4" />
               </button>
@@ -379,7 +362,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-4 py-3.5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider select-none"
+                    className="px-3.5 py-3 text-[10.5px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider select-none whitespace-nowrap"
                   >
                     {header.isPlaceholder
                       ? null
@@ -394,35 +377,32 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
               // Skeleton Rows
               Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={idx} className="animate-pulse">
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-36 mb-1.5" />
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-32 mb-1.5" />
                     <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-24" />
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" />
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28 mb-1.5" />
-                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-36" />
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28 mb-1.5" />
-                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-24" />
-                  </td>
-                  <td className="px-4 py-4">
+                  <td className="px-3.5 py-3.5">
                     <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24" />
                   </td>
-                  <td className="px-4 py-4">
-                    <div className="h-5 bg-gray-200 dark:bg-white/10 rounded-full w-20" />
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-24 mb-1.5" />
+                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-32" />
                   </td>
-                  <td className="px-4 py-4 text-right">
-                    <div className="h-8 bg-gray-200 dark:bg-white/10 rounded w-28 ml-auto" />
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-28 mb-1.5" />
+                    <div className="h-3 bg-gray-100 dark:bg-white/5 rounded w-20" />
+                  </td>
+                  <td className="px-3.5 py-3.5">
+                    <div className="h-4 bg-gray-200 dark:bg-white/10 rounded w-20" />
+                  </td>
+                  <td className="px-3.5 py-3.5 text-right">
+                    <div className="h-8 bg-gray-200 dark:bg-white/10 rounded w-24 ml-auto" />
                   </td>
                 </tr>
               ))
             ) : payouts.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-16 text-center">
+                <td colSpan={columns.length} className="px-4 py-16 text-center">
                   <div className="flex flex-col items-center justify-center">
                     <div className="p-3 bg-gray-100 dark:bg-white/5 rounded-full text-gray-400 mb-3">
                       <Inbox className="w-8 h-8" />

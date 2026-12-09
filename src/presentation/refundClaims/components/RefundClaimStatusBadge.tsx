@@ -7,22 +7,20 @@ interface RefundClaimStatusBadgeProps {
   className?: string;
 }
 
-const STATUS_CONFIG: Record<string, { label: string; styles: string; dot: string }> = {
+const STATUS_CONFIG: Record<string, { label: string; text: string; dot: string }> = {
   claim_required: {
     label: 'Pendiente',
-    styles:
-      'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 dark:border dark:border-amber-800/40',
+    text: 'text-amber-700 dark:text-amber-400',
     dot: 'bg-amber-500 animate-pulse',
   },
   processed: {
     label: 'Reembolsado',
-    styles:
-      'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border dark:border-emerald-800/40',
+    text: 'text-emerald-700 dark:text-emerald-400',
     dot: 'bg-emerald-500',
   },
   failed: {
     label: 'Fallido',
-    styles: 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-300 dark:border dark:border-red-800/40',
+    text: 'text-red-600 dark:text-red-400',
     dot: 'bg-red-500',
   },
 };
@@ -30,7 +28,7 @@ const STATUS_CONFIG: Record<string, { label: string; styles: string; dot: string
 export const RefundClaimStatusBadge: React.FC<RefundClaimStatusBadgeProps> = ({ status, className }) => {
   const config = STATUS_CONFIG[status] ?? {
     label: status,
-    styles: 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300',
+    text: 'text-gray-600 dark:text-gray-400',
     dot: 'bg-gray-400',
   };
 
@@ -38,13 +36,13 @@ export const RefundClaimStatusBadge: React.FC<RefundClaimStatusBadgeProps> = ({ 
     <span
       className={twMerge(
         clsx(
-          'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wide',
-          config.styles,
+          'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
+          config.text,
         ),
         className,
       )}
     >
-      <span className={clsx('w-1.5 h-1.5 rounded-full', config.dot)} />
+      <span className={clsx('w-2 h-2 rounded-full shrink-0', config.dot)} />
       {config.label}
     </span>
   );

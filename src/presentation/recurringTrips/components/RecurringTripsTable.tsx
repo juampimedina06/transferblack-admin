@@ -59,25 +59,31 @@ export const RecurringTripsTable: React.FC<RecurringTripsTableProps> = ({
     () => [
       columnHelper.display({
         id: 'passenger',
-        header: 'CLIENTE',
+        header: 'CLIENTE / CHOFER',
         cell: ({ row }) => {
           const schedule = row.original;
           const p = schedule.passenger;
+          const driver = schedule.reserved_driver || schedule.reservedDriver;
           const name = p
             ? `${p.first_name || ''} ${p.last_name || ''}`.trim() || p.email
             : schedule.passenger_user_id || schedule.passengerUserId || 'Cliente no asignado';
-          const email = p?.email || '';
+          const driverName = driver
+            ? `${driver.first_name || ''} ${driver.last_name || ''}`.trim() || 'Chofer'
+            : null;
 
           return (
             <div className="flex items-center gap-2 max-w-[200px]">
               <div className="w-7 h-7 rounded-full bg-champagne-gold/10 text-champagne-gold flex items-center justify-center shrink-0">
                 <User className="w-3.5 h-3.5" />
               </div>
-              <div className="truncate">
+              <div className="min-w-0">
                 <p className="truncate text-xs font-semibold text-gray-900 dark:text-white" title={name}>
                   {name}
                 </p>
-                {email && <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">{email}</p>}
+                <p className="truncate text-[11px] text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                  <Car className="w-3 h-3 shrink-0 text-gray-400" />
+                  <span className="truncate">{driverName || 'Sin chofer'}</span>
+                </p>
               </div>
             </div>
           );
@@ -139,7 +145,7 @@ export const RecurringTripsTable: React.FC<RecurringTripsTableProps> = ({
       }),
       columnHelper.display({
         id: 'unit_fare',
-        header: 'TARIFA UNITARIA',
+        header: 'TARIFA',
         cell: ({ row }) => {
           const fare = row.original.unit_fare || row.original.unitFare;
           const currency = row.original.currency;
@@ -147,23 +153,6 @@ export const RecurringTripsTable: React.FC<RecurringTripsTableProps> = ({
             <span className="whitespace-nowrap font-mono text-xs font-semibold text-gray-900 dark:text-white">
               {formatMoney(fare, currency)}
             </span>
-          );
-        },
-      }),
-      columnHelper.display({
-        id: 'driver',
-        header: 'CHOFER FIJO',
-        cell: ({ row }) => {
-          const driver = row.original.reserved_driver || row.original.reservedDriver;
-          if (!driver) {
-            return <span className="text-xs italic text-gray-400">Sin chofer asignado</span>;
-          }
-          const driverName = `${driver.first_name || ''} ${driver.last_name || ''}`.trim() || 'Chofer';
-          return (
-            <div className="flex items-center gap-1.5 truncate text-xs text-gray-800 dark:text-gray-200">
-              <Car className="w-3.5 h-3.5 text-gray-400 shrink-0" />
-              <span className="truncate font-medium">{driverName}</span>
-            </div>
           );
         },
       }),
@@ -203,7 +192,7 @@ export const RecurringTripsTable: React.FC<RecurringTripsTableProps> = ({
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="whitespace-nowrap px-5 py-3 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                    className="whitespace-nowrap px-4 py-3 text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
                   >
                     {flexRender(header.column.columnDef.header, header.getContext())}
                   </th>
@@ -246,19 +235,12 @@ export const RecurringTripsTable: React.FC<RecurringTripsTableProps> = ({
                     </div>
                   </td>
                   {/* Tarifa unitaria */}
-                  <td className="px-5 py-3.5">
+                  <td className="px-4 py-3.5">
                     <div className="h-3.5 w-16 bg-gray-200 dark:bg-white/10 rounded" />
                   </td>
-                  {/* Chofer fijo */}
-                  <td className="px-5 py-3.5">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-3.5 h-3.5 rounded bg-gray-200 dark:bg-white/10" />
-                      <div className="h-3 w-24 bg-gray-200 dark:bg-white/10 rounded" />
-                    </div>
-                  </td>
                   {/* Estado */}
-                  <td className="px-5 py-3.5">
-                    <div className="h-5 w-16 rounded-full bg-gray-200 dark:bg-white/10" />
+                  <td className="px-4 py-3.5">
+                    <div className="h-4 w-16 rounded bg-gray-200 dark:bg-white/10" />
                   </td>
                 </tr>
               ))

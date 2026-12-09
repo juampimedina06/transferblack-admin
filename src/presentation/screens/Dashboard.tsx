@@ -16,6 +16,7 @@ import { PendingApplicationsListCard } from '../dashboard/components/PendingAppl
 import { PendingPayoutsListCard } from '../dashboard/components/PendingPayoutsListCard';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { ProtectedAmount } from '../security/components/ProtectedAmount';
+import { formatKpiMoney, pluralize, buildIngresoBreakdown } from '../dashboard/kpiFormat';
 import { useSecurityVaultStore } from '../security/store/useSecurityVaultStore';
 
 const formatMoneyCompact = (amount: number) => {
@@ -385,6 +386,54 @@ export default function Dashboard() {
                     </span>
                   </div>
                 ) : undefined
+              }
+            />
+          </div>
+
+          {/* Dinero real: lo que ingresó, lo cobrado, la deuda y los reembolsos */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <KpiCard
+              label="Dinero ingresado"
+              value={<ProtectedAmount>{formatKpiMoney(data?.dineroIngresado?.total)}</ProtectedAmount>}
+              footer={
+                <ul className="w-full space-y-0.5 text-xs text-gray-500 dark:text-gray-400">
+                  {buildIngresoBreakdown(data?.dineroIngresado).map((row) => (
+                    <li key={row.label} className="flex items-center justify-between gap-2">
+                      <span>{row.label}</span>
+                      <span className="font-semibold tabular-nums">
+                        {row.value === '—' ? row.value : (
+                          <ProtectedAmount placeholder="$ ••••">{row.sign} {row.value}</ProtectedAmount>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              }
+            />
+            <KpiCard
+              label="Ganancia cobrada"
+              value={<ProtectedAmount>{formatKpiMoney(data?.gananciaCobrada)}</ProtectedAmount>}
+              footer={
+                <span className="text-xs text-gray-500 dark:text-gray-400">comisión ya cobrada</span>
+              }
+            />
+            <KpiCard
+              label="Deuda de choferes"
+              value={<ProtectedAmount>{formatKpiMoney(data?.deudaChoferes?.total)}</ProtectedAmount>}
+              footer={
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {pluralize(data?.deudaChoferes?.choferes, 'chofer', 'choferes')} · al día de hoy
+                </span>
+              }
+            />
+            <KpiCard
+              label="Reembolsos del período"
+              value={<ProtectedAmount>{formatKpiMoney(data?.reembolsos?.monto)}</ProtectedAmount>}
+              footer={
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {pluralize(data?.reembolsos?.cantidad, 'reembolso', 'reembolsos')} ·{' '}
+                  {pluralize(data?.reembolsos?.reclamosPendientes, 'reclamo pendiente', 'reclamos pendientes')}
+                </span>
               }
             />
           </div>

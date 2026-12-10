@@ -12,6 +12,7 @@ import {
 
 interface VehicleFallbackImagesTabProps {
   cdnBaseUrl: string | null;
+  fallbackImages?: Record<string, string>;
   onUploadFallback: (params: {
     vehicleType: string;
     colorSlug: VehicleColorSlug;
@@ -24,6 +25,7 @@ const ACCEPTED_MIME_TYPES = new Set(['image/webp', 'image/png']);
 
 export const VehicleFallbackImagesTab: React.FC<VehicleFallbackImagesTabProps> = ({
   cdnBaseUrl,
+  fallbackImages,
   onUploadFallback,
 }) => {
   const [selectedCategoryIdx, setSelectedCategoryIdx] = useState(0);
@@ -46,10 +48,20 @@ export const VehicleFallbackImagesTab: React.FC<VehicleFallbackImagesTabProps> =
     const key = getSlotKey(typeSlug, colorSlug);
     if (missingImages[key]) return null;
 
+    // 1) Recién subida en esta sesión (evita cache-buster si es presigned URL de S3)
     if (uploadedUrls[key]) {
-      return appendCacheBuster(uploadedUrls[key], cacheBusters[key]);
+      const uploaded = uploadedUrls[key];
+      return uploaded.includes('X-Amz-Signature')
+        ? uploaded
+        : appendCacheBuster(uploaded, cacheBusters[key]);
     }
 
+    // 2) URL presignada devuelta por el backend (nunca mutar query params)
+    if (fallbackImages?.[key]) {
+      return fallbackImages[key];
+    }
+
+    // 3) Fallback público por CDN si existe
     if (cdnBaseUrl) {
       const normalizedBase = cdnBaseUrl.replace(/\/+$/, '');
       const baseUrl = `${normalizedBase}/vehicles/fallback/${typeSlug}-${colorSlug}.webp`;

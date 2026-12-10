@@ -30,6 +30,7 @@ export const VEHICLE_FALLBACK_CATEGORIES: ReadonlyArray<{
   { type: 'Sedán', slug: 'sedan', description: 'Autos ejecutivos, sedanes y hatchbacks' },
   { type: 'SUV', slug: 'suv', description: 'Camionetas SUV y pickups urbanas' },
   { type: 'Van', slug: 'van', description: 'Vans grupales y minivans' },
+  { type: 'Monovolumen', slug: 'monovolumen', description: 'Monovolúmenes ejecutivos y familiares' },
   { type: 'Blindado', slug: 'blindado', description: 'Vehículos blindados y seguridad' },
 ];
 
@@ -76,6 +77,7 @@ export interface AdminVehicleCatalogResponse {
   cdnBaseUrl: string | null;
   models: VehicleCatalogModel[];
   colors: VehicleCatalogColor[];
+  fallbackImages?: Record<string, string>;
 }
 
 export interface ListAdminVehicleCatalogFilters {
@@ -131,6 +133,8 @@ export function countUploadedColors(model: VehicleCatalogModel): number {
 export function appendCacheBuster(url: string | null | undefined, version?: number): string | null {
   if (!url) return null;
   if (!version) return url;
+  // Never append query params to AWS S3 presigned URLs or the signature becomes invalid.
+  if (url.includes('X-Amz-Signature')) return url;
   const separator = url.includes('?') ? '&' : '?';
   return `${url}${separator}v=${version}`;
 }

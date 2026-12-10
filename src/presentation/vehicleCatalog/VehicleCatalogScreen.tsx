@@ -85,6 +85,10 @@ export const VehicleCatalogScreen: React.FC = () => {
   const models = useMemo(() => catalogQuery.data?.models ?? [], [catalogQuery.data]);
   const brands = useMemo(() => brandsQuery.data?.brands ?? [], [brandsQuery.data]);
   const cdnBaseUrl = catalogQuery.data?.cdnBaseUrl ?? brandsQuery.data?.cdnBaseUrl ?? null;
+  const fallbackImages = useMemo(
+    () => catalogQuery.data?.fallbackImages ?? {},
+    [catalogQuery.data],
+  );
 
   const kpis = useMemo(() => {
     let activeCount = 0;
@@ -240,6 +244,7 @@ export const VehicleCatalogScreen: React.FC = () => {
       {activeTab === 'fallbacks' ? (
         <VehicleFallbackImagesTab
           cdnBaseUrl={cdnBaseUrl}
+          fallbackImages={fallbackImages}
           onUploadFallback={(params) => uploadFallbackImageMutation.mutateAsync(params)}
         />
       ) : (

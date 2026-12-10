@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Save } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import clsx from 'clsx';
 
 import {
   getPricingSettings,
@@ -11,8 +12,14 @@ import {
 import { extractApiErrorMessage } from '../../core/api/adminApi';
 import { DispatchRadiusCard } from './DispatchRadiusCard';
 
+type SettingsTab = 'general' | 'pricing' | 'dispatch';
+
 const money = (value: string | number) =>
-  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 2 }).format(Number(value));
+  new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 2,
+  }).format(Number(value));
 
 /** "1.500,50" o "1500.50" -> "1500.50" (lo que espera el backend). */
 const toApiAmount = (value: string) => {
@@ -20,53 +27,95 @@ const toApiAmount = (value: string) => {
   return trimmed.includes(',') ? trimmed.replace(/\./g, '').replace(',', '.') : trimmed;
 };
 
-type FieldKey = 'base_fare' | 'daytime_fraction_fare' | 'nighttime_fraction_fare' | 'minimum_fare' | 'platform_fee_percent';
+type FieldKey =
+  | 'base_fare'
+  | 'daytime_fraction_fare'
+  | 'nighttime_fraction_fare'
+  | 'minimum_fare'
+  | 'platform_fee_percent';
 
-const FIELDS: { key: FieldKey; label: string; help: string; suffix?: string }[] = [
+const MONEY_FIELDS: { key: Exclude<FieldKey, 'platform_fee_percent'>; label: string; help: string }[] = [
   { key: 'base_fare', label: 'Bajada de bandera', help: 'Lo que cuesta subir al auto.' },
   { key: 'daytime_fraction_fare', label: 'Ficha diurna', help: 'Por cada fracción de distancia, de 6 a 22 h.' },
   { key: 'nighttime_fraction_fare', label: 'Ficha nocturna', help: 'Por cada fracción de distancia, de 22 a 6 h.' },
-  { key: 'minimum_fare', label: 'Tarifa mínima', help: 'Ningún viaje cuesta menos. En 0 rige la mínima general.' },
-  { key: 'platform_fee_percent', label: 'Comisión Transfer Black', help: 'Porcentaje de cada viaje que queda para la empresa.', suffix: '%' },
+  {
+    key: 'minimum_fare',
+    label: 'Tarifa mínima',
+    help: 'Ningún viaje cuesta menos. En 0 rige la mínima general.',
+  },
 ];
 
-const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimum: string }> = ({ serviceType, defaultMinimum }) => {
+const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimum: string }> = ({
+  serviceType,
+  defaultMinimum,
+}) => {
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<Record<FieldKey, string>>(() => ({
+
+  const initialDraft = (): Record<FieldKey, string> => ({
     base_fare: serviceType.base_fare,
     daytime_fraction_fare: serviceType.daytime_fraction_fare,
     nighttime_fraction_fare: serviceType.nighttime_fraction_fare,
     minimum_fare: serviceType.minimum_fare,
     platform_fee_percent: serviceType.platform_fee_percent,
-  }));
+  });
+
+  const [draft, setDraft] = useState<Record<FieldKey, string>>(initialDraft);
   const [fractionMeters, setFractionMeters] = useState(String(serviceType.distance_fraction_meters));
   const [isActive, setIsActive] = useState(serviceType.is_active);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
 
   const mutation = useMutation({
-    mutationFn: (changes: ServiceTypePricingChanges) => updateServiceTypePricing(serviceType.id, changes),
+    mutationFn: (changes: ServiceTypePricingChanges) =>
+      updateServiceTypePricing(serviceType.id, changes),
     onSuccess: () => {
-      setFeedback({ type: 'ok', text: 'Guardado. Rige para los viajes que se coticen desde ahora.' });
+      setFeedback({
+        type: 'ok',
+        text: 'Guardado. Rige para los viajes que se coticen desde ahora.',
+      });
       void queryClient.invalidateQueries({ queryKey: ['pricing-settings'] });
     },
-    onError: (error) => setFeedback({ type: 'error', text: extractApiErrorMessage(error, 'No pudimos guardar.') }),
+    onError: (error) =>
+      setFeedback({ type: 'error', text: extractApiErrorMessage(error, 'No pudimos guardar.') }),
   });
 
-  const save = () => {
+  const computeChanges = (): ServiceTypePricingChanges => {
     const changes: ServiceTypePricingChanges = {};
-    for (const field of FIELDS) {
-      const value = toApiAmount(draft[field.key]);
-      if (value !== serviceType[field.key]) changes[field.key] = value;
+    const allKeys: FieldKey[] = [
+      'base_fare',
+      'daytime_fraction_fare',
+      'nighttime_fraction_fare',
+      'minimum_fare',
+      'platform_fee_percent',
+    ];
+    for (const key of allKeys) {
+      const value = toApiAmount(draft[key]);
+      if (value !== serviceType[key]) changes[key] = value;
     }
     const meters = Number(fractionMeters);
     if (meters !== serviceType.distance_fraction_meters) changes.distance_fraction_meters = meters;
     if (isActive !== serviceType.is_active) changes.is_active = isActive;
+    return changes;
+  };
 
+  const hasChanges = Object.keys(computeChanges()).length > 0;
+
+  const reset = () => {
+    setDraft(initialDraft());
+    setFractionMeters(String(serviceType.distance_fraction_meters));
+    setIsActive(serviceType.is_active);
+    setFeedback(null);
+  };
+
+  const save = () => {
+    const changes = computeChanges();
     if (Object.keys(changes).length === 0) {
       setFeedback({ type: 'ok', text: 'No hay cambios para guardar.' });
       return;
     }
-    if ((changes.platform_fee_percent || changes.minimum_fare || changes.base_fare) && !window.confirm('¿Guardar la nueva tarifa? Cambia el precio de los viajes nuevos.')) {
+    if (
+      (changes.platform_fee_percent || changes.minimum_fare || changes.base_fare) &&
+      !window.confirm('¿Guardar la nueva tarifa? Cambia el precio de los viajes nuevos.')
+    ) {
       return;
     }
     setFeedback(null);
@@ -74,112 +123,281 @@ const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimu
   };
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl border border-gray-200 dark:border-dark-border p-5 space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-bold text-gray-900 dark:text-white">{serviceType.name}</h2>
-          <p className="text-xs text-gray-500">Código: {serviceType.code}</p>
+    <section className="bg-white dark:bg-dark-surface rounded-2xl border border-gray-200/80 dark:border-dark-border p-5 sm:p-6 shadow-sm">
+      {/* Header */}
+      <div>
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              Tarifas · {serviceType.name}
+            </h2>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              Valores que se aplican a cada viaje al cotizar.
+            </p>
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-300 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={(event) => setIsActive(event.target.checked)}
+              className="w-4 h-4 rounded accent-champagne-gold cursor-pointer"
+            />
+            Se ofrece a los pasajeros
+          </label>
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-200">
-          <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} className="accent-champagne-gold" />
-          Se ofrece a los pasajeros
-        </label>
+
+        <div className="h-px mt-4 bg-gradient-to-r from-champagne-gold/45 via-champagne-gold/15 to-transparent" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {FIELDS.map((field) => (
-          <label key={field.key} className="block space-y-1">
-            <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">{field.label}</span>
-            <div className="relative">
-              {!field.suffix && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>}
+      {/* Editable Key-Value Rows */}
+      <div className="divide-y divide-gray-100 dark:divide-white/[0.06] mt-1">
+        {MONEY_FIELDS.map((field) => (
+          <div
+            key={field.key}
+            className="py-3.5 flex items-center justify-between gap-4"
+          >
+            <div className="min-w-0">
+              <label
+                htmlFor={`${serviceType.id}-${field.key}`}
+                className="block text-[13.5px] font-semibold text-gray-900 dark:text-white"
+              >
+                {field.label}
+              </label>
+              <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">
+                {field.key === 'minimum_fare' && Number(toApiAmount(draft.minimum_fare)) === 0
+                  ? `Hoy rige la general: ${money(defaultMinimum)}.`
+                  : field.help}
+              </p>
+            </div>
+
+            <div className="relative w-32 sm:w-36 shrink-0">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400 dark:text-gray-500 pointer-events-none">
+                $
+              </span>
               <input
+                id={`${serviceType.id}-${field.key}`}
                 inputMode="decimal"
                 value={draft[field.key]}
-                onChange={(event) => setDraft((prev) => ({ ...prev, [field.key]: event.target.value }))}
-                className={`w-full ${field.suffix ? 'pl-3 pr-8' : 'pl-7 pr-3'} py-2 text-sm rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white`}
+                onChange={(event) => {
+                  setDraft((prev) => ({ ...prev, [field.key]: event.target.value }));
+                  if (feedback) setFeedback(null);
+                }}
+                className="w-full pl-7 pr-3 py-1.5 text-right text-sm font-bold tabular-nums rounded-xl border border-transparent hover:border-gray-200 dark:hover:border-white/10 focus:border-champagne-gold bg-transparent focus:bg-gray-50 dark:focus:bg-dark-card text-gray-900 dark:text-white focus:outline-none transition-colors"
               />
-              {field.suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{field.suffix}</span>}
             </div>
-            <span className="block text-[11px] text-gray-400">
-              {field.key === 'minimum_fare' && Number(draft.minimum_fare) === 0 ? `Hoy rige la general: ${money(defaultMinimum)}.` : field.help}
-            </span>
-          </label>
+          </div>
         ))}
-        <label className="block space-y-1">
-          <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">Metros por ficha</span>
-          <input
-            type="number"
-            min={10}
-            max={10000}
-            value={fractionMeters}
-            onChange={(event) => setFractionMeters(event.target.value)}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-900 dark:text-white"
-          />
-          <span className="block text-[11px] text-gray-400">Cada cuántos metros se cobra una ficha.</span>
-        </label>
+
+        {/* Metros por ficha */}
+        <div className="py-3.5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <label
+              htmlFor={`${serviceType.id}-meters`}
+              className="block text-[13.5px] font-semibold text-gray-900 dark:text-white"
+            >
+              Metros por ficha
+            </label>
+            <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">
+              Cada cuántos metros se cobra una ficha.
+            </p>
+          </div>
+
+          <div className="relative w-32 sm:w-36 shrink-0">
+            <input
+              id={`${serviceType.id}-meters`}
+              type="number"
+              min={10}
+              max={10000}
+              value={fractionMeters}
+              onChange={(event) => {
+                setFractionMeters(event.target.value);
+                if (feedback) setFeedback(null);
+              }}
+              className="w-full pl-3 pr-8 py-1.5 text-right text-sm font-bold tabular-nums rounded-xl border border-transparent hover:border-gray-200 dark:hover:border-white/10 focus:border-champagne-gold bg-transparent focus:bg-gray-50 dark:focus:bg-dark-card text-gray-900 dark:text-white focus:outline-none transition-colors"
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-gray-400 dark:text-gray-500 pointer-events-none">
+              m
+            </span>
+          </div>
+        </div>
+
+        {/* Comisión Transfer Black */}
+        <div className="py-3.5 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <label
+              htmlFor={`${serviceType.id}-platform_fee_percent`}
+              className="block text-[13.5px] font-semibold text-gray-900 dark:text-white"
+            >
+              Comisión Transfer Black
+            </label>
+            <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-0.5">
+              Porcentaje de cada viaje que queda para la empresa.
+            </p>
+          </div>
+
+          <div className="relative w-32 sm:w-36 shrink-0">
+            <input
+              id={`${serviceType.id}-platform_fee_percent`}
+              inputMode="decimal"
+              value={draft.platform_fee_percent}
+              onChange={(event) => {
+                setDraft((prev) => ({ ...prev, platform_fee_percent: event.target.value }));
+                if (feedback) setFeedback(null);
+              }}
+              className="w-full pl-3 pr-7 py-1.5 text-right text-sm font-bold tabular-nums rounded-xl border border-transparent hover:border-gray-200 dark:hover:border-white/10 focus:border-champagne-gold bg-transparent focus:bg-gray-50 dark:focus:bg-dark-card text-amber-700 dark:text-champagne-gold focus:outline-none transition-colors"
+            />
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-700 dark:text-champagne-gold pointer-events-none">
+              %
+            </span>
+          </div>
+        </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3">
-        {feedback ? (
-          <p className={`text-xs ${feedback.type === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{feedback.text}</p>
-        ) : (
-          <span />
-        )}
-        <button
-          type="button"
-          onClick={save}
-          disabled={mutation.isPending}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg bg-champagne-gold text-obsidian hover:brightness-105 disabled:opacity-50"
-        >
-          {mutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          Guardar
-        </button>
+      {/* Footer Actions */}
+      <div className="pt-4 mt-2 border-t border-gray-100 dark:border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-h-[1rem]">
+          {feedback && (
+            <p
+              className={`text-xs font-medium ${
+                feedback.type === 'ok'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-red-600 dark:text-red-400'
+              }`}
+            >
+              {feedback.text}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-end gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={reset}
+            disabled={mutation.isPending || !hasChanges}
+            className="px-4 py-2 rounded-full text-xs font-semibold border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/10 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={mutation.isPending || !hasChanges}
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-semibold bg-champagne-gold text-obsidian hover:brightness-105 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer"
+          >
+            {mutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            Guardar tarifas
+          </button>
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
 /** Clave que cambia al guardar: la tarjeta se vuelve a montar con los valores nuevos. */
 const cardKey = (serviceType: ServiceTypePricing) =>
-  `${serviceType.id}-${serviceType.is_active}-${serviceType.base_fare}-${serviceType.minimum_fare}-${serviceType.platform_fee_percent}`;
+  `${serviceType.id}-${serviceType.is_active}-${serviceType.base_fare}-${serviceType.daytime_fraction_fare}-${serviceType.nighttime_fraction_fare}-${serviceType.minimum_fare}-${serviceType.distance_fraction_meters}-${serviceType.platform_fee_percent}`;
 
-/** Configuración: tarifas por categoría (las únicas que hoy se pueden cambiar sin tocar el servidor). */
+/** Configuración: tarifas por categoría y radio de búsqueda de choferes. */
 export default function SettingsScreen() {
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['pricing-settings'], queryFn: getPricingSettings });
+  const [activeTab, setActiveTab] = useState<SettingsTab>('general');
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ['pricing-settings'],
+    queryFn: getPricingSettings,
+  });
+
+  const activeServiceTypes = data?.service_types.filter((serviceType) => serviceType.is_active) ?? [];
+
+  const showPricing = activeTab === 'general' || activeTab === 'pricing';
+  const showDispatch = activeTab === 'general' || activeTab === 'dispatch';
 
   return (
-    <div className="space-y-5">
-      <DispatchRadiusCard />
-
+    <div className="flex flex-col gap-5 w-full px-4 py-6">
+      {/* Header */}
       <div>
-        <h1 className="text-xl font-bold text-gray-900 dark:text-white">Tarifas</h1>
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-          Precio = (bajada de bandera + fichas × metros recorridos) × multiplicador de la categoría. Los cambios valen para los viajes nuevos.
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+          Configuración
+        </h1>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          Administrá las tarifas vigentes por categoría y el radio de búsqueda de choferes.
         </p>
       </div>
 
-      {isLoading && (
-        <p className="flex items-center gap-2 text-sm text-gray-500">
-          <Loader2 className="w-4 h-4 animate-spin" /> Cargando tarifas...
-        </p>
-      )}
-      {isError && (
-        <button type="button" onClick={() => refetch()} className="text-sm text-red-600 underline">
-          No pudimos cargar las tarifas. Reintentar
-        </button>
-      )}
-      {/* Solo las activas: las desactivadas (Essential, Comfort) siguen en la base
-          porque los viajes viejos las referencian, pero no se muestran ni se editan. */}
-      {data?.service_types
-        .filter((serviceType) => serviceType.is_active)
-        .map((serviceType) => (
-          <ServiceTypeCard
-            key={cardKey(serviceType)}
-            serviceType={serviceType}
-            defaultMinimum={data.default_minimum_fare}
-          />
-        ))}
+      {/* Pill Tabs */}
+      <div>
+        <nav
+          aria-label="Secciones de configuración"
+          className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border shadow-sm"
+        >
+          {(
+            [
+              { id: 'general', label: 'General' },
+              { id: 'pricing', label: 'Tarifas' },
+              { id: 'dispatch', label: 'Búsqueda de choferes' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={clsx(
+                'px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all cursor-pointer whitespace-nowrap',
+                activeTab === tab.id
+                  ? 'bg-obsidian dark:bg-white/10 text-white dark:text-champagne-gold font-semibold shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white',
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
+      </div>
 
+      {/* Main Content */}
+      <div
+        className={clsx(
+          'grid grid-cols-1 gap-5 items-start',
+          activeTab === 'general' && 'lg:grid-cols-12',
+        )}
+      >
+        {showPricing && (
+          <div className={clsx('space-y-5', activeTab === 'general' ? 'lg:col-span-7' : 'max-w-2xl')}>
+            {isLoading && (
+              <div className="bg-white dark:bg-dark-surface rounded-2xl border border-gray-200/80 dark:border-dark-border p-6">
+                <p className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                  <Loader2 className="w-4 h-4 animate-spin text-champagne-gold" /> Cargando tarifas...
+                </p>
+              </div>
+            )}
+
+            {isError && (
+              <div className="bg-red-50 dark:bg-red-950/20 rounded-2xl border border-red-200 dark:border-red-900/40 p-5">
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="text-xs font-semibold text-red-600 dark:text-red-400 underline cursor-pointer"
+                >
+                  No pudimos cargar las tarifas. Reintentar
+                </button>
+              </div>
+            )}
+
+            {activeServiceTypes.map((serviceType) => (
+              <ServiceTypeCard
+                key={cardKey(serviceType)}
+                serviceType={serviceType}
+                defaultMinimum={data!.default_minimum_fare}
+              />
+            ))}
+          </div>
+        )}
+
+        {showDispatch && (
+          <div className={clsx(activeTab === 'general' ? 'lg:col-span-5' : 'max-w-lg')}>
+            <DispatchRadiusCard />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

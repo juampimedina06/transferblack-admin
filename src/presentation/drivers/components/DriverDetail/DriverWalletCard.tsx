@@ -49,7 +49,7 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
 
   const wrapperClass = embedded
     ? 'p-5 flex flex-col gap-3.5'
-    : 'bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm flex flex-col gap-3.5';
+    : 'tb-admin-card rounded-2xl p-5 flex flex-col gap-3.5';
 
   if (walletQuery.isLoading) {
     return (

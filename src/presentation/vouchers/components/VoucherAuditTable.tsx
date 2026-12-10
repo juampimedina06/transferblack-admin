@@ -115,7 +115,7 @@ export const VoucherAuditTable: React.FC<VoucherAuditTableProps> = ({
   return (
     <section
       className={clsx(
-        'bg-white dark:bg-dark-surface rounded-2xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-opacity duration-200',
+        'tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-opacity duration-200',
         isRefreshing && 'opacity-75',
       )}
     >

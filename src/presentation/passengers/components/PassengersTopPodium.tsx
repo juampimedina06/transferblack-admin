@@ -54,10 +54,10 @@ export const PassengersTopPodium: React.FC<PassengersTopPodiumProps> = ({
             type="button"
             onClick={() => navigate(`/pasajeros/${passenger.id}`)}
             className={clsx(
-              'text-left rounded-2xl border p-5 transition-all cursor-pointer group shadow-sm',
+              'tb-admin-card text-left rounded-2xl p-5 transition-all cursor-pointer group',
               isFirst
-                ? 'bg-white dark:bg-dark-surface border-champagne-gold/60 hover:border-champagne-gold'
-                : 'bg-white dark:bg-dark-surface border-gray-200/80 dark:border-dark-border hover:border-gray-300 dark:hover:border-white/20',
+                ? 'tb-admin-card-gold hover:border-champagne-gold'
+                : 'hover:border-gray-300 dark:hover:border-white/20',
             )}
           >
             <p

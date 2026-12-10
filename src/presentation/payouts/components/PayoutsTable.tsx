@@ -350,7 +350,7 @@ export const PayoutsTable: React.FC<PayoutsTableProps> = ({
   }
 
   return (
-    <div className="w-full bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl shadow-sm overflow-hidden flex flex-col">
+    <div className="tb-admin-card w-full rounded-2xl overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>

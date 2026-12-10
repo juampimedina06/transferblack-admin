@@ -41,7 +41,7 @@ export const AllianceSectionNav: React.FC<AllianceSectionNavProps> = ({
     return (
       <nav
         aria-label="Módulos de beneficios y vouchers"
-        className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border shadow-sm"
+        className="tb-admin-pill inline-flex items-center p-1 rounded-full"
       >
         {ALLIANCE_TABS.map(({ to, shortLabel }) => (
           <NavLink

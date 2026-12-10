@@ -205,7 +205,7 @@ export const TripsTable: React.FC<TripsTableProps> = ({
   }, [totalPages, currentPage]);
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-colors">
+    <div className="tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-colors">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -276,7 +276,7 @@ export const TripsTable: React.FC<TripsTableProps> = ({
       </div>
 
       {/* Table Footer matching Screenshot 1 */}
-      <div className="px-5 py-3 border-t border-gray-100 dark:border-dark-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs bg-white dark:bg-dark-surface transition-colors">
+      <div className="px-5 py-3 border-t border-gray-100 dark:border-dark-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs bg-transparent transition-colors">
         {/* Left Side: Summary + Page Size + Legend */}
         <div className="flex items-center gap-4 flex-wrap text-gray-500 dark:text-gray-400">
           <div>

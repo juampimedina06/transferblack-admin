@@ -157,7 +157,7 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
   const showSkeleton = isLoading || isPlaceholderData;
 
   return (
-    <div className="relative flex w-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm dark:border-dark-border dark:bg-dark-surface transition-colors">
+    <div className="tb-admin-card flex w-full flex-col overflow-hidden rounded-2xl transition-colors">
       {isFetching && (
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-champagne-gold/20 overflow-hidden z-20">
           <div className="h-full bg-champagne-gold animate-pulse" />
@@ -227,7 +227,7 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
         </table>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 bg-white px-5 py-3.5 text-xs dark:border-dark-border dark:bg-dark-surface sm:flex-row">
+      <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 bg-transparent px-5 py-3.5 text-xs dark:border-dark-border sm:flex-row">
         <div className="flex items-center gap-2">
           <span className="text-gray-500 dark:text-gray-400">
             {total} viaje{total === 1 ? '' : 's'} reservado{total === 1 ? '' : 's'}

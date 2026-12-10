@@ -190,7 +190,7 @@ export const PassengersTable: React.FC<PassengersTableProps> = ({
 
   return (
     <div
-      className={`bg-white dark:bg-dark-surface rounded-2xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-opacity duration-200 ${
+      className={`tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-opacity duration-200 ${
         isRefreshing ? 'opacity-75' : ''
       }`}
     >
@@ -261,7 +261,7 @@ export const PassengersTable: React.FC<PassengersTableProps> = ({
       </div>
 
       {data?.pagination && data.pagination.totalCount > 0 && (
-        <div className="px-5 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-white dark:bg-dark-surface transition-colors">
+        <div className="px-5 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-transparent transition-colors">
           <div className="text-xs text-gray-500 dark:text-gray-400">
             <span className="font-semibold text-gray-900 dark:text-white">
               <AnimatedNumber value={data.pagination.totalCount} />

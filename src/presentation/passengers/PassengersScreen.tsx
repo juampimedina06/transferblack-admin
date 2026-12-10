@@ -179,7 +179,7 @@ export const PassengersScreen: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border shadow-sm overflow-x-auto">
+          <div className="tb-admin-pill inline-flex items-center p-1 rounded-full overflow-x-auto">
             {PASSENGER_METRICS_PERIODS.map((p) => (
               <button
                 key={p.value}
@@ -226,7 +226,7 @@ export const PassengersScreen: React.FC = () => {
 
       {/* Filters Toolbar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border self-start overflow-x-auto">
+        <div className="tb-admin-pill inline-flex items-center p-1 rounded-full self-start overflow-x-auto">
           {STATUS_OPTIONS.map((option) => (
             <button
               key={option.value}

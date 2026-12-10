@@ -132,7 +132,7 @@ export const PassengerDetailScreen: React.FC = () => {
       </button>
 
       {/* Profile Header */}
-      <div className="bg-white dark:bg-obsidian border border-gray-200 dark:border-white/10 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center gap-6 shadow-sm dark:shadow-none transition-colors">
+      <div className="tb-admin-card rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center gap-6 transition-colors">
         {profile?.avatarUrl ? (
           <img
             src={profile.avatarUrl}

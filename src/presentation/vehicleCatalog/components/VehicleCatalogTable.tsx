@@ -51,7 +51,7 @@ export const VehicleCatalogTable: React.FC<VehicleCatalogTableProps> = ({
 
   return (
     <div
-      className={`bg-white dark:bg-dark-surface rounded-xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-opacity duration-200 ${
+      className={`tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-opacity duration-200 ${
         isRefreshing ? 'opacity-80' : ''
       }`}
     >

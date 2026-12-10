@@ -58,7 +58,7 @@ export const MerchantsTable: React.FC<MerchantsTableProps> = ({
   const totalPages = Math.max(1, data?.pagination?.totalPages ?? 1);
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-colors">
+    <div className="tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-colors">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse table-auto">
           <thead>

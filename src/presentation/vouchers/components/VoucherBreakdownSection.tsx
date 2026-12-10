@@ -43,7 +43,7 @@ export const VoucherBreakdownSection: React.FC<VoucherBreakdownSectionProps> = (
   return (
     <section
       className={clsx(
-        'bg-white dark:bg-dark-surface rounded-2xl shadow-sm border border-gray-200/80 dark:border-dark-border overflow-hidden flex flex-col transition-opacity duration-200',
+        'tb-admin-card rounded-2xl overflow-hidden flex flex-col transition-opacity duration-200',
         isRefreshing && 'opacity-75',
       )}
     >

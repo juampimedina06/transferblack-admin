@@ -190,7 +190,7 @@ export default function CompaniesScreen() {
           </Button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-gray-100 bg-white shadow-sm dark:border-dark-border dark:bg-dark-surface">
+        <div className="tb-admin-card overflow-hidden rounded-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="border-b border-gray-100 bg-gray-50/50 text-[10px] uppercase tracking-wider text-gray-500 dark:border-dark-border dark:bg-dark-card">

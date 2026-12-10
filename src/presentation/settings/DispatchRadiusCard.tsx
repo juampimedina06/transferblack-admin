@@ -133,7 +133,7 @@ export const DispatchRadiusCard: React.FC = () => {
   });
 
   return (
-    <section className="bg-white dark:bg-dark-surface rounded-2xl border border-gray-200/80 dark:border-dark-border p-5 sm:p-6 shadow-sm space-y-4">
+    <section className="tb-admin-card rounded-2xl p-5 sm:p-6 space-y-4">
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">

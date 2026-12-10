@@ -69,7 +69,7 @@ export const PromotionsTable: React.FC<PromotionsTableProps> = ({
   const rows = data?.data ?? [];
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-xl shadow-sm border border-gray-200/80 dark:border-dark-border flex flex-col w-full overflow-hidden transition-colors">
+    <div className="tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-colors">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse table-auto">
           <thead>
@@ -244,7 +244,7 @@ export const PromotionsTable: React.FC<PromotionsTableProps> = ({
 
       {/* Pagination Footer */}
       {data?.pagination && data.pagination.totalPages > 0 && (
-        <div className="px-4 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-white dark:bg-dark-surface">
+        <div className="px-4 py-3.5 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-transparent">
           <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400">
             Página{' '}
             <span className="font-semibold text-gray-900 dark:text-white">{currentPage}</span> de{' '}

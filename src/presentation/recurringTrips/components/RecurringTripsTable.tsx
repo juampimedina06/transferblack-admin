@@ -173,7 +173,7 @@ export const RecurringTripsTable: React.FC<RecurringTripsTableProps> = ({
   const showSkeleton = isLoading || isPlaceholderData;
 
   return (
-    <div className="relative flex w-full flex-col overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-sm dark:border-dark-border dark:bg-dark-surface transition-colors">
+    <div className="tb-admin-card flex w-full flex-col overflow-hidden rounded-2xl transition-colors">
       {/* Top accent loading bar for active fetching / pagination */}
       {isFetching && (
         <div className="absolute top-0 left-0 right-0 h-0.5 bg-champagne-gold/20 overflow-hidden z-20">

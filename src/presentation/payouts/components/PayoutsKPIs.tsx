@@ -46,7 +46,7 @@ export const PayoutsKPIs: React.FC = () => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
       {/* Tarjeta 1: Solicitado en Cola (Pendiente) */}
-      <div className="relative overflow-hidden rounded-xl bg-white dark:bg-dark-surface p-5 border border-gray-200/80 dark:border-dark-border shadow-sm flex flex-col justify-between group hover:border-champagne-gold/40 transition-all duration-300">
+      <div className="tb-admin-card overflow-hidden rounded-2xl p-5 flex flex-col justify-between group hover:border-champagne-gold/40 transition-all duration-300">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             Total neto en cola de pago
@@ -79,7 +79,7 @@ export const PayoutsKPIs: React.FC = () => {
       </div>
 
       {/* Tarjeta 2: En Proceso / Gestión Bancaria */}
-      <div className="relative overflow-hidden rounded-xl bg-white dark:bg-dark-surface p-5 border border-gray-200/80 dark:border-dark-border shadow-sm flex flex-col justify-between group hover:border-sky-500/40 transition-all duration-300">
+      <div className="tb-admin-card overflow-hidden rounded-2xl p-5 flex flex-col justify-between group hover:border-sky-500/40 transition-all duration-300">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             En gestión bancaria
@@ -103,7 +103,7 @@ export const PayoutsKPIs: React.FC = () => {
       </div>
 
       {/* Tarjeta 3: Resueltos / Completados */}
-      <div className="relative overflow-hidden rounded-xl bg-white dark:bg-dark-surface p-5 border border-gray-200/80 dark:border-dark-border shadow-sm flex flex-col justify-between group hover:border-emerald-500/40 transition-all duration-300">
+      <div className="tb-admin-card overflow-hidden rounded-2xl p-5 flex flex-col justify-between group hover:border-emerald-500/40 transition-all duration-300">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             Total transferencias completadas

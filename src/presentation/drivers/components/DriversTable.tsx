@@ -152,7 +152,7 @@ export const DriversTable: React.FC<DriversTableProps> = ({
   }
 
   return (
-    <div className="bg-white dark:bg-dark-surface rounded-lg shadow-sm border border-gray-100 dark:border-dark-border flex flex-col w-full overflow-hidden transition-colors">
+    <div className="tb-admin-card rounded-2xl flex flex-col w-full overflow-hidden transition-colors">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
@@ -231,7 +231,7 @@ export const DriversTable: React.FC<DriversTableProps> = ({
 
       {/* Pagination Controls */}
       {data?.pagination && data.pagination.totalPages > 0 && (
-        <div className="px-6 py-4 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-white dark:bg-dark-surface transition-colors">
+        <div className="px-6 py-4 border-t border-gray-100 dark:border-dark-border flex items-center justify-between bg-transparent transition-colors">
           <div className="text-sm text-gray-500 dark:text-gray-400">
             Mostrando página <span className="font-medium text-gray-900 dark:text-white">{currentPage}</span> de{' '}
             <span className="font-medium text-gray-900 dark:text-white">{data.pagination.totalPages}</span>

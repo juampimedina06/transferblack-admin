@@ -123,7 +123,7 @@ const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimu
   };
 
   return (
-    <section className="bg-white dark:bg-dark-surface rounded-2xl border border-gray-200/80 dark:border-dark-border p-5 sm:p-6 shadow-sm">
+    <section className="tb-admin-card rounded-2xl p-5 sm:p-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -327,7 +327,7 @@ export default function SettingsScreen() {
       <div>
         <nav
           aria-label="Secciones de configuración"
-          className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border shadow-sm"
+          className="tb-admin-pill inline-flex items-center p-1 rounded-full"
         >
           {(
             [
@@ -363,7 +363,7 @@ export default function SettingsScreen() {
         {showPricing && (
           <div className={clsx('space-y-5', activeTab === 'general' ? 'lg:col-span-7' : 'max-w-2xl')}>
             {isLoading && (
-              <div className="bg-white dark:bg-dark-surface rounded-2xl border border-gray-200/80 dark:border-dark-border p-6">
+              <div className="tb-admin-card rounded-2xl p-6">
                 <p className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                   <Loader2 className="w-4 h-4 animate-spin text-champagne-gold" /> Cargando tarifas...
                 </p>

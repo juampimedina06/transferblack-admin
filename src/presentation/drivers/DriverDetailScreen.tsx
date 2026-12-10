@@ -525,7 +525,7 @@ export const DriverDetailScreen: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN - Unified Executive Sidebar Card */}
-        <aside className="xl:col-span-4 bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl shadow-sm divide-y divide-gray-100 dark:divide-white/[0.06] overflow-hidden">
+        <aside className="xl:col-span-4 tb-admin-card rounded-2xl divide-y divide-gray-100 dark:divide-white/[0.06] overflow-hidden">
           {/* Block 1: Estado del legajo */}
           <div className="p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">

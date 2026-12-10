@@ -53,7 +53,7 @@ export const LiveMapKpiBar: React.FC<Props> = ({
       </div>
 
       {/* Grid de KPIs superiores */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 bg-white dark:bg-obsidian border border-gray-200 dark:border-white/10 rounded-xl p-3 shadow-sm">
+      <div className="tb-admin-card grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 rounded-2xl p-3">
         {/* Conductores en línea */}
         <button
           type="button"

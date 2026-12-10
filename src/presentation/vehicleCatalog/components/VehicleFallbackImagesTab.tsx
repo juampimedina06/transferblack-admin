@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { Car, CheckCircle2, Info, Loader2, Shield, Upload } from 'lucide-react';
+import { Car, CheckCircle2, Eraser, Info, Loader2, Shield, Upload } from 'lucide-react';
 import { Button, Card } from '../../components/common';
 import { extractApiErrorMessage } from '../../../core/api/adminApi';
+import { removeSolidBackgroundFromImageFile } from '../../../core/vehicleCatalog/utils/removeImageBackground';
 import {
   VEHICLE_CATALOG_COLORS,
   VEHICLE_FALLBACK_CATEGORIES,
@@ -36,6 +37,7 @@ export const VehicleFallbackImagesTab: React.FC<VehicleFallbackImagesTabProps> =
   const [missingImages, setMissingImages] = useState<Record<string, boolean>>({});
   const [slotErrors, setSlotErrors] = useState<Record<string, string | undefined>>({});
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [autoRemoveBg, setAutoRemoveBg] = useState(true);
 
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
@@ -92,17 +94,27 @@ export const VehicleFallbackImagesTab: React.FC<VehicleFallbackImagesTabProps> =
       return;
     }
 
-    const tempUrl = URL.createObjectURL(file);
-    setUploadedUrls((prev) => ({ ...prev, [slotKey]: tempUrl }));
-    setMissingImages((prev) => ({ ...prev, [slotKey]: false }));
     setUploadingKey(slotKey);
     setUploadProgress(5);
+
+    let fileToUpload = file;
+    if (autoRemoveBg) {
+      try {
+        fileToUpload = await removeSolidBackgroundFromImageFile(file);
+      } catch {
+        fileToUpload = file;
+      }
+    }
+
+    const tempUrl = URL.createObjectURL(fileToUpload);
+    setUploadedUrls((prev) => ({ ...prev, [slotKey]: tempUrl }));
+    setMissingImages((prev) => ({ ...prev, [slotKey]: false }));
 
     try {
       const result = await onUploadFallback({
         vehicleType: selectedCategory.type,
         colorSlug,
-        file,
+        file: fileToUpload,
         onProgress: (percent) => setUploadProgress(percent),
       });
 
@@ -184,10 +196,26 @@ export const VehicleFallbackImagesTab: React.FC<VehicleFallbackImagesTabProps> =
           })}
         </div>
 
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
-          <Info className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
-          Formato .webp o .png · 800×350 px transparente
-        </span>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoRemoveBg}
+            onClick={() => setAutoRemoveBg((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+              autoRemoveBg
+                ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian border-obsidian dark:border-champagne-gold shadow-sm'
+                : 'bg-white dark:bg-dark-card text-gray-600 dark:text-gray-300 border-gray-200 dark:border-dark-border hover:border-champagne-gold/50'
+            }`}
+          >
+            <Eraser className="w-3.5 h-3.5" />
+            <span>Quitar fondo al subir: {autoRemoveBg ? 'Sí' : 'No'}</span>
+          </button>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+            <Info className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
+            .webp o .png · 800×350 px
+          </span>
+        </div>
       </div>
 
       <p className="text-xs text-gray-500 dark:text-gray-400">

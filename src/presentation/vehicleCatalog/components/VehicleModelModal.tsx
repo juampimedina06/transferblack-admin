@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Car,
   CheckCircle2,
+  Eraser,
   ImagePlus,
   Info,
   Loader2,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button, Input } from '../../components/common';
 import { applyServerErrors, extractApiErrorMessage } from '../../../core/api/adminApi';
+import { removeSolidBackgroundFromImageFile } from '../../../core/vehicleCatalog/utils/removeImageBackground';
 import {
   VEHICLE_CATALOG_COLORS,
   VEHICLE_CATALOG_SEGMENTS,
@@ -113,6 +115,7 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
   const [isGeneratingColors, setIsGeneratingColors] = useState(false);
   const [generateProgress, setGenerateProgress] = useState(0);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [autoRemoveBg, setAutoRemoveBg] = useState(true);
   const [slotErrors, setSlotErrors] = useState<Partial<Record<VehicleImageSlotSlug, string>>>({});
   const [cacheBusters, setCacheBusters] = useState<Partial<Record<VehicleImageSlotSlug, number>>>(
     {},
@@ -221,16 +224,26 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
       return;
     }
 
-    const tempPreviewUrl = URL.createObjectURL(file);
-    setLocalPreviews((prev) => ({ ...prev, [slot]: tempPreviewUrl }));
     setUploadingSlot(slot);
     setUploadProgress(5);
+
+    let fileToUpload = file;
+    if (autoRemoveBg) {
+      try {
+        fileToUpload = await removeSolidBackgroundFromImageFile(file);
+      } catch {
+        fileToUpload = file;
+      }
+    }
+
+    const tempPreviewUrl = URL.createObjectURL(fileToUpload);
+    setLocalPreviews((prev) => ({ ...prev, [slot]: tempPreviewUrl }));
 
     try {
       const result = await onUploadImage({
         id: activeModel.id,
         colorSlug: slot,
-        file,
+        file: fileToUpload,
         onProgress: (percent) => setUploadProgress(percent),
       });
 
@@ -300,9 +313,13 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
     setGenerateProgress(5);
 
     try {
+      const fileToUpload = autoRemoveBg
+        ? await removeSolidBackgroundFromImageFile(file)
+        : file;
+
       const result = await onGenerateColors({
         id: activeModel.id,
-        file,
+        file: fileToUpload,
         sourceColor: 'auto',
         overwriteExisting: true,
         onProgress: (percent) => setGenerateProgress(percent),
@@ -521,17 +538,35 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
 
           {/* 2. Grilla de fotos de estudio por color */}
           <div className="pt-5 border-t border-gray-100 dark:border-charcoal space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-champagne-gold" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-ash">
                   2. Imágenes de estudio por color (S3)
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
-                <Info className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
-                Acepta .webp o .png · Recomendado: fondo transparente 800×350 px (16:7)
-              </span>
+              <div className="flex items-center gap-2.5 flex-wrap">
+                {activeModel && (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={autoRemoveBg}
+                    onClick={() => setAutoRemoveBg((prev) => !prev)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                      autoRemoveBg
+                        ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian border-obsidian dark:border-champagne-gold shadow-sm'
+                        : 'bg-white dark:bg-dark-card text-gray-600 dark:text-gray-300 border-gray-200 dark:border-dark-border hover:border-champagne-gold/50'
+                    }`}
+                  >
+                    <Eraser className="w-3.5 h-3.5" />
+                    <span>Quitar fondo al subir: {autoRemoveBg ? 'Sí' : 'No'}</span>
+                  </button>
+                )}
+                <span className="inline-flex items-center gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+                  <Info className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
+                  .webp o .png · 800×350 px (16:7)
+                </span>
+              </div>
             </div>
 
             {!activeModel ? (

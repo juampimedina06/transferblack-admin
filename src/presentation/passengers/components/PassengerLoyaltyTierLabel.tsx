@@ -1,5 +1,4 @@
 import React from 'react';
-import { Award, Crown, Medal } from 'lucide-react';
 import type { PassengerLoyaltyTier } from '../../../core/passengers/interfaces/passenger.interface';
 
 interface PassengerLoyaltyTierLabelProps {
@@ -8,39 +7,39 @@ interface PassengerLoyaltyTierLabelProps {
 
 const TIER_META: Record<
   PassengerLoyaltyTier,
-  { label: string; textClass: string; Icon: React.ElementType }
+  { label: string; dotClass: string; textClass: string }
 > = {
   BLACK: {
     label: 'Black',
-    textClass: 'text-obsidian dark:text-champagne-gold font-bold',
-    Icon: Crown,
+    dotClass: 'bg-gray-900 dark:bg-champagne-gold ring-2 ring-champagne-gold/30',
+    textClass: 'text-gray-900 dark:text-champagne-gold font-bold',
   },
   GOLD: {
     label: 'Oro',
-    textClass: 'text-amber-700 dark:text-amber-400 font-semibold',
-    Icon: Award,
+    dotClass: 'bg-amber-400 dark:bg-champagne-gold',
+    textClass: 'text-amber-700 dark:text-amber-300 font-semibold',
   },
   SILVER: {
     label: 'Plata',
-    textClass: 'text-slate-600 dark:text-slate-300 font-semibold',
-    Icon: Medal,
+    dotClass: 'bg-slate-400 dark:bg-slate-300',
+    textClass: 'text-slate-600 dark:text-slate-200 font-semibold',
   },
   BRONZE: {
     label: 'Bronce',
-    textClass: 'text-orange-700 dark:text-orange-400 font-medium',
-    Icon: Medal,
+    dotClass: 'bg-orange-400 dark:bg-orange-400',
+    textClass: 'text-orange-700 dark:text-orange-300 font-semibold',
   },
 };
 
 export const PassengerLoyaltyTierLabel: React.FC<PassengerLoyaltyTierLabelProps> = ({ tier }) => {
   const resolved: PassengerLoyaltyTier = tier ?? 'BRONZE';
-  const { label, textClass, Icon } = TIER_META[resolved] ?? TIER_META.BRONZE;
+  const { label, dotClass, textClass } = TIER_META[resolved] ?? TIER_META.BRONZE;
 
   return (
     <span
-      className={`inline-flex items-center gap-1 text-xs whitespace-nowrap select-none ${textClass}`}
+      className={`inline-flex items-center gap-2 text-xs whitespace-nowrap select-none ${textClass}`}
     >
-      <Icon className="w-3.5 h-3.5 shrink-0" />
+      <span className={`w-2 h-2 rounded-full shrink-0 ${dotClass}`} />
       {label}
     </span>
   );

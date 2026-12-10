@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Download, Search } from 'lucide-react';
 import { Button } from '../components/common';
-import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { usePassengers } from './hooks/usePassengers';
 import { usePassengersKpis } from './hooks/usePassengersKpis';
 import { PassengersKpisStrip } from './components/PassengersKpisStrip';
@@ -167,34 +166,29 @@ export const PassengersScreen: React.FC = () => {
   const rows = passengersQuery.data?.data ?? [];
 
   return (
-    <div className="flex flex-col gap-6 w-full px-4 py-6">
+    <div className="flex flex-col gap-5 w-full px-4 py-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
-            Pasajeros y Ranking
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+            Ranking de pasajeros
           </h1>
-          {passengersQuery.data?.pagination && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
-              <AnimatedNumber value={passengersQuery.data.pagination.totalCount} />
-              <span>
-                {passengersQuery.data.pagination.totalCount === 1 ? 'pasajero' : 'pasajeros'}
-              </span>
-            </span>
-          )}
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Ordenados por viajes completados y gasto acumulado. El nivel se calcula con la actividad de los últimos 90 días.
+          </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <div className="flex gap-1.5 overflow-x-auto">
+          <div className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border shadow-sm overflow-x-auto">
             {PASSENGER_METRICS_PERIODS.map((p) => (
               <button
                 key={p.value}
                 type="button"
                 onClick={() => updateParam('period', p.value)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   periodParam === p.value
-                    ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold shadow-sm'
-                    : 'bg-white dark:bg-dark-surface text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-white/5'
+                    ? 'bg-obsidian dark:bg-white/10 text-white dark:text-champagne-gold font-semibold'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
                 {p.label}
@@ -206,21 +200,15 @@ export const PassengersScreen: React.FC = () => {
             type="button"
             variant="secondary"
             size="sm"
+            className="!rounded-full !px-4"
             leftIcon={<Download className="w-3.5 h-3.5" />}
             disabled={rows.length === 0}
             onClick={() => exportPassengersPageToCsv(rows, periodParam)}
           >
-            Exportar CSV
+            Exportar
           </Button>
         </div>
       </div>
-
-      {/* KPIs Strip */}
-      <PassengersKpisStrip
-        data={kpisQuery.data}
-        isLoading={kpisQuery.isLoading}
-        isRefreshing={kpisQuery.isFetching && kpisQuery.isPlaceholderData}
-      />
 
       {/* Top 3 Podium */}
       <PassengersTopPodium
@@ -229,18 +217,25 @@ export const PassengersScreen: React.FC = () => {
         isRefreshing={kpisQuery.isFetching && kpisQuery.isPlaceholderData}
       />
 
+      {/* KPIs Strip */}
+      <PassengersKpisStrip
+        data={kpisQuery.data}
+        isLoading={kpisQuery.isLoading}
+        isRefreshing={kpisQuery.isFetching && kpisQuery.isPlaceholderData}
+      />
+
       {/* Filters Toolbar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex gap-2 overflow-x-auto pb-1 xl:pb-0">
+        <div className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border self-start overflow-x-auto">
           {STATUS_OPTIONS.map((option) => (
             <button
               key={option.value}
               type="button"
               onClick={() => updateParam('status', option.value)}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                 statusParam === option.value
-                  ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold shadow-sm'
-                  : 'bg-white dark:bg-dark-surface text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-white/5'
+                  ? 'bg-obsidian dark:bg-white/10 text-white dark:text-champagne-gold font-semibold'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
               }`}
             >
               {option.label}
@@ -257,7 +252,7 @@ export const PassengersScreen: React.FC = () => {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               aria-label="Buscar pasajeros"
-              className="w-full sm:w-56 pl-9 pr-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-champagne-gold"
+              className="w-full sm:w-56 pl-9 pr-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-champagne-gold"
             />
           </div>
 
@@ -265,7 +260,7 @@ export const PassengersScreen: React.FC = () => {
             value={tierParam}
             onChange={(e) => updateParam('tier', e.target.value || null)}
             aria-label="Filtrar por nivel de fidelidad"
-            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
+            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
           >
             <option value="">Todos los niveles</option>
             {PASSENGER_LOYALTY_TIERS.map((tier) => (
@@ -279,7 +274,7 @@ export const PassengersScreen: React.FC = () => {
             value={minTripsParam}
             onChange={(e) => updateParam('minTrips', e.target.value || null)}
             aria-label="Filtrar por mínimo de viajes"
-            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
+            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
           >
             {MIN_TRIPS_OPTIONS.map((opt) => (
               <option key={opt.value || 'any'} value={opt.value}>
@@ -292,7 +287,7 @@ export const PassengersScreen: React.FC = () => {
             value={sortByParam}
             onChange={(e) => updateParam('sortBy', e.target.value)}
             aria-label="Ordenar pasajeros por"
-            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
+            className="px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
           >
             {PASSENGER_SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -306,7 +301,7 @@ export const PassengersScreen: React.FC = () => {
             onClick={() => updateParam('order', orderParam === 'desc' ? 'asc' : 'desc')}
             title={orderParam === 'desc' ? 'Mayor a menor' : 'Menor a mayor'}
             aria-label={orderParam === 'desc' ? 'Orden descendente' : 'Orden ascendente'}
-            className="p-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-gray-700 dark:text-gray-300 hover:border-champagne-gold/60 transition-colors cursor-pointer"
+            className="p-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl text-gray-700 dark:text-gray-300 hover:border-champagne-gold/60 transition-colors cursor-pointer"
           >
             {orderParam === 'desc' ? (
               <ArrowDownWideNarrow className="w-4 h-4" />

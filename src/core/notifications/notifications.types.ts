@@ -101,14 +101,14 @@ export const OPERATIONAL_ALERT_COPY: Record<
     badgeLabel: 'Reservado',
     title: 'Viaje reservado sin chofer',
     fallbackDescription: 'Ningún conductor aceptó la reserva cerca de la hora de retiro.',
-    route: () => '/viajes-reservados',
+    route: (tripId) => (tripId ? `/viajes-reservados?tripId=${tripId}` : '/viajes-reservados'),
   },
   scheduled_trip_unpaid: {
     kind: 'payment',
     badgeLabel: 'Cobro',
     title: 'Viaje reservado sin cobrar',
     fallbackDescription: 'Llegó la hora de activación y el pago todavía no fue confirmado.',
-    route: () => '/viajes-reservados',
+    route: (tripId) => (tripId ? `/viajes-reservados?tripId=${tripId}` : '/viajes-reservados'),
   },
   scheduled_trip_duplicate_payment: {
     kind: 'payment',
@@ -136,7 +136,7 @@ export const OPERATIONAL_ALERT_COPY: Record<
     badgeLabel: 'Reservado',
     title: 'Chofer reservado no disponible',
     fallbackDescription: 'El viaje pasó a búsqueda automática porque el chofer asignado no está disponible.',
-    route: () => '/viajes-reservados',
+    route: (tripId) => (tripId ? `/viajes-reservados?tripId=${tripId}` : '/viajes-reservados'),
   },
   consecutive_cancellations: {
     kind: 'trip',

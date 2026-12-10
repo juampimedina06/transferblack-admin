@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Calendar,
   CheckCircle2,
   Download,
   RefreshCw,
-  RotateCcw,
   Search,
+  SlidersHorizontal,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { Button, Card } from '../components/common';
@@ -47,19 +46,19 @@ function dateInputToIsoBoundary(value: string, boundary: 'start' | 'end'): strin
   return date.toISOString();
 }
 
-const STATUS_OPTIONS: Array<{ value: '' | VoucherStatus; label: string }> = [
-  { value: '', label: 'Todos los estados' },
-  { value: 'ISSUED', label: 'Vigentes' },
-  { value: 'REDEEMED', label: 'Canjeados' },
-  { value: 'EXPIRED', label: 'Vencidos' },
-  { value: 'CANCELLED', label: 'Cancelados' },
-];
-
 const AUDIENCE_OPTIONS: Array<{ value: '' | PromotionTargetAudience; label: string }> = [
   { value: '', label: 'Todas las audiencias' },
   { value: 'PASSENGER', label: 'Solo Pasajeros' },
   { value: 'DRIVER', label: 'Solo Choferes' },
   { value: 'BOTH', label: 'Ambos' },
+];
+
+const STATUS_OPTIONS: Array<{ value: '' | VoucherStatus; label: string }> = [
+  { value: '', label: 'Todos los estados' },
+  { value: 'REDEEMED', label: 'Canjeados' },
+  { value: 'ISSUED', label: 'Vigentes' },
+  { value: 'EXPIRED', label: 'Vencidos' },
+  { value: 'CANCELLED', label: 'Cancelados' },
 ];
 
 export const VouchersDashboardScreen: React.FC = () => {
@@ -72,6 +71,7 @@ export const VouchersDashboardScreen: React.FC = () => {
   const [status, setStatus] = useState<'' | VoucherStatus>('');
   const [searchInput, setSearchInput] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [page, setPage] = useState(1);
 
   const [exportFeedback, setExportFeedback] = useState<{
@@ -115,7 +115,7 @@ export const VouchersDashboardScreen: React.FC = () => {
     () => ({
       ...kpisFilters,
       page,
-      limit: 20,
+      limit: 15,
       status: status || undefined,
       search: debouncedSearch || undefined,
     }),
@@ -123,7 +123,7 @@ export const VouchersDashboardScreen: React.FC = () => {
   );
 
   const { data: merchantsData } = useMerchantsSelector();
-  const merchants = merchantsData?.data ?? [];
+  const merchants = useMemo(() => merchantsData?.data ?? [], [merchantsData?.data]);
   const totalCatalogActiveMerchants = useMemo(
     () => merchants.filter((m) => m.isActive).length,
     [merchants],
@@ -187,6 +187,11 @@ export const VouchersDashboardScreen: React.FC = () => {
     setPage(1);
   };
 
+  const handleStatusChange = (nextStatus: '' | VoucherStatus) => {
+    setStatus(nextStatus);
+    setPage(1);
+  };
+
   const handleResetFilters = () => {
     setDatePreset('all');
     setFromDate('');
@@ -203,6 +208,8 @@ export const VouchersDashboardScreen: React.FC = () => {
   const hasActiveFilters = Boolean(
     fromDate || toDate || merchantId || promotionId || targetAudience || status || debouncedSearch,
   );
+
+  const advancedFilterCount = Number(Boolean(promotionId)) + Number(Boolean(targetAudience)) + Number(status === 'CANCELLED');
 
   const handleRefreshAll = () => {
     void kpisQuery.refetch();
@@ -245,41 +252,59 @@ export const VouchersDashboardScreen: React.FC = () => {
   const isAnyFetching = kpisQuery.isFetching || auditQuery.isFetching;
 
   return (
-    <div className="flex flex-col gap-6 w-full px-4 py-6">
-      <AllianceSectionNav />
-
+    <div className="flex flex-col gap-5 w-full px-4 py-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-3 flex-wrap">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
           <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
-            Vouchers y Métricas
+            Vouchers y métricas
           </h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            En tiempo real
-          </span>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+            Seguimiento de cupones emitidos, canjes por comercio y exportación
+          </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <Button
-            variant="secondary"
-            size="md"
-            leftIcon={<RefreshCw className={clsx('w-4 h-4', isAnyFetching && 'animate-spin')} />}
-            disabled={isAnyFetching || hasInvalidDateRange}
+        <div className="relative w-full md:w-72">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            id="voucher-filter-search"
+            type="text"
+            maxLength={64}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Buscar voucher o código..."
+            aria-label="Buscar voucher o código"
+            className="w-full pl-9 pr-3.5 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-champagne-gold transition-colors"
+          />
+        </div>
+      </div>
+
+      {/* Sub-navigation pill + primary Export CTA */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AllianceSectionNav variant="compact" />
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
             onClick={handleRefreshAll}
+            disabled={isAnyFetching || hasInvalidDateRange}
+            title="Actualizar datos"
+            aria-label="Actualizar métricas y auditoría"
+            className="p-2.5 rounded-full bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            Actualizar
-          </Button>
+            <RefreshCw className={clsx('w-4 h-4', isAnyFetching && 'animate-spin')} />
+          </button>
 
           <Button
             variant="primary"
             size="md"
+            className="!rounded-full !px-5"
             isLoading={exportMutation.isPending}
             leftIcon={<Download className="w-4 h-4" />}
             disabled={hasInvalidDateRange}
             onClick={handleExportCsv}
           >
-            {exportMutation.isPending ? 'Exportando...' : 'Exportar CSV'}
+            {exportMutation.isPending ? 'Exportando...' : 'Exportar métricas'}
           </Button>
         </div>
       </div>
@@ -307,7 +332,7 @@ export const VouchersDashboardScreen: React.FC = () => {
         </div>
       )}
 
-      {/* KPI Cards */}
+      {/* 4 KPI Cards */}
       <VoucherKpiCards
         data={kpisQuery.data?.data}
         totalCatalogActiveMerchants={totalCatalogActiveMerchants}
@@ -322,57 +347,18 @@ export const VouchersDashboardScreen: React.FC = () => {
         onRetry={() => void kpisQuery.refetch()}
       />
 
-      {/* Filter bar */}
+      {/* Streamlined Filter Bar */}
       <Card className="!p-4 sm:!p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
-            {(
-              [
-                { id: 'all', label: 'Todo' },
-                { id: '7d', label: 'Últimos 7 días' },
-                { id: '30d', label: 'Últimos 30 días' },
-                { id: 'month', label: 'Este mes' },
-              ] as const
-            ).map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyDatePreset(preset.id)}
-                className={clsx(
-                  'px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer',
-                  datePreset === preset.id
-                    ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold shadow-sm'
-                    : 'bg-white dark:bg-dark-surface text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-white/5',
-                )}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+            {/* Desde */}
+            <div>
+              <label
+                htmlFor="voucher-filter-from"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5"
               >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors cursor-pointer self-start sm:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Limpiar filtros
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3">
-          {/* Desde */}
-          <div>
-            <label
-              htmlFor="voucher-filter-from"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
-            >
-              Desde
-            </label>
-            <div className="relative">
-              <Calendar className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                Desde
+              </label>
               <input
                 id="voucher-filter-from"
                 type="date"
@@ -382,21 +368,18 @@ export const VouchersDashboardScreen: React.FC = () => {
                   setDatePreset('custom');
                   setPage(1);
                 }}
-                className="w-full pl-8 pr-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-900 dark:text-white focus:outline-none focus:border-champagne-gold"
+                className="w-full px-3 py-2 bg-gray-50/70 dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-900 dark:text-white focus:outline-none focus:border-champagne-gold transition-colors"
               />
             </div>
-          </div>
 
-          {/* Hasta */}
-          <div>
-            <label
-              htmlFor="voucher-filter-to"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
-            >
-              Hasta
-            </label>
-            <div className="relative">
-              <Calendar className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            {/* Hasta */}
+            <div>
+              <label
+                htmlFor="voucher-filter-to"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5"
+              >
+                Hasta
+              </label>
               <input
                 id="voucher-filter-to"
                 type="date"
@@ -406,131 +389,172 @@ export const VouchersDashboardScreen: React.FC = () => {
                   setDatePreset('custom');
                   setPage(1);
                 }}
-                className="w-full pl-8 pr-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-900 dark:text-white focus:outline-none focus:border-champagne-gold"
+                className="w-full px-3 py-2 bg-gray-50/70 dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-900 dark:text-white focus:outline-none focus:border-champagne-gold transition-colors"
               />
+            </div>
+
+            {/* Comercio */}
+            <div>
+              <label
+                htmlFor="voucher-filter-merchant"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5"
+              >
+                Comercio
+              </label>
+              <select
+                id="voucher-filter-merchant"
+                value={merchantId}
+                onChange={(e) => handleMerchantChange(e.target.value)}
+                className="w-full px-3 py-2 bg-gray-50/70 dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:border-champagne-gold transition-colors"
+              >
+                <option value="">Todos</option>
+                {merchants.map((merchant) => (
+                  <option key={merchant.id} value={merchant.id}>
+                    {merchant.name}
+                    {!merchant.isActive ? ' (inactivo)' : ''}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          {/* Comercio */}
-          <div>
-            <label
-              htmlFor="voucher-filter-merchant"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
+          {/* Filter actions */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowAdvancedFilters((prev) => !prev)}
+              className={clsx(
+                'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors cursor-pointer',
+                showAdvancedFilters || advancedFilterCount > 0
+                  ? 'bg-obsidian/5 dark:bg-white/10 border-gray-300 dark:border-white/20 text-gray-900 dark:text-white'
+                  : 'bg-white dark:bg-dark-card border-gray-200 dark:border-dark-border text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/5',
+              )}
             >
-              Comercio
-            </label>
-            <select
-              id="voucher-filter-merchant"
-              value={merchantId}
-              onChange={(e) => handleMerchantChange(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
-            >
-              <option value="">Todos los comercios</option>
-              {merchants.map((merchant) => (
-                <option key={merchant.id} value={merchant.id}>
-                  {merchant.name}
-                  {!merchant.isActive ? ' (inactivo)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              Más filtros
+              {advancedFilterCount > 0 && (
+                <span className="w-4 h-4 rounded-full bg-champagne-gold text-obsidian text-[10px] font-bold inline-flex items-center justify-center">
+                  {advancedFilterCount}
+                </span>
+              )}
+            </button>
 
-          {/* Promoción */}
-          <div>
-            <label
-              htmlFor="voucher-filter-promotion"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              disabled={!hasActiveFilters}
+              className="px-4 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-white/10 disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Promoción
-            </label>
-            <select
-              id="voucher-filter-promotion"
-              value={promotionId}
-              onChange={(e) => handlePromotionChange(e.target.value)}
-              className="w-full px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
-            >
-              <option value="">Todas las promociones</option>
-              {promotions.map((promo) => (
-                <option key={promo.id} value={promo.id}>
-                  {promo.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Audiencia */}
-          <div>
-            <label
-              htmlFor="voucher-filter-audience"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
-            >
-              Audiencia
-            </label>
-            <select
-              id="voucher-filter-audience"
-              value={targetAudience}
-              onChange={(e) => {
-                setTargetAudience(e.target.value as '' | PromotionTargetAudience);
-                setPromotionId('');
-                setPage(1);
-              }}
-              className="w-full px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
-            >
-              {AUDIENCE_OPTIONS.map((opt) => (
-                <option key={opt.value || 'all'} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Estado */}
-          <div>
-            <label
-              htmlFor="voucher-filter-status"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
-            >
-              Estado
-            </label>
-            <select
-              id="voucher-filter-status"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value as '' | VoucherStatus);
-                setPage(1);
-              }}
-              className="w-full px-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-700 dark:text-gray-200 focus:outline-none focus:border-champagne-gold"
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value || 'all'} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Búsqueda por código */}
-          <div>
-            <label
-              htmlFor="voucher-filter-search"
-              className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1"
-            >
-              Código
-            </label>
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="voucher-filter-search"
-                type="text"
-                maxLength={64}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Buscar código..."
-                className="w-full pl-8 pr-3 py-2 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-lg text-xs sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-champagne-gold"
-              />
-            </div>
+              Limpiar
+            </button>
           </div>
         </div>
+
+        {/* Collapsible Advanced Filters */}
+        {showAdvancedFilters && (
+          <div className="pt-3.5 border-t border-gray-100 dark:border-dark-border space-y-3.5">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mr-1">
+                Período rápido:
+              </span>
+              {(
+                [
+                  { id: 'all', label: 'Todo' },
+                  { id: '7d', label: 'Últimos 7 días' },
+                  { id: '30d', label: 'Últimos 30 días' },
+                  { id: 'month', label: 'Este mes' },
+                ] as const
+              ).map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyDatePreset(preset.id)}
+                  className={clsx(
+                    'px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer',
+                    datePreset === preset.id
+                      ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold'
+                      : 'bg-gray-100 dark:bg-dark-card text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white',
+                  )}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Promoción */}
+              <div>
+                <label
+                  htmlFor="voucher-filter-promotion"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5"
+                >
+                  Promoción
+                </label>
+                <select
+                  id="voucher-filter-promotion"
+                  value={promotionId}
+                  onChange={(e) => handlePromotionChange(e.target.value)}
+                  className="w-full px-3 py-2 bg-gray-50/70 dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:border-champagne-gold"
+                >
+                  <option value="">Todas las promociones</option>
+                  {promotions.map((promo) => (
+                    <option key={promo.id} value={promo.id}>
+                      {promo.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Audiencia */}
+              <div>
+                <label
+                  htmlFor="voucher-filter-audience"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5"
+                >
+                  Audiencia
+                </label>
+                <select
+                  id="voucher-filter-audience"
+                  value={targetAudience}
+                  onChange={(e) => {
+                    setTargetAudience(e.target.value as '' | PromotionTargetAudience);
+                    setPromotionId('');
+                    setPage(1);
+                  }}
+                  className="w-full px-3 py-2 bg-gray-50/70 dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:border-champagne-gold"
+                >
+                  {AUDIENCE_OPTIONS.map((opt) => (
+                    <option key={opt.value || 'all'} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Estado */}
+              <div>
+                <label
+                  htmlFor="voucher-filter-status"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5"
+                >
+                  Estado del cupón
+                </label>
+                <select
+                  id="voucher-filter-status"
+                  value={status}
+                  onChange={(e) => handleStatusChange(e.target.value as '' | VoucherStatus)}
+                  className="w-full px-3 py-2 bg-gray-50/70 dark:bg-dark-card border border-gray-200 dark:border-dark-border rounded-xl text-xs sm:text-sm text-gray-800 dark:text-gray-100 focus:outline-none focus:border-champagne-gold"
+                >
+                  {STATUS_OPTIONS.map((opt) => (
+                    <option key={opt.value || 'all'} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        )}
 
         {hasInvalidDateRange && (
           <div className="rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-2">
@@ -540,33 +564,40 @@ export const VouchersDashboardScreen: React.FC = () => {
         )}
       </Card>
 
-      {/* Breakdown by Merchant & Promotion */}
-      <VoucherBreakdownSection
-        byMerchant={kpisQuery.data?.data?.byMerchant ?? []}
-        byPromotion={kpisQuery.data?.data?.byPromotion ?? []}
-        selectedMerchantId={merchantId}
-        selectedPromotionId={promotionId}
-        isLoading={kpisQuery.isLoading}
-        isRefreshing={kpisQuery.isFetching && kpisQuery.isPlaceholderData}
-        onSelectMerchant={handleMerchantChange}
-        onSelectPromotion={handlePromotionChange}
-      />
+      {/* Main 2-column workspace: Conversion by Merchant + Audit Table */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-5">
+          <VoucherBreakdownSection
+            byMerchant={kpisQuery.data?.data?.byMerchant ?? []}
+            byPromotion={kpisQuery.data?.data?.byPromotion ?? []}
+            selectedMerchantId={merchantId}
+            selectedPromotionId={promotionId}
+            isLoading={kpisQuery.isLoading}
+            isRefreshing={kpisQuery.isFetching && kpisQuery.isPlaceholderData}
+            onSelectMerchant={handleMerchantChange}
+            onSelectPromotion={handlePromotionChange}
+          />
+        </div>
 
-      {/* Audit Table */}
-      <VoucherAuditTable
-        items={auditQuery.data?.data ?? []}
-        pagination={auditQuery.data?.pagination}
-        isLoading={auditQuery.isLoading}
-        isRefreshing={auditQuery.isFetching && auditQuery.isPlaceholderData}
-        isError={auditQuery.isError}
-        errorMessage={
-          auditQuery.error
-            ? extractApiErrorMessage(auditQuery.error, 'Error al cargar la auditoría de vouchers.')
-            : undefined
-        }
-        onRetry={() => void auditQuery.refetch()}
-        onPageChange={setPage}
-      />
+        <div className="xl:col-span-7">
+          <VoucherAuditTable
+            items={auditQuery.data?.data ?? []}
+            pagination={auditQuery.data?.pagination}
+            selectedStatus={status}
+            onStatusChange={handleStatusChange}
+            isLoading={auditQuery.isLoading}
+            isRefreshing={auditQuery.isFetching && auditQuery.isPlaceholderData}
+            isError={auditQuery.isError}
+            errorMessage={
+              auditQuery.error
+                ? extractApiErrorMessage(auditQuery.error, 'Error al cargar la auditoría de canjes.')
+                : undefined
+            }
+            onRetry={() => void auditQuery.refetch()}
+            onPageChange={setPage}
+          />
+        </div>
+      </div>
     </div>
   );
 };

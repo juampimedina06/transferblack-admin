@@ -8,6 +8,7 @@ const ALLIANCE_TABS = [
     to: '/comercios',
     step: '1',
     label: 'Comercios',
+    shortLabel: 'Comercios',
     hint: 'Locales adheridos',
     Icon: Store,
   },
@@ -15,6 +16,7 @@ const ALLIANCE_TABS = [
     to: '/promociones',
     step: '2',
     label: 'Promociones',
+    shortLabel: 'Promociones',
     hint: 'Descuentos y reglas',
     Icon: Tag,
   },
@@ -22,12 +24,45 @@ const ALLIANCE_TABS = [
     to: '/vouchers',
     step: '3',
     label: 'Vouchers y métricas',
+    shortLabel: 'Vouchers',
     hint: 'Emisión, canjes y CSV',
     Icon: Ticket,
   },
 ] as const;
 
-export const AllianceSectionNav: React.FC = () => {
+interface AllianceSectionNavProps {
+  variant?: 'default' | 'compact';
+}
+
+export const AllianceSectionNav: React.FC<AllianceSectionNavProps> = ({
+  variant = 'default',
+}) => {
+  if (variant === 'compact') {
+    return (
+      <nav
+        aria-label="Módulos de beneficios y vouchers"
+        className="inline-flex items-center p-1 rounded-full bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border shadow-sm"
+      >
+        {ALLIANCE_TABS.map(({ to, shortLabel }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              clsx(
+                'px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all duration-200 whitespace-nowrap',
+                isActive
+                  ? 'bg-obsidian dark:bg-white/10 text-champagne-gold font-semibold shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white',
+              )
+            }
+          >
+            {shortLabel}
+          </NavLink>
+        ))}
+      </nav>
+    );
+  }
+
   return (
     <nav
       aria-label="Módulos de beneficios y vouchers"

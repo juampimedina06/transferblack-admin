@@ -29,6 +29,7 @@ import RefundClaimsScreen from './presentation/refundClaims/RefundClaimsScreen';
 import MerchantsScreen from './presentation/merchants/MerchantsScreen';
 import PromotionsScreen from './presentation/promotions/PromotionsScreen';
 import VouchersDashboardScreen from './presentation/vouchers/VouchersDashboardScreen';
+import VehicleCatalogScreen from './presentation/vehicleCatalog/VehicleCatalogScreen';
 import { VaultProtectedSection } from './presentation/security/components/VaultProtectedSection';
 
 
@@ -94,6 +95,8 @@ function App() {
             <Route path="/comercios" element={<MerchantsScreen />} />
             <Route path="/promociones" element={<PromotionsScreen />} />
             <Route path="/vouchers" element={<VouchersDashboardScreen />} />
+            <Route path="/catalogo-vehiculos" element={<VehicleCatalogScreen />} />
+            <Route path="/vehicles-catalog" element={<Navigate to="/catalogo-vehiculos" replace />} />
             <Route
               path="/configuracion"
               element={

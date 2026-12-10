@@ -25,27 +25,27 @@ export function DriverReviewsCard({ driverId }: { driverId: string }) {
   const result = reviews.data;
 
   return (
-    <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
+    <section className="space-y-3">
+      <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-gray-200/80 dark:border-white/[0.08]">
         <h2 className="text-sm font-bold text-gray-900 dark:text-white">
           Reseñas del conductor
         </h2>
         {result && (
-          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-400 text-right shrink-0">
+          <span className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 shrink-0">
             {result.pagination.totalCount} en total
           </span>
         )}
       </div>
 
-      <div className="mt-3 space-y-3 text-sm">
+      <div className="text-sm">
         {reviews.isPending && (
-          <p role="status" className="text-xs text-gray-500 dark:text-gray-400">
+          <p role="status" className="text-xs text-gray-500 dark:text-gray-400 py-2">
             Cargando reseñas…
           </p>
         )}
 
         {reviews.isError && (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-red-600 dark:text-red-400">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-red-600 dark:text-red-400 py-2">
             <p role="alert">No se pudieron cargar las reseñas.</p>
             <Button
               type="button"
@@ -62,15 +62,15 @@ export function DriverReviewsCard({ driverId }: { driverId: string }) {
         {result && (
           <>
             {result.data.length === 0 ? (
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-gray-500 dark:text-gray-400 py-2">
                 {page === 1
                   ? 'Este conductor todavía no recibió reseñas.'
                   : 'No hay reseñas en esta página.'}
               </p>
             ) : (
-              <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+              <ul className="divide-y divide-gray-200/70 dark:divide-white/[0.07]">
                 {result.data.map((review) => (
-                  <li key={review.id} className="space-y-2 py-3 first:pt-1 last:pb-0">
+                  <li key={review.id} className="space-y-1.5 py-3.5 first:pt-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className="inline-flex gap-0.5"
@@ -80,7 +80,7 @@ export function DriverReviewsCard({ driverId }: { driverId: string }) {
                         {Array.from({ length: 5 }, (_, index) => (
                           <Star
                             key={index}
-                            size={15}
+                            size={14}
                             aria-hidden="true"
                             className={
                               index < review.rating
@@ -92,7 +92,7 @@ export function DriverReviewsCard({ driverId }: { driverId: string }) {
                       </span>
                       <time
                         dateTime={review.createdAt}
-                        className="text-xs text-gray-500 dark:text-gray-400"
+                        className="text-xs text-gray-500 dark:text-gray-400 tabular-nums"
                       >
                         {reviewDate.format(new Date(review.createdAt))}
                       </time>
@@ -103,7 +103,7 @@ export function DriverReviewsCard({ driverId }: { driverId: string }) {
                       </p>
                     )}
                     {review.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {review.tags.map((tag) => (
                           <span
                             key={tag}
@@ -124,7 +124,7 @@ export function DriverReviewsCard({ driverId }: { driverId: string }) {
         {(page > 1 || (result?.pagination.totalPages ?? 0) > 1) && (
           <nav
             aria-label="Paginación de reseñas"
-            className="pt-3 border-t border-gray-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2"
+            className="pt-3 mt-1 border-t border-gray-200/70 dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-2"
           >
             <Button
               type="button"

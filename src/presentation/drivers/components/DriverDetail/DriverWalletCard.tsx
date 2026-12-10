@@ -18,6 +18,7 @@ import { SettleDebtModal } from './SettleDebtModal';
 interface DriverWalletCardProps {
   driverId: string;
   driverName: string;
+  embedded?: boolean;
 }
 
 const ENTRY_TYPE_LABELS: Record<string, string> = {
@@ -37,29 +38,41 @@ const formatCurrency = (amount: number, currency = 'ARS') =>
     maximumFractionDigits: 2,
   }).format(amount);
 
-export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, driverName }) => {
+export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
+  driverId,
+  driverName,
+  embedded = false,
+}) => {
   const { walletQuery, settleDebtMutation } = useDriverWallet(driverId);
   const [isSettleModalOpen, setIsSettleModalOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const wrapperClass = embedded
+    ? 'p-5 flex flex-col gap-3.5'
+    : 'bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm flex flex-col gap-3.5';
+
   if (walletQuery.isLoading) {
     return (
-      <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-gray-900 dark:text-white mb-3">Billetera y saldo</h2>
-        <div className="flex items-center gap-2 py-3 text-xs text-gray-500 dark:text-gray-400">
+      <div className={wrapperClass}>
+        <p className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          Billetera y saldo
+        </p>
+        <div className="flex items-center gap-2 py-2 text-xs text-gray-500 dark:text-gray-400">
           <Loader2 className="w-4 h-4 animate-spin text-champagne-gold" />
-          <span>Cargando billetera del conductor...</span>
+          <span>Cargando billetera...</span>
         </div>
-      </section>
+      </div>
     );
   }
 
   if (walletQuery.isError || !walletQuery.data) {
     return (
-      <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm">
-        <h2 className="text-sm font-bold text-gray-900 dark:text-white mb-3">Billetera y saldo</h2>
+      <div className={wrapperClass}>
+        <p className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          Billetera y saldo
+        </p>
         <div className="flex items-center justify-between gap-2 text-xs text-red-600 dark:text-red-400">
-          <span>No pudimos cargar el estado de la billetera.</span>
+          <span>No pudimos cargar la billetera.</span>
           <button
             type="button"
             onClick={() => walletQuery.refetch()}
@@ -68,7 +81,7 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
             Reintentar
           </button>
         </div>
-      </section>
+      </div>
     );
   }
 
@@ -106,9 +119,11 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
 
   return (
     <>
-      <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+      <div className={wrapperClass}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-gray-900 dark:text-white">Billetera y saldo</h2>
+          <h2 className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+            Billetera y saldo
+          </h2>
           <span
             className={clsx(
               'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
@@ -120,21 +135,11 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
           </span>
         </div>
 
-        {successMessage && (
-          <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>{successMessage}</span>
-          </div>
-        )}
-
-        {/* Balance Summary */}
-        <div className="bg-gray-50/80 dark:bg-dark-card border border-gray-200/70 dark:border-white/[0.06] rounded-xl p-4">
-          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-400">
-            Saldo actual ({wallet.currency})
-          </p>
+        {/* Balance figure */}
+        <div>
           <p
             className={clsx(
-              'text-2xl font-bold mt-1 tabular-nums tracking-tight',
+              'text-2xl font-bold tabular-nums tracking-tight',
               balance < 0
                 ? 'text-red-600 dark:text-red-400'
                 : 'text-emerald-600 dark:text-emerald-400',
@@ -144,9 +149,8 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
             <AnimatedNumber value={Math.abs(balance)} decimals={2} />
           </p>
 
-          {/* Debt summary & bar */}
           {debtLimit > 0 && (
-            <div className="mt-3 pt-2.5 border-t border-gray-200/60 dark:border-white/[0.06]">
+            <div className="mt-2.5">
               <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
                 <span>Deuda acumulada</span>
                 <span className="tabular-nums">
@@ -175,17 +179,22 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
           )}
         </div>
 
-        {/* Debt restriction warning */}
+        {successMessage && (
+          <p className="text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 font-medium">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <span>{successMessage}</span>
+          </p>
+        )}
+
         {isBlockedByDebt && (
           <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl p-3 text-xs text-red-800 dark:text-red-300 flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
             <span>
-              Alcanzó el tope de cuenta negativa y tiene restringidos viajes en efectivo. Al registrar el pago se rehabilita automáticamente.
+              Tope de deuda alcanzado: viajes en efectivo restringidos hasta registrar el pago.
             </span>
           </div>
         )}
 
-        {/* Settle Debt CTA */}
         {debtAmount > 0 ? (
           <Button
             variant="primary"
@@ -197,19 +206,20 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
             Registrar pago de deuda
           </Button>
         ) : (
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Sin deuda pendiente con la agencia.
-          </p>
+          !successMessage && (
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              Sin deuda pendiente con la agencia.
+            </p>
+          )
         )}
 
-        {/* Recent Transactions */}
         {transactions.length > 0 && (
           <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-            <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
               Últimos movimientos
             </p>
             <div className="flex flex-col divide-y divide-gray-100 dark:divide-white/[0.06]">
-              {transactions.slice(0, 5).map((tx) => {
+              {transactions.slice(0, 4).map((tx) => {
                 const txAmount = Number(tx.amount);
                 const isPositive = txAmount >= 0;
                 const label = ENTRY_TYPE_LABELS[tx.entry_type] || tx.entry_type;
@@ -219,25 +229,24 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className={clsx(
-                          'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
+                          'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
                           isPositive
                             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                             : 'bg-red-500/10 text-red-600 dark:text-red-400',
                         )}
                       >
                         {isPositive ? (
-                          <ArrowDownLeft className="w-3.5 h-3.5" />
+                          <ArrowDownLeft className="w-3 h-3" />
                         ) : (
-                          <ArrowUpRight className="w-3.5 h-3.5" />
+                          <ArrowUpRight className="w-3 h-3" />
                         )}
                       </span>
                       <div className="min-w-0">
                         <p className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">
                           {label}
                         </p>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500 truncate">
+                        <p className="text-[10.5px] text-gray-400 dark:text-gray-500 truncate">
                           {format(new Date(tx.created_at), 'dd/MM HH:mm', { locale: es })}
-                          {tx.notes ? ` · ${tx.notes}` : ''}
                         </p>
                       </div>
                     </div>
@@ -258,7 +267,7 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({ driverId, dr
             </div>
           </div>
         )}
-      </section>
+      </div>
 
       <SettleDebtModal
         isOpen={isSettleModalOpen}

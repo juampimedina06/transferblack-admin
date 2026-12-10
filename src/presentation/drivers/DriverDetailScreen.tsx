@@ -16,7 +16,6 @@ import {
   Check,
   X,
   Lock,
-  CheckCircle2,
   Clock,
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -67,35 +66,30 @@ const getMeetingStatusConfig = (status?: DriverMeeting['status']) => {
     case 'completed':
       return {
         label: 'Realizada',
-        shortLabel: 'realizada',
         dotClass: 'bg-emerald-500 dark:bg-emerald-400',
         textClass: 'text-emerald-700 dark:text-emerald-400',
       };
     case 'confirmed':
       return {
         label: 'Confirmada',
-        shortLabel: 'confirmada',
         dotClass: 'bg-purple-500 dark:bg-purple-400',
         textClass: 'text-purple-700 dark:text-purple-400',
       };
     case 'reschedule_requested':
       return {
         label: 'Reprogramación solicitada',
-        shortLabel: 'reprogramación',
         dotClass: 'bg-amber-500 dark:bg-amber-400',
         textClass: 'text-amber-700 dark:text-amber-400',
       };
     case 'no_show':
       return {
         label: 'No asistió',
-        shortLabel: 'no asistió',
         dotClass: 'bg-red-500 dark:bg-red-400',
         textClass: 'text-red-700 dark:text-red-400',
       };
     case 'cancelled':
       return {
         label: 'Cancelada',
-        shortLabel: 'cancelada',
         dotClass: 'bg-gray-400 dark:bg-gray-400',
         textClass: 'text-gray-600 dark:text-gray-300',
       };
@@ -103,7 +97,6 @@ const getMeetingStatusConfig = (status?: DriverMeeting['status']) => {
     default:
       return {
         label: 'Propuesta enviada',
-        shortLabel: 'propuesta',
         dotClass: 'bg-amber-500 dark:bg-champagne-gold',
         textClass: 'text-amber-700 dark:text-champagne-gold',
       };
@@ -235,159 +228,178 @@ export const DriverDetailScreen: React.FC = () => {
   );
 
   const initials = personalData?.fullName
-    ? personalData.fullName.trim().substring(0, 2).toUpperCase()
+    ? personalData.fullName
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join('')
+        .toUpperCase()
     : 'CO';
+
+  const profileMetaParts = [
+    personalData.documentNumber ? `DNI ${personalData.documentNumber}` : null,
+    personalData.birthDate
+      ? `${format(new Date(personalData.birthDate), 'dd/MM/yyyy')} (${differenceInYears(new Date(), new Date(personalData.birthDate))} años)`
+      : null,
+    personalData.phoneE164 || null,
+    personalData.addressText || null,
+    personalData.email || null,
+  ].filter(Boolean);
 
   return (
     <div className="w-full flex flex-col gap-5 px-4 py-5">
-      {/* Back link */}
+      {/* Back Link */}
       <button
         type="button"
         onClick={() => navigate('/conductores')}
-        className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors w-max cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors w-max cursor-pointer"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-3.5 h-3.5" />
         Volver a conductores
       </button>
 
-      {/* Top Status Banner */}
-      {allDocsApproved && !hasExpiredDocs && (
-        <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-500/25 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Check className="w-4 h-4 stroke-[2.5]" />
-            </div>
-            <div>
-              <h2 className="text-sm font-bold text-emerald-950 dark:text-white">
-                Documentación 100% aprobada
-              </h2>
-              <p className="text-xs text-emerald-800/85 dark:text-gray-400 mt-0.5">
-                Todos los documentos personales y del vehículo están validados. El formulario de reunión presencial fue desbloqueado.
-              </p>
-            </div>
+      {/* Open Top Header */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-dark-surface border border-gray-200/80 dark:border-white/[0.08] flex items-center justify-center text-gray-800 dark:text-champagne-gold text-base font-bold uppercase shrink-0">
+            {initials}
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap select-none self-start sm:self-center">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-            Habilitado para reunión
-          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight truncate">
+                {personalData?.fullName || 'Conductor'}
+              </h1>
+              <span
+                className={clsx(
+                  'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
+                  approvalConfig.textClass,
+                )}
+              >
+                <span className={clsx('w-1.5 h-1.5 rounded-full', approvalConfig.dotClass)} />
+                {approvalConfig.label}
+              </span>
+            </div>
+
+            {profileMetaParts.length > 0 && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate tabular-nums">
+                {profileMetaParts.join(' · ')}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Primary Header Actions */}
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          {driverProfile.approvalStatus === 'approved' && (
+            <Button
+              variant="warningOutline"
+              size="sm"
+              className="!rounded-full !px-4 !py-2"
+              isLoading={statusMutation.isPending}
+              onClick={() => statusMutation.mutate({ status: 'suspended' })}
+            >
+              Suspender legajo
+            </Button>
+          )}
+
+          {driverProfile.approvalStatus === 'suspended' && (
+            <Button
+              variant="primary"
+              size="sm"
+              className="!rounded-full !px-4 !py-2"
+              isLoading={statusMutation.isPending}
+              onClick={() => statusMutation.mutate({ status: 'approved' })}
+            >
+              Reactivar y habilitar
+            </Button>
+          )}
+
+          {driverProfile.approvalStatus === 'pending' && (
+            <>
+              <Button
+                variant="dangerOutline"
+                size="sm"
+                className="!rounded-full !px-4 !py-2"
+                leftIcon={<X className="w-3.5 h-3.5 stroke-[2.5]" />}
+                disabled={statusMutation.isPending}
+                onClick={() => setRejectingApp(true)}
+              >
+                Rechazar
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                className="!rounded-full !px-4 !py-2"
+                leftIcon={<Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                isLoading={statusMutation.isPending}
+                onClick={handleApproveApplication}
+              >
+                Aprobar y habilitar
+              </Button>
+            </>
+          )}
+        </div>
+      </header>
+
+      {/* Slim 1-Line Contextual Banner */}
+      {allDocsApproved && !hasExpiredDocs && (
+        <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-500/25 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
+          <p className="text-emerald-900 dark:text-gray-300 leading-relaxed">
+            <strong className="font-semibold text-emerald-950 dark:text-white">
+              Documentación 100% aprobada
+            </strong>{' '}
+            · Todos los documentos personales y del vehículo están validados.{' '}
+            {latestMeeting?.status === 'completed'
+              ? `Reunión presencial realizada el ${format(new Date(latestMeeting.scheduledAt), 'dd/MM/yyyy')}.`
+              : 'El formulario de reunión presencial fue desbloqueado.'}
+          </p>
         </div>
       )}
 
       {hasExpiredDocs && (
-        <div className="bg-red-50/80 dark:bg-red-950/20 border border-red-200 dark:border-red-500/30 rounded-2xl px-5 py-4 flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-red-500 shrink-0" />
-          <p className="text-xs sm:text-[13px] font-medium text-red-800 dark:text-red-300">
-            Atención: Hay documentos vencidos sin prórroga activa. Revisá las tarjetas resaltadas en rojo para otorgar plazo o rechazarlos.
-          </p>
+        <div className="bg-red-50/80 dark:bg-red-950/20 border border-red-200 dark:border-red-500/30 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs text-red-800 dark:text-red-300">
+          <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
+          <span>
+            Hay documentos vencidos sin prórroga activa. Revisá las tarjetas resaltadas en rojo para otorgar plazo o rechazarlos.
+          </span>
         </div>
       )}
 
       {!hasExpiredDocs && graceDocsCount > 0 && (
-        <div className="bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-500/30 rounded-2xl px-5 py-4 flex items-center gap-3">
-          <CalendarClock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-          <p className="text-xs sm:text-[13px] font-medium text-amber-900 dark:text-amber-200">
+        <div className="bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-500/30 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+          <CalendarClock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <span>
             {graceDocsCount === 1
               ? '1 documento opera con plazo de gracia activo.'
               : `${graceDocsCount} documentos operan con plazo de gracia activo.`}{' '}
-            El flujo de reunión presencial y aprobación permanece habilitado mientras renueva la documentación.
-          </p>
+            El flujo permanece habilitado mientras renueva la documentación.
+          </span>
         </div>
       )}
 
-      {/* Main 2-Column Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* LEFT COLUMN */}
-        <div className="xl:col-span-8 flex flex-col gap-5">
-          {/* Profile Summary Card */}
-          <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row items-start gap-5 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-dark-card border border-gray-200/80 dark:border-white/[0.08] flex items-center justify-center text-gray-800 dark:text-champagne-gold text-xl font-bold uppercase shrink-0">
-              {initials}
-            </div>
+      {statusMutation.isError && (
+        <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl px-4 py-3 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
+          <span>
+            <strong>Rechazado por el servidor:</strong>{' '}
+            {extractApiErrorMessage(
+              statusMutation.error,
+              'No se cumplen las condiciones para cambiar el estado del legajo.',
+            )}
+          </span>
+        </div>
+      )}
 
-            <div className="flex-1 min-w-0 w-full">
-              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
-                  {personalData?.fullName || 'Conductor'}
-                </h1>
-
-                <span
-                  className={clsx(
-                    'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
-                    approvalConfig.textClass,
-                  )}
-                >
-                  <span className={clsx('w-1.5 h-1.5 rounded-full', approvalConfig.dotClass)} />
-                  {approvalConfig.label}
-                </span>
-
-                {latestMeeting && (
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-purple-700 dark:text-purple-300 whitespace-nowrap select-none">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500 dark:bg-purple-400" />
-                    Reunión {format(new Date(latestMeeting.scheduledAt), 'dd/MM · HH:mm')}{' '}
-                    {meetingConfig.shortLabel}
-                  </span>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 mt-4 pt-1">
-                <div>
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    DNI
-                  </p>
-                  <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5 tabular-nums">
-                    {personalData.documentNumber || '—'}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    Fecha de nacimiento
-                  </p>
-                  <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5 tabular-nums">
-                    {personalData.birthDate
-                      ? `${format(new Date(personalData.birthDate), 'dd/MM/yyyy')} · ${differenceInYears(new Date(), new Date(personalData.birthDate))} años`
-                      : '—'}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    Teléfono
-                  </p>
-                  <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5 tabular-nums">
-                    {personalData.phoneE164 || '—'}
-                  </p>
-                </div>
-
-                {personalData.addressText && (
-                  <div>
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                      Domicilio
-                    </p>
-                    <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5 leading-snug">
-                      {personalData.addressText}
-                    </p>
-                  </div>
-                )}
-
-                {personalData.email && (
-                  <div className="col-span-2 md:col-span-1">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                      Correo
-                    </p>
-                    <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5 truncate">
-                      {personalData.email}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-
-          {/* Documentación Personal */}
-          <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 sm:p-6 shadow-sm">
-            <div className="flex items-center justify-between gap-3 mb-4">
+      {/* Main 2-Column Editorial Workspace */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start pt-1">
+        {/* LEFT COLUMN - Open Sections */}
+        <div className="xl:col-span-8 flex flex-col gap-8">
+          {/* Documentación personal */}
+          <section className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="text-sm font-bold text-gray-900 dark:text-white">
                 Documentación personal
               </h2>
@@ -411,11 +423,12 @@ export const DriverDetailScreen: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5">
               {driverDocuments.map((doc) => (
                 <DocumentCard
                   key={doc.id}
                   {...doc}
+                  variant="compact"
                   onApprove={handleApproveDocument}
                   onReject={setRejectingDocId}
                   onGrantGracePeriod={(docId, title, graceUntil) =>
@@ -431,13 +444,10 @@ export const DriverDetailScreen: React.FC = () => {
             </div>
           </section>
 
-          {/* Vehículo Declarado */}
+          {/* Vehículo declarado */}
           {vehicles.map((vehicle) => (
-            <section
-              key={vehicle.id}
-              className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 sm:p-6 shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3 mb-4">
+            <section key={vehicle.id} className="space-y-4">
+              <div className="flex items-center justify-between gap-3">
                 <h2 className="text-sm font-bold text-gray-900 dark:text-white">
                   Vehículo declarado
                 </h2>
@@ -461,38 +471,39 @@ export const DriverDetailScreen: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-4 mb-5 pb-4 border-b border-gray-100 dark:border-white/[0.06]">
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
                 <div>
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     Patente
                   </p>
-                  <p className="text-[13.5px] font-semibold text-gray-900 dark:text-white mt-0.5 uppercase">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white uppercase mt-0.5">
                     {vehicle.plate}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     Marca
                   </p>
-                  <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
                     {vehicle.brand}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                     Modelo
                   </p>
-                  <p className="text-[13.5px] font-medium text-gray-900 dark:text-gray-100 mt-0.5">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
                     {vehicle.model} {vehicle.year}
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {vehicleDocuments.map((doc) => (
                   <DocumentCard
                     key={doc.id}
                     {...doc}
+                    variant="wide"
                     onApprove={handleApproveDocument}
                     onReject={setRejectingDocId}
                     onGrantGracePeriod={(docId, title, graceUntil) =>
@@ -509,173 +520,84 @@ export const DriverDetailScreen: React.FC = () => {
             </section>
           ))}
 
-          {/* Reseñas del Conductor */}
+          {/* Reseñas del conductor */}
           <DriverReviewsCard key={driverProfile.id} driverId={driverProfile.id} />
         </div>
 
-        {/* RIGHT COLUMN - Sidebar */}
-        <div className="xl:col-span-4 flex flex-col gap-5">
-          {/* Panel de Decisión / Estado del Legajo */}
-          <div className="flex flex-col gap-3">
-            {driverProfile.approvalStatus === 'pending' ? (
-              <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100 dark:border-white/[0.06]">
-                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    Estado del legajo
-                  </span>
-                  <span
-                    className={clsx(
-                      'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
-                      approvalConfig.textClass,
-                    )}
-                  >
-                    <span className={clsx('w-1.5 h-1.5 rounded-full', approvalConfig.dotClass)} />
-                    {approvalConfig.label}
-                  </span>
-                </div>
-
-                {statusMutation.isError && (
-                  <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold">Rechazado por el servidor:</p>
-                      <p className="text-[11px] mt-0.5 opacity-90">
-                        {extractApiErrorMessage(
-                          statusMutation.error,
-                          'No se cumplen las condiciones para aprobar.',
-                        )}
-                      </p>
-                    </div>
-                  </div>
+        {/* RIGHT COLUMN - Unified Executive Sidebar Card */}
+        <aside className="xl:col-span-4 bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl shadow-sm divide-y divide-gray-100 dark:divide-white/[0.06] overflow-hidden">
+          {/* Block 1: Estado del legajo */}
+          <div className="p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Estado del legajo
+              </span>
+              <span
+                className={clsx(
+                  'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
+                  approvalConfig.textClass,
                 )}
+              >
+                <span className={clsx('w-1.5 h-1.5 rounded-full', approvalConfig.dotClass)} />
+                {approvalConfig.label}
+              </span>
+            </div>
 
-                <Button
-                  variant="primary"
-                  fullWidth
-                  className="!rounded-full"
-                  leftIcon={<Check className="w-4 h-4 stroke-[2.5]" />}
-                  isLoading={statusMutation.isPending}
-                  onClick={handleApproveApplication}
-                >
-                  Aprobar y habilitar
-                </Button>
+            {driverProfile.rejectionReason && (
+              <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                Motivo: {driverProfile.rejectionReason}
+              </p>
+            )}
 
-                <Button
-                  variant="dangerOutline"
-                  fullWidth
-                  className="!rounded-full"
-                  leftIcon={<X className="w-4 h-4 stroke-[2.5]" />}
-                  disabled={statusMutation.isPending}
-                  onClick={() => setRejectingApp(true)}
-                >
-                  Rechazar postulación
-                </Button>
-
-                {/* Requisitos para habilitar */}
-                <div className="mt-1 bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 rounded-xl p-3.5 flex flex-col gap-2">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    Requisitos para habilitar
-                  </p>
-                  <div className="flex flex-col gap-1.5 text-xs">
-                    <div className="flex items-center gap-2">
-                      {allDocsApproved ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[2.5]" />
-                      )}
-                      <span
-                        className={
-                          allDocsApproved
-                            ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                            : 'text-amber-900 dark:text-amber-200'
-                        }
-                      >
-                        {allDocsApproved
-                          ? graceDocsCount > 0
-                            ? `Documentación habilitada (${graceDocsCount} con prórroga)`
-                            : 'Todos los documentos aprobados'
-                          : `Faltan habilitar ${pendingDocsCount} documento(s)`}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {latestMeeting?.status === 'completed' ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
-                      ) : (
-                        <X className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[2.5]" />
-                      )}
-                      <span
-                        className={
-                          latestMeeting?.status === 'completed'
-                            ? 'text-emerald-700 dark:text-emerald-400 font-medium'
-                            : 'text-amber-900 dark:text-amber-200'
-                        }
-                      >
-                        {latestMeeting?.status === 'completed'
-                          ? 'Reunión presencial realizada'
-                          : latestMeeting
-                            ? `Reunión (${meetingConfig.label}) · falta marcar realizada`
-                            : 'Agendar y marcar reunión como realizada'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            ) : (
-              <>
-                <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl px-5 py-4 shadow-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 leading-tight">
-                      Estado del legajo
-                    </span>
-                    <span
-                      className={clsx(
-                        'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
-                        approvalConfig.textClass,
-                      )}
-                    >
-                      <span className={clsx('w-1.5 h-1.5 rounded-full', approvalConfig.dotClass)} />
-                      {approvalConfig.label}
-                    </span>
-                  </div>
-                  {driverProfile.rejectionReason && (
-                    <p className="text-xs text-red-600 dark:text-red-400 mt-2.5 pt-2.5 border-t border-gray-100 dark:border-white/[0.06] font-medium">
-                      Motivo: {driverProfile.rejectionReason}
-                    </p>
+            {driverProfile.approvalStatus === 'pending' && (
+              <div className="bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 rounded-xl p-3 space-y-1.5 text-xs">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  Requisitos para habilitar
+                </p>
+                <div className="flex items-center gap-2">
+                  {allDocsApproved ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[2.5]" />
                   )}
-                </section>
-
-                {driverProfile.approvalStatus === 'approved' && (
-                  <Button
-                    variant="warningOutline"
-                    fullWidth
-                    className="!rounded-full !py-2.5"
-                    isLoading={statusMutation.isPending}
-                    onClick={() => statusMutation.mutate({ status: 'suspended' })}
+                  <span
+                    className={
+                      allDocsApproved
+                        ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                        : 'text-amber-900 dark:text-amber-200'
+                    }
                   >
-                    Suspender legajo
-                  </Button>
-                )}
-
-                {driverProfile.approvalStatus === 'suspended' && (
-                  <Button
-                    variant="primary"
-                    fullWidth
-                    className="!rounded-full !py-2.5"
-                    isLoading={statusMutation.isPending}
-                    onClick={() => statusMutation.mutate({ status: 'approved' })}
+                    {allDocsApproved
+                      ? 'Documentación habilitada'
+                      : `Faltan ${pendingDocsCount} documento(s)`}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {latestMeeting?.status === 'completed' ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
+                  ) : (
+                    <X className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 stroke-[2.5]" />
+                  )}
+                  <span
+                    className={
+                      latestMeeting?.status === 'completed'
+                        ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                        : 'text-amber-900 dark:text-amber-200'
+                    }
                   >
-                    Reactivar y habilitar
-                  </Button>
-                )}
-              </>
+                    {latestMeeting?.status === 'completed'
+                      ? 'Reunión presencial realizada'
+                      : 'Reunión presencial pendiente'}
+                  </span>
+                </div>
+              </div>
             )}
           </div>
 
-          {/* Panel de Reunión Presencial */}
-          <section className="bg-white dark:bg-dark-surface border border-gray-200/80 dark:border-dark-border rounded-2xl p-5 shadow-sm flex flex-col gap-4">
+          {/* Block 2: Reunión presencial */}
+          <div className="p-5 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-gray-900 dark:text-white">
+              <h2 className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                 Reunión presencial
               </h2>
 
@@ -695,7 +617,7 @@ export const DriverDetailScreen: React.FC = () => {
                   Habilitada
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap select-none">
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap select-none">
                   <Lock className="w-3 h-3" />
                   Bloqueada
                 </span>
@@ -704,226 +626,92 @@ export const DriverDetailScreen: React.FC = () => {
 
             {latestMeeting ? (
               latestMeeting.status === 'completed' ? (
-                <div className="flex flex-col gap-3.5">
-                  <div className="bg-gray-50/90 dark:bg-dark-card border border-gray-200/70 dark:border-white/[0.06] rounded-xl p-3.5">
-                    <h4 className="text-[13px] font-semibold text-gray-900 dark:text-white">
-                      Reunión presencial completada
-                    </h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
-                      La entrevista se realizó satisfactoriamente y el requisito quedó cumplido.
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
+                    {format(new Date(latestMeeting.scheduledAt), "dd/MM/yyyy · HH:mm 'hs'", {
+                      locale: es,
+                    })}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 leading-snug">
+                    {latestMeeting.location}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3.5">
+                  <div>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white tabular-nums">
+                      {format(new Date(latestMeeting.scheduledAt), "dd/MM/yyyy · HH:mm 'hs'", {
+                        locale: es,
+                      })}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">
+                      {latestMeeting.location}
                     </p>
                   </div>
 
-                  <div className="space-y-2.5 text-xs pt-0.5">
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="text-gray-500 dark:text-gray-400 shrink-0">Fecha</span>
-                      <span className="font-semibold text-gray-900 dark:text-white text-right tabular-nums">
-                        {format(new Date(latestMeeting.scheduledAt), "dd/MM/yyyy · HH:mm 'hs'", {
-                          locale: es,
-                        })}
-                      </span>
-                    </div>
-                    <div className="flex items-start justify-between gap-4 pt-2.5 border-t border-gray-100 dark:border-white/[0.06]">
-                      <span className="text-gray-500 dark:text-gray-400 shrink-0">Lugar</span>
-                      <span className="font-medium text-gray-900 dark:text-white text-right leading-snug">
-                        {latestMeeting.location}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  {/* Contextual state summary */}
                   {latestMeeting.status === 'reschedule_requested' && (
-                    <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/40 rounded-xl p-3.5 flex items-start gap-2.5">
-                      <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-                          El conductor solicitó reprogramar
-                        </h4>
-                        <p className="text-[11.5px] text-amber-800/90 dark:text-amber-300/85 mt-0.5 leading-relaxed">
-                          Elegí una nueva fecha y lugar abajo para enviarle la propuesta actualizada.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {latestMeeting.status === 'confirmed' && (
-                    <div className="bg-purple-50 dark:bg-purple-950/25 border border-purple-200 dark:border-purple-800/40 rounded-xl p-3.5 flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-semibold text-purple-900 dark:text-purple-200">
-                          Cita confirmada por el conductor
-                        </h4>
-                        <p className="text-[11.5px] text-purple-800/90 dark:text-purple-300/85 mt-0.5 leading-relaxed">
-                          Aceptó la reunión desde su app. Cuando se concrete, registrá el resultado abajo.
-                        </p>
-                      </div>
-                    </div>
+                    <p className="text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/40 rounded-xl p-2.5">
+                      El conductor solicitó reprogramar. Elegí una nueva fecha abajo.
+                    </p>
                   )}
 
                   {latestMeeting.status === 'proposed' && (
-                    <div className="bg-gray-50 dark:bg-dark-card border border-gray-200/80 dark:border-white/[0.06] rounded-xl p-3.5 flex items-start gap-2.5">
-                      <Clock className="w-4 h-4 text-champagne-gold shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-semibold text-gray-900 dark:text-white">
-                          Propuesta enviada al conductor
-                        </h4>
-                        <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                          Esperando confirmación o solicitud de reprogramación desde su app.
-                        </p>
-                      </div>
-                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
+                      Esperando confirmación desde su app.
+                    </p>
                   )}
 
-                  {latestMeeting.status === 'no_show' && (
-                    <div className="bg-red-50 dark:bg-red-950/25 border border-red-200 dark:border-red-800/40 rounded-xl p-3.5 flex items-start gap-2.5">
-                      <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-semibold text-red-900 dark:text-red-200">
-                          El conductor no asistió
-                        </h4>
-                        <p className="text-[11.5px] text-red-800/90 dark:text-red-300/85 mt-0.5 leading-relaxed">
-                          Podés coordinar una nueva reunión presencial a continuación.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {latestMeeting.status === 'cancelled' && (
-                    <div className="bg-gray-50 dark:bg-dark-card border border-gray-200/80 dark:border-white/[0.06] rounded-xl p-3.5 flex items-start gap-2.5">
-                      <X className="w-4 h-4 text-gray-500 shrink-0 mt-0.5" />
-                      <div>
-                        <h4 className="text-xs font-semibold text-gray-900 dark:text-white">
-                          Reunión cancelada
-                        </h4>
-                        <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                          Podés agendar una nueva fecha si la documentación continúa aprobada.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Scheduled date & location */}
-                  <div className="space-y-2 text-xs pb-3 border-b border-gray-100 dark:border-white/[0.06]">
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="text-gray-500 dark:text-gray-400 shrink-0">Fecha</span>
-                      <span className="font-semibold text-gray-900 dark:text-white text-right tabular-nums">
-                        {format(new Date(latestMeeting.scheduledAt), "dd/MM/yyyy · HH:mm 'hs'", {
-                          locale: es,
-                        })}
-                      </span>
-                    </div>
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="text-gray-500 dark:text-gray-400 shrink-0">Lugar</span>
-                      <span className="font-medium text-gray-900 dark:text-white text-right leading-snug">
-                        {latestMeeting.location}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Close meeting actions */}
                   {['proposed', 'confirmed'].includes(latestMeeting.status) && (
-                    <div>
-                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
-                        Cerrar resultado
-                      </p>
-                      <div className="grid grid-cols-3 gap-2">
-                        <Button
-                          variant="success"
-                          size="sm"
-                          disabled={finalizeMeetingMutation.isPending}
-                          onClick={() =>
-                            finalizeMeetingMutation.mutate({
-                              meetingId: latestMeeting.id,
-                              status: 'completed',
-                            })
-                          }
-                          leftIcon={<Check className="w-3 h-3 stroke-[2.5]" />}
-                        >
-                          Realizada
-                        </Button>
-                        <Button
-                          variant="warning"
-                          size="sm"
-                          disabled={finalizeMeetingMutation.isPending}
-                          onClick={() =>
-                            finalizeMeetingMutation.mutate({
-                              meetingId: latestMeeting.id,
-                              status: 'no_show',
-                            })
-                          }
-                          leftIcon={<AlertTriangle className="w-3 h-3" />}
-                        >
-                          No asistió
-                        </Button>
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          disabled={finalizeMeetingMutation.isPending}
-                          onClick={() =>
-                            finalizeMeetingMutation.mutate({
-                              meetingId: latestMeeting.id,
-                              status: 'cancelled',
-                            })
-                          }
-                          leftIcon={<X className="w-3 h-3 stroke-[2.5]" />}
-                        >
-                          Cancelar
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Reschedule form */}
-                  {['proposed', 'reschedule_requested'].includes(latestMeeting.status) && (
-                    <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2.5">
-                        {latestMeeting.status === 'reschedule_requested'
-                          ? 'Coordinar nueva fecha solicitada'
-                          : 'Modificar fecha o reprogramar'}
-                      </p>
-                      <div className="grid grid-cols-2 gap-3 mb-3">
-                        <Input
-                          label="Nueva fecha"
-                          type="date"
-                          value={meetingDate}
-                          onChange={(e) => setMeetingDate(e.target.value)}
-                        />
-                        <Input
-                          label="Nueva hora"
-                          type="time"
-                          value={meetingTime}
-                          onChange={(e) => setMeetingTime(e.target.value)}
-                        />
-                      </div>
-                      <Input
-                        label="Nuevo lugar"
-                        type="text"
-                        value={meetingLocation}
-                        onChange={(e) => setMeetingLocation(e.target.value)}
-                        rightIcon={<MapPin className="w-3.5 h-3.5" />}
-                      />
+                    <div className="grid grid-cols-3 gap-1.5 pt-1">
                       <Button
-                        className="mt-3 !rounded-full"
-                        variant="primary"
-                        fullWidth
-                        leftIcon={<Calendar className="w-3.5 h-3.5" />}
-                        isLoading={rescheduleMutation.isPending}
-                        onClick={handleRescheduleMeeting}
+                        variant="success"
+                        size="sm"
+                        disabled={finalizeMeetingMutation.isPending}
+                        onClick={() =>
+                          finalizeMeetingMutation.mutate({
+                            meetingId: latestMeeting.id,
+                            status: 'completed',
+                          })
+                        }
                       >
-                        Confirmar nueva fecha
+                        Realizada
+                      </Button>
+                      <Button
+                        variant="warning"
+                        size="sm"
+                        disabled={finalizeMeetingMutation.isPending}
+                        onClick={() =>
+                          finalizeMeetingMutation.mutate({
+                            meetingId: latestMeeting.id,
+                            status: 'no_show',
+                          })
+                        }
+                      >
+                        No asistió
+                      </Button>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        disabled={finalizeMeetingMutation.isPending}
+                        onClick={() =>
+                          finalizeMeetingMutation.mutate({
+                            meetingId: latestMeeting.id,
+                            status: 'cancelled',
+                          })
+                        }
+                      >
+                        Cancelar
                       </Button>
                     </div>
                   )}
 
-                  {/* Schedule new meeting after no_show / cancelled */}
-                  {['no_show', 'cancelled'].includes(latestMeeting.status) && (
-                    <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06]">
-                      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2.5">
-                        Agendar nueva reunión presencial
+                  {['proposed', 'reschedule_requested'].includes(latestMeeting.status) && (
+                    <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06] space-y-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                        Reprogramar fecha
                       </p>
-                      <div className="grid grid-cols-2 gap-3 mb-3">
+                      <div className="grid grid-cols-2 gap-2.5">
                         <Input
                           label="Fecha"
                           type="date"
@@ -945,8 +733,49 @@ export const DriverDetailScreen: React.FC = () => {
                         rightIcon={<MapPin className="w-3.5 h-3.5" />}
                       />
                       <Button
-                        className="mt-3 !rounded-full"
+                        className="!rounded-full"
                         variant="primary"
+                        size="sm"
+                        fullWidth
+                        leftIcon={<Calendar className="w-3.5 h-3.5" />}
+                        isLoading={rescheduleMutation.isPending}
+                        onClick={handleRescheduleMeeting}
+                      >
+                        Confirmar nueva fecha
+                      </Button>
+                    </div>
+                  )}
+
+                  {['no_show', 'cancelled'].includes(latestMeeting.status) && (
+                    <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06] space-y-2.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                        Agendar nueva reunión
+                      </p>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <Input
+                          label="Fecha"
+                          type="date"
+                          value={meetingDate}
+                          onChange={(e) => setMeetingDate(e.target.value)}
+                        />
+                        <Input
+                          label="Hora"
+                          type="time"
+                          value={meetingTime}
+                          onChange={(e) => setMeetingTime(e.target.value)}
+                        />
+                      </div>
+                      <Input
+                        label="Lugar"
+                        type="text"
+                        value={meetingLocation}
+                        onChange={(e) => setMeetingLocation(e.target.value)}
+                        rightIcon={<MapPin className="w-3.5 h-3.5" />}
+                      />
+                      <Button
+                        className="!rounded-full"
+                        variant="primary"
+                        size="sm"
                         fullWidth
                         leftIcon={<Calendar className="w-3.5 h-3.5" />}
                         isLoading={scheduleMutation.isPending}
@@ -959,29 +788,12 @@ export const DriverDetailScreen: React.FC = () => {
                 </div>
               )
             ) : !allDocsApproved ? (
-              <div className="bg-gray-50/80 dark:bg-dark-card border border-gray-200/70 dark:border-white/[0.06] rounded-xl p-4 flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 flex items-center justify-center text-gray-400 shrink-0 mt-0.5">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-gray-900 dark:text-white">
-                    Formulario bloqueado
-                  </h4>
-                  <p className="text-[11.5px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
-                    Aprobá primero los <strong>{pendingDocsCount} documento(s)</strong> pendientes para coordinar fecha y lugar.
-                  </p>
-                </div>
-              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+                Aprobá primero los <strong>{pendingDocsCount} documento(s)</strong> pendientes para habilitar el agendamiento.
+              </p>
             ) : (
-              <div className="flex flex-col gap-3.5">
-                <div className="bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 rounded-xl p-3 flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="text-xs font-medium">
-                    Documentación completa. Coordiná fecha y lugar:
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
                   <Input
                     label="Fecha"
                     type="date"
@@ -995,7 +807,6 @@ export const DriverDetailScreen: React.FC = () => {
                     onChange={(e) => setMeetingTime(e.target.value)}
                   />
                 </div>
-
                 <Input
                   label="Lugar"
                   type="text"
@@ -1003,9 +814,9 @@ export const DriverDetailScreen: React.FC = () => {
                   onChange={(e) => setMeetingLocation(e.target.value)}
                   rightIcon={<MapPin className="w-3.5 h-3.5" />}
                 />
-
                 <Button
                   variant="primary"
+                  size="sm"
                   fullWidth
                   className="!rounded-full"
                   leftIcon={<Calendar className="w-3.5 h-3.5" />}
@@ -1016,14 +827,15 @@ export const DriverDetailScreen: React.FC = () => {
                 </Button>
               </div>
             )}
-          </section>
+          </div>
 
-          {/* Billetera y cobro de deuda */}
+          {/* Block 3: Billetera y saldo */}
           <DriverWalletCard
             driverId={driverProfile.id}
             driverName={personalData?.fullName || 'Conductor'}
+            embedded
           />
-        </div>
+        </aside>
       </div>
 
       <RejectionModal

@@ -11,14 +11,13 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { getImageCacheKey, getImageUrl } from '../../../../core/drivers/utils/getImageUrl';
-import { Button } from '../../../components/common';
 import { DocumentImageModal } from './DocumentImageModal';
 
 const DOCUMENT_META: Record<string, { label: string }> = {
   dni: { label: 'DNI (frente y dorso)' },
-  license_d1: { label: 'Licencia nacional (Clase D1)' },
-  driver_license: { label: 'Licencia nacional de conducir' },
-  insurance_policy: { label: 'Póliza de seguro vigente' },
+  license_d1: { label: 'Licencia (Clase D1)' },
+  driver_license: { label: 'Licencia de conducir' },
+  insurance_policy: { label: 'Póliza de seguro' },
   criminal_record_national: { label: 'Antecedentes penales (nacional)' },
   criminal_record_provincial: { label: 'Antecedentes penales (provincial)' },
   sex_offenses_registry: { label: 'Registro de ofensores sexuales' },
@@ -38,6 +37,7 @@ interface DocumentCardProps {
   expiresAt?: string;
   graceUntil?: string | null;
   isUpdating?: boolean;
+  variant?: 'compact' | 'wide';
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
   onGrantGracePeriod: (id: string, title: string, graceUntil?: string | null) => void;
@@ -55,6 +55,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   expiresAt,
   graceUntil,
   isUpdating = false,
+  variant = 'compact',
   onApprove,
   onReject,
   onGrantGracePeriod,
@@ -131,50 +132,29 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   })();
 
   return (
-    <div
-      className={clsx(
-        'group relative rounded-2xl border p-4 transition-all duration-200 flex flex-col justify-between gap-3',
-        isExpired && hasActiveGrace
-          ? 'bg-amber-50/40 dark:bg-amber-950/10 border-amber-300/80 dark:border-amber-700/40'
-          : isExpired
-            ? 'bg-red-50/30 dark:bg-red-950/10 border-red-200 dark:border-red-900/40'
-            : status === 'rejected'
-              ? 'bg-white dark:bg-dark-card border-red-200/70 dark:border-red-900/30'
-              : 'bg-gray-50/60 dark:bg-dark-card border-gray-200/80 dark:border-white/[0.08] hover:border-gray-300 dark:hover:border-white/15',
-      )}
-    >
+    <div className="group relative flex flex-col gap-2">
       {/* Loading Overlay */}
       {isUpdating && (
-        <div className="absolute inset-0 bg-white/75 dark:bg-obsidian/80 backdrop-blur-[1px] flex flex-col items-center justify-center z-20 rounded-2xl transition-opacity">
+        <div className="absolute inset-0 bg-white/75 dark:bg-obsidian/80 backdrop-blur-[1px] flex flex-col items-center justify-center z-20 rounded-xl transition-opacity">
           <Loader2 className="w-5 h-5 animate-spin text-champagne-gold" />
-          <span className="text-[11px] font-medium text-gray-600 dark:text-white/70 mt-1.5">
+          <span className="text-[11px] font-medium text-gray-600 dark:text-white/70 mt-1">
             Actualizando...
           </span>
         </div>
       )}
 
-      {/* Header: Title + Read-only Status */}
-      <div className="flex items-start justify-between gap-3">
-        <h4
-          className="text-[13.5px] font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2"
-          title={displayTitle}
-        >
-          {displayTitle}
-        </h4>
-
-        <span
-          className={clsx(
-            'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 select-none mt-0.5',
-            statusIndicator.textClass,
-          )}
-        >
-          <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', statusIndicator.dotClass)} />
-          {statusIndicator.label}
-        </span>
-      </div>
-
-      {/* Full-width Visual Preview */}
-      <div className="w-full h-28 rounded-xl bg-gray-100 dark:bg-obsidian/80 border border-gray-200/80 dark:border-white/[0.07] overflow-hidden relative group/thumb">
+      {/* Visual Thumbnail */}
+      <div
+        className={clsx(
+          'w-full rounded-xl overflow-hidden relative group/thumb border transition-colors',
+          variant === 'wide' ? 'h-28' : 'h-24',
+          isExpired && !hasActiveGrace
+            ? 'border-red-300 dark:border-red-500/40 bg-red-50/40 dark:bg-red-950/20'
+            : isExpired && hasActiveGrace
+              ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20'
+              : 'border-gray-200/80 dark:border-white/[0.08] bg-gray-100 dark:bg-dark-surface',
+        )}
+      >
         {stableImageUrl ? (
           <button
             type="button"
@@ -189,146 +169,150 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               onError={handleImageError}
               className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-[1.03]"
             />
-            <div className="absolute inset-0 bg-black/35 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium pointer-events-none">
-              <Eye className="w-4 h-4" />
-              <span>Ver documento</span>
+            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium pointer-events-none">
+              <Eye className="w-3.5 h-3.5" />
+              <span>Ampliar</span>
             </div>
           </button>
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 dark:text-white/25 gap-1">
             <FileText className="w-5 h-5" />
-            <span className="text-[11px]">Sin vista previa</span>
+            <span className="text-[10.5px]">Sin vista previa</span>
           </div>
         )}
       </div>
 
-      {/* Dates Row */}
-      <div className="flex items-center justify-between gap-2 text-[11.5px] tabular-nums">
-        <span className="text-gray-500 dark:text-gray-400">
-          {issuedAt ? `Emitido ${format(new Date(issuedAt), 'dd/MM/yyyy')}` : 'Sin fecha de emisión'}
+      {/* Title + Read-only Status */}
+      <div className="flex items-start justify-between gap-2 pt-0.5">
+        <h4
+          className="text-xs font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2"
+          title={displayTitle}
+        >
+          {displayTitle}
+        </h4>
+
+        <span
+          className={clsx(
+            'inline-flex items-center gap-1.5 text-[11.5px] font-semibold whitespace-nowrap shrink-0 select-none',
+            statusIndicator.textClass,
+          )}
+        >
+          <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', statusIndicator.dotClass)} />
+          {statusIndicator.label}
         </span>
-
-        {expiresAt ? (
-          <span
-            className={clsx(
-              'font-medium inline-flex items-center gap-1',
-              isExpired
-                ? 'text-red-600 dark:text-red-400 font-semibold'
-                : 'text-gray-600 dark:text-gray-300',
-            )}
-          >
-            {isExpired && <AlertTriangle className="w-3 h-3 shrink-0" />}
-            {isExpired ? 'Venció ' : 'Vence '}
-            {format(new Date(expiresAt), 'dd/MM/yyyy')}
-          </span>
-        ) : (
-          <span className="text-gray-400 dark:text-gray-500">Sin vencimiento</span>
-        )}
       </div>
 
-      {/* Contextual Notices */}
-      {status === 'pending' && rejectionReason && (
-        <div className="bg-purple-50/80 dark:bg-purple-500/10 border-l-2 border-purple-500 rounded-r-lg px-3 py-2 text-[11.5px] text-purple-800 dark:text-purple-300">
-          <span className="font-semibold">Documento corregido y re-enviado.</span>{' '}
-          <span className="opacity-85">Observación previa: &quot;{rejectionReason}&quot;</span>
-        </div>
-      )}
-
-      {status === 'rejected' && rejectionReason && (
-        <div className="bg-red-50/80 dark:bg-red-500/10 border-l-2 border-red-500 rounded-r-lg px-3 py-2 text-[11.5px] text-red-700 dark:text-red-300">
-          <span className="font-semibold">Motivo del rechazo: </span>
-          {rejectionReason}
-        </div>
-      )}
-
-      {isExpired && hasActiveGrace && graceUntil && (
-        <div className="bg-amber-50/90 dark:bg-amber-500/10 border-l-2 border-amber-500 rounded-r-lg px-3 py-2 text-[11.5px] text-amber-900 dark:text-amber-200">
-          <span className="font-semibold">Plazo de gracia activo</span> hasta el{' '}
-          <strong>{format(new Date(graceUntil), 'dd/MM/yyyy')}</strong>.
-        </div>
-      )}
-
-      {isExpired && !hasActiveGrace && (
-        <div className="bg-red-50/80 dark:bg-red-500/10 border-l-2 border-red-500 rounded-r-lg px-3 py-2 text-[11.5px] text-red-700 dark:text-red-300">
-          Documento vencido: otorgá un plazo de gracia temporal o rechazalo para que suba el actualizado.
-        </div>
-      )}
-
-      {/* Action Footer */}
-      <div className="pt-2.5 border-t border-gray-200/70 dark:border-white/[0.06] flex items-center justify-between gap-2">
-        {isExpired ? (
-          <div className={clsx('grid gap-2 w-full', status !== 'rejected' ? 'grid-cols-2' : 'grid-cols-1')}>
-            <Button
-              variant="warningOutline"
-              size="sm"
-              fullWidth
-              disabled={isUpdating}
-              onClick={() => onGrantGracePeriod(id, displayTitle, graceUntil)}
-              leftIcon={<CalendarClock className="w-3.5 h-3.5" />}
+      {/* Dates + Inline Actions */}
+      <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+        <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 min-w-0 truncate">
+          {variant === 'wide' && issuedAt && (
+            <span className="hidden sm:inline">
+              Emitido {format(new Date(issuedAt), 'dd/MM/yyyy')}
+            </span>
+          )}
+          {expiresAt ? (
+            <span
+              className={clsx(
+                'inline-flex items-center gap-1 truncate',
+                isExpired
+                  ? 'text-red-600 dark:text-red-400 font-semibold'
+                  : 'text-gray-500 dark:text-gray-400',
+              )}
             >
-              {hasActiveGrace ? 'Modificar plazo' : 'Otorgar plazo'}
-            </Button>
-            {status !== 'rejected' && (
-              <Button
-                variant="dangerOutline"
-                size="sm"
-                fullWidth
-                disabled={isUpdating}
-                onClick={() => onReject(id)}
-                leftIcon={<X className="w-3.5 h-3.5 stroke-[2.5]" />}
-              >
-                Rechazar
-              </Button>
-            )}
-          </div>
-        ) : status === 'pending' ? (
-          <div className="grid grid-cols-2 gap-2 w-full">
-            <Button
-              variant="successOutline"
-              size="sm"
-              fullWidth
-              disabled={isUpdating}
-              onClick={() => onApprove(id)}
-              leftIcon={<Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-            >
-              Aprobar
-            </Button>
-            <Button
-              variant="dangerOutline"
-              size="sm"
-              fullWidth
-              disabled={isUpdating}
-              onClick={() => onReject(id)}
-              leftIcon={<X className="w-3.5 h-3.5 stroke-[2.5]" />}
-            >
-              Rechazar
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[11.5px] text-gray-400 dark:text-gray-500">Evaluado</span>
-            {status === 'approved' ? (
+              {isExpired && <AlertTriangle className="w-3 h-3 shrink-0" />}
+              {isExpired ? 'Venció ' : 'Vence '}
+              {format(new Date(expiresAt), 'dd/MM/yyyy')}
+            </span>
+          ) : (
+            <span>Vigente</span>
+          )}
+        </div>
+
+        {/* Inline Action Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          {isExpired ? (
+            <>
               <button
                 type="button"
                 disabled={isUpdating}
-                onClick={() => onReject(id)}
-                className="text-[11.5px] font-medium text-red-600/85 dark:text-red-400/90 hover:text-red-700 dark:hover:text-red-300 transition-colors cursor-pointer disabled:opacity-50"
+                onClick={() => onGrantGracePeriod(id, displayTitle, graceUntil)}
+                className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer disabled:opacity-50"
               >
-                Cambiar a rechazar
+                <CalendarClock className="w-3 h-3" />
+                {hasActiveGrace ? 'Plazo' : 'Prórroga'}
               </button>
-            ) : (
+              {status !== 'rejected' && (
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => onReject(id)}
+                  className="font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  Rechazar
+                </button>
+              )}
+            </>
+          ) : status === 'pending' ? (
+            <>
               <button
                 type="button"
                 disabled={isUpdating}
                 onClick={() => onApprove(id)}
-                className="text-[11.5px] font-medium text-emerald-600/90 dark:text-emerald-400/90 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-0.5 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer disabled:opacity-50"
               >
-                Cambiar a aprobar
+                <Check className="w-3 h-3 stroke-[2.5]" />
+                Aprobar
               </button>
-            )}
-          </div>
-        )}
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={() => onReject(id)}
+                className="inline-flex items-center gap-0.5 font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-3 h-3 stroke-[2.5]" />
+                Rechazar
+              </button>
+            </>
+          ) : status === 'approved' ? (
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => onReject(id)}
+              className="font-semibold text-red-600/85 dark:text-red-400/90 hover:text-red-700 dark:hover:text-red-300 cursor-pointer disabled:opacity-50 transition-colors"
+            >
+              Rechazar
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isUpdating}
+              onClick={() => onApprove(id)}
+              className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer disabled:opacity-50 transition-colors"
+            >
+              Aprobar
+            </button>
+          )}
+        </div>
       </div>
+
+      {/* Contextual Notices (compact) */}
+      {status === 'pending' && rejectionReason && (
+        <p className="text-[11px] text-purple-700 dark:text-purple-300 bg-purple-50/70 dark:bg-purple-500/10 rounded-lg px-2.5 py-1.5 leading-snug">
+          <span className="font-semibold">Re-enviado:</span> &quot;{rejectionReason}&quot;
+        </p>
+      )}
+
+      {status === 'rejected' && rejectionReason && (
+        <p className="text-[11px] text-red-700 dark:text-red-300 bg-red-50/70 dark:bg-red-500/10 rounded-lg px-2.5 py-1.5 leading-snug">
+          <span className="font-semibold">Motivo:</span> {rejectionReason}
+        </p>
+      )}
+
+      {isExpired && hasActiveGrace && graceUntil && (
+        <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-500/10 rounded-lg px-2.5 py-1.5 leading-snug">
+          Prórroga activa hasta el <strong>{format(new Date(graceUntil), 'dd/MM/yyyy')}</strong>.
+        </p>
+      )}
 
       <DocumentImageModal
         isOpen={isPreviewOpen}

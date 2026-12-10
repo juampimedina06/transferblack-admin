@@ -5,19 +5,37 @@ import { es } from 'date-fns/locale';
 import {
   AlertTriangle,
   ArrowLeft,
-  Car,
   CheckCircle2,
   Clock,
+  Crown,
+  DollarSign,
   Mail,
   MapPin,
   Phone,
   ShieldCheck,
+  Ticket,
   XCircle,
 } from 'lucide-react';
 import { usePassengerDetail } from './hooks/usePassengerDetail';
 import { PassengerStatusBadge } from './components/PassengerStatusBadge';
+import { PassengerLoyaltyTierLabel } from './components/PassengerLoyaltyTierLabel';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
-import { Badge, Card, CardHeader, CardTitle } from '../components/common';
+import { Badge, Button, Card, CardHeader, CardTitle } from '../components/common';
+import type { PassengerLoyaltyTier } from '../../core/passengers/interfaces/passenger.interface';
+
+const TIER_THRESHOLDS: Record<PassengerLoyaltyTier, number> = {
+  BRONZE: 0,
+  SILVER: 5,
+  GOLD: 15,
+  BLACK: 30,
+};
+
+const TIER_NAMES: Record<PassengerLoyaltyTier, string> = {
+  BRONZE: 'Bronce',
+  SILVER: 'Plata',
+  GOLD: 'Oro',
+  BLACK: 'Black',
+};
 
 const formatCurrency = (amount?: number | null) => {
   if (amount == null) return '-';
@@ -78,8 +96,30 @@ export const PassengerDetailScreen: React.FC = () => {
     );
   }
 
-  const { profile, stats, recentTrips = [] } = data;
-  const displayName = profile?.fullName || data.email;
+  const { profile, stats, loyalty, recentTrips = [] } = data;
+  const displayName = profile?.fullName || data.email || 'Pasajero';
+
+  const currentTier: PassengerLoyaltyTier = loyalty?.tier ?? 'BRONZE';
+  const tripsInWindow = loyalty?.tripsInWindow ?? stats?.tripsLast90Days ?? 0;
+  const nextTier = loyalty?.nextTier ?? null;
+  const nextTierTarget = nextTier ? TIER_THRESHOLDS[nextTier] : TIER_THRESHOLDS.BLACK;
+  const currentTierFloor = TIER_THRESHOLDS[currentTier];
+  const progressPercent = nextTier
+    ? Math.min(
+        100,
+        Math.max(
+          0,
+          Math.round(
+            ((tripsInWindow - currentTierFloor) /
+              Math.max(1, nextTierTarget - currentTierFloor)) *
+              100,
+          ),
+        ),
+      )
+    : 100;
+
+  const cancellationRate = stats?.cancellationRatePercent ?? 0;
+  const isHighCancellation = cancellationRate >= 25;
 
   return (
     <div className="w-full px-4 py-6 flex flex-col gap-5">
@@ -104,7 +144,7 @@ export const PassengerDetailScreen: React.FC = () => {
           />
         ) : (
           <div className="w-20 h-20 bg-[#F3E8C1] dark:bg-champagne-gold rounded-xl flex items-center justify-center text-[#9A7D3A] dark:text-obsidian text-2xl font-bold uppercase shrink-0">
-            {getInitials(profile?.fullName, data.email)}
+            {getInitials(profile?.fullName, data.email ?? undefined)}
           </div>
         )}
 
@@ -114,6 +154,7 @@ export const PassengerDetailScreen: React.FC = () => {
               {displayName}
             </h1>
             <PassengerStatusBadge status={data.status} />
+            <PassengerLoyaltyTierLabel tier={currentTier} />
             {data.emailVerifiedAt ? (
               <Badge variant="success">
                 <CheckCircle2 className="w-3 h-3" /> Email verificado
@@ -194,33 +235,95 @@ export const PassengerDetailScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Viajes totales</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
-                <AnimatedNumber value={stats?.totalTrips ?? 0} />
+      {/* At-risk warning banner */}
+      {loyalty?.isAtRisk && (
+        <div className="px-4 py-3 rounded-xl border border-amber-200 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="text-xs">
+              <p className="font-bold text-amber-900 dark:text-amber-300">
+                Pasajero frecuente en riesgo de inactividad
+              </p>
+              <p className="text-amber-800/80 dark:text-amber-200/80 mt-0.5">
+                Tiene {stats?.completedTrips ?? 0} viajes completados pero lleva más de 30 días sin viajar. Ideal para una campaña de reactivación con cupón.
               </p>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-champagne-gold flex items-center justify-center">
-              <Car className="w-5 h-5" />
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            leftIcon={<Ticket className="w-3.5 h-3.5" />}
+            onClick={() => navigate('/promociones')}
+          >
+            Ver promociones
+          </Button>
+        </div>
+      )}
+
+      {/* Loyalty Progress Card */}
+      <Card className="!p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-champagne-gold/15 text-champagne-gold flex items-center justify-center shrink-0">
+              <Crown className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                Programa de fidelidad (últimos 90 días)
+              </p>
+              <div className="flex items-center gap-2 mt-0.5">
+                <span className="text-sm font-bold text-gray-900 dark:text-white">
+                  Nivel {TIER_NAMES[currentTier]}
+                </span>
+                <span className="text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+                  · {tripsInWindow} {tripsInWindow === 1 ? 'viaje' : 'viajes'} en 90d
+                </span>
+              </div>
             </div>
           </div>
-        </Card>
 
+          <div className="text-xs text-gray-600 dark:text-gray-300">
+            {nextTier ? (
+              <span>
+                Faltan{' '}
+                <strong className="text-gray-900 dark:text-champagne-gold tabular-nums">
+                  {loyalty?.tripsToNextTier ?? 0}
+                </strong>{' '}
+                viajes para subir a <strong>{TIER_NAMES[nextTier]}</strong>
+              </span>
+            ) : (
+              <span className="font-semibold text-amber-700 dark:text-champagne-gold">
+                Nivel máximo alcanzado (Black)
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="h-2 w-full rounded-full bg-gray-100 dark:bg-white/10 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-champagne-gold transition-all duration-500"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      </Card>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <Card>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
                 Viajes completados
               </p>
-              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">
+              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
                 <AnimatedNumber value={stats?.completedTrips ?? 0} />
               </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 tabular-nums">
+                {stats?.tripsLast30Days ?? 0} en últimos 30d · {stats?.totalTrips ?? 0} totales
+              </p>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
@@ -230,14 +333,61 @@ export const PassengerDetailScreen: React.FC = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                Viajes cancelados
+                Gasto acumulado
               </p>
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
-                <AnimatedNumber value={stats?.cancelledTrips ?? 0} />
+              <p className="text-2xl font-bold text-gray-900 dark:text-champagne-gold mt-1 tabular-nums">
+                <AnimatedNumber value={stats?.totalSpent ?? 0} prefix="$" />
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 tabular-nums">
+                Ticket prom.: {formatCurrency(stats?.avgTicket ?? 0)}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-champagne-gold/15 text-champagne-gold flex items-center justify-center shrink-0">
+              <DollarSign className="w-5 h-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                Tasa de cancelación
+              </p>
+              <p
+                className={`text-2xl font-bold mt-1 tabular-nums ${
+                  isHighCancellation
+                    ? 'text-red-600 dark:text-red-400'
+                    : 'text-gray-900 dark:text-white'
+                }`}
+              >
+                <AnimatedNumber value={cancellationRate} decimals={1} suffix="%" />
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 tabular-nums">
+                {stats?.cancelledTrips ?? 0} cancelados
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
               <XCircle className="w-5 h-5" />
+            </div>
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                Cupones canjeados
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1 tabular-nums">
+                <AnimatedNumber value={stats?.vouchersRedeemedCount ?? 0} />
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 tabular-nums">
+                De {stats?.vouchersIssuedCount ?? 0} emitidos
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-platinum flex items-center justify-center shrink-0">
+              <Ticket className="w-5 h-5" />
             </div>
           </div>
         </Card>

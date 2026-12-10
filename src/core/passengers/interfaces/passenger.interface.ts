@@ -1,14 +1,65 @@
 export type PassengerAccountStatus = 'active' | 'blocked' | 'deleted';
 
+export type PassengerLoyaltyTier = 'BRONZE' | 'SILVER' | 'GOLD' | 'BLACK';
+
+export type PassengerMetricsPeriod = 'all' | '7d' | '30d' | '90d';
+
+export type PassengerSortBy =
+  | 'createdAt'
+  | 'completedTrips'
+  | 'totalSpent'
+  | 'lastTripAt'
+  | 'cancellationRate';
+
+export const PASSENGER_LOYALTY_TIERS: ReadonlyArray<{
+  value: PassengerLoyaltyTier;
+  label: string;
+  minTrips90d: number;
+}> = [
+  { value: 'BLACK', label: 'Black', minTrips90d: 30 },
+  { value: 'GOLD', label: 'Oro', minTrips90d: 15 },
+  { value: 'SILVER', label: 'Plata', minTrips90d: 5 },
+  { value: 'BRONZE', label: 'Bronce', minTrips90d: 0 },
+];
+
+export const PASSENGER_METRICS_PERIODS: ReadonlyArray<{
+  value: PassengerMetricsPeriod;
+  label: string;
+}> = [
+  { value: 'all', label: 'Histórico' },
+  { value: '90d', label: 'Últimos 90 días' },
+  { value: '30d', label: 'Últimos 30 días' },
+  { value: '7d', label: 'Últimos 7 días' },
+];
+
+export const PASSENGER_SORT_OPTIONS: ReadonlyArray<{
+  value: PassengerSortBy;
+  label: string;
+}> = [
+  { value: 'completedTrips', label: 'Más viajes' },
+  { value: 'totalSpent', label: 'Mayor gasto' },
+  { value: 'lastTripAt', label: 'Último viaje' },
+  { value: 'cancellationRate', label: 'Mayor cancelación' },
+  { value: 'createdAt', label: 'Fecha de registro' },
+];
+
 export interface PassengerListItem {
   id: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phone?: string | null;
   status: PassengerAccountStatus;
   emailVerifiedAt?: string | null;
   lastLoginAt?: string | null;
   createdAt: string;
+  completedTrips: number;
+  cancelledTrips: number;
+  totalSpent: number;
+  avgTicket: number;
+  cancellationRatePercent: number;
+  lastTripAt: string | null;
+  loyaltyTier: PassengerLoyaltyTier;
+  isAtRisk: boolean;
 }
 
 export interface PassengersPaginationMeta {
@@ -29,6 +80,33 @@ export interface GetPassengersFilters {
   status?: PassengerAccountStatus;
   search?: string;
   order?: 'asc' | 'desc';
+  sortBy?: PassengerSortBy;
+  period?: PassengerMetricsPeriod;
+  tier?: PassengerLoyaltyTier;
+  minTrips?: number;
+}
+
+export interface TopPassengerItem {
+  id: string;
+  fullName: string;
+  email: string | null;
+  completedTrips: number;
+  totalSpent: number;
+  loyaltyTier: PassengerLoyaltyTier;
+}
+
+export interface PassengersKpisData {
+  period: PassengerMetricsPeriod;
+  totalPassengers: number;
+  activeInPeriod: number;
+  frequentPassengers: number;
+  vipCount: number;
+  atRiskCount: number;
+  topPassengers: TopPassengerItem[];
+}
+
+export interface PassengersKpisResponse {
+  data: PassengersKpisData;
 }
 
 export interface PassengerRecentTrip {
@@ -40,9 +118,17 @@ export interface PassengerRecentTrip {
   createdAt: string;
 }
 
+export interface PassengerLoyaltyInfo {
+  tier: PassengerLoyaltyTier;
+  tripsInWindow: number;
+  nextTier: PassengerLoyaltyTier | null;
+  tripsToNextTier: number;
+  isAtRisk: boolean;
+}
+
 export interface PassengerDetail {
   id: string;
-  email: string;
+  email: string | null;
   status: PassengerAccountStatus;
   roles: string[];
   emailVerifiedAt?: string | null;
@@ -63,7 +149,16 @@ export interface PassengerDetail {
     totalTrips: number;
     completedTrips: number;
     cancelledTrips: number;
+    totalSpent?: number;
+    avgTicket?: number;
+    cancellationRatePercent?: number;
+    tripsLast30Days?: number;
+    tripsLast90Days?: number;
+    lastTripAt?: string | null;
+    vouchersIssuedCount?: number;
+    vouchersRedeemedCount?: number;
   };
+  loyalty?: PassengerLoyaltyInfo;
   recentTrips: PassengerRecentTrip[];
 }
 

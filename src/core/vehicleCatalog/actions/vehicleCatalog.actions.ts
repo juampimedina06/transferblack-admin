@@ -2,6 +2,7 @@ import { adminApi } from '../../api/adminApi';
 import type {
   AdminVehicleCatalogResponse,
   CreateVehicleCatalogPayload,
+  GenerateModelColorsResponse,
   ListAdminVehicleCatalogFilters,
   UpdateVehicleCatalogPayload,
   UploadFallbackImageResponse,
@@ -101,6 +102,36 @@ export const uploadAdminVehicleFallbackImage = async (params: {
     formData,
     {
       headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (evt) => {
+        if (!params.onProgress) return;
+        const total = evt.total ?? params.file.size;
+        if (total > 0) {
+          params.onProgress(Math.min(100, Math.round((evt.loaded * 100) / total)));
+        }
+      },
+    },
+  );
+  return data.data;
+};
+
+export const generateAdminVehicleModelColors = async (params: {
+  id: string;
+  file: File;
+  sourceColor?: string;
+  overwriteExisting?: boolean;
+  onProgress?: (percent: number) => void;
+}): Promise<GenerateModelColorsResponse> => {
+  const formData = new FormData();
+  formData.append('file', params.file);
+  formData.append('sourceColor', params.sourceColor ?? 'auto');
+  formData.append('overwriteExisting', String(params.overwriteExisting ?? true));
+
+  const { data } = await adminApi.post<{ data: GenerateModelColorsResponse }>(
+    `/admin/vehicles/catalog/${params.id}/images/generate-colors`,
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60_000,
       onUploadProgress: (evt) => {
         if (!params.onProgress) return;
         const total = evt.total ?? params.file.size;

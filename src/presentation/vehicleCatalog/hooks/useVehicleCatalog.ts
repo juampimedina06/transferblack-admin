@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import {
   createAdminVehicleCatalogModel,
   deleteAdminVehicleModelImage,
+  generateAdminVehicleModelColors,
   getAdminVehicleCatalog,
   updateAdminVehicleCatalogModel,
   uploadAdminVehicleFallbackImage,
@@ -93,6 +94,17 @@ export const useVehicleCatalogMutations = () => {
     }) => uploadAdminVehicleFallbackImage(params),
   });
 
+  const generateModelColorsMutation = useMutation({
+    mutationFn: (params: {
+      id: string;
+      file: File;
+      sourceColor?: string;
+      overwriteExisting?: boolean;
+      onProgress?: (percent: number) => void;
+    }) => generateAdminVehicleModelColors(params),
+    onSuccess: invalidate,
+  });
+
   return {
     createMutation,
     updateMutation,
@@ -100,5 +112,6 @@ export const useVehicleCatalogMutations = () => {
     uploadImageMutation,
     deleteImageMutation,
     uploadFallbackImageMutation,
+    generateModelColorsMutation,
   };
 };

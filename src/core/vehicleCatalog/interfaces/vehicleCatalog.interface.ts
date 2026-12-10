@@ -118,6 +118,15 @@ export interface UploadFallbackImageResponse {
   imageUrl: string | null;
 }
 
+export interface GenerateModelColorsResponse {
+  id: string;
+  slug: string;
+  detectedHue: number;
+  generatedColors: VehicleColorSlug[];
+  imagesByColor: Record<string, string>;
+  defaultImageUrl: string | null;
+}
+
 export function getPrimaryVehicleImageUrl(model: VehicleCatalogModel): string | null {
   if (model.defaultImageUrl) return model.defaultImageUrl;
   if (model.imagesByColor?.negro) return model.imagesByColor.negro;

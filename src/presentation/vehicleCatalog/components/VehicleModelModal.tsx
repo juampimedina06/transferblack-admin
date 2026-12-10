@@ -11,6 +11,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Wand2,
   X,
 } from 'lucide-react';
 import { Button, Input } from '../../components/common';
@@ -21,6 +22,7 @@ import {
   VEHICLE_CATALOG_TYPES,
   appendCacheBuster,
   type CreateVehicleCatalogPayload,
+  type GenerateModelColorsResponse,
   type UpdateVehicleCatalogPayload,
   type UploadModelImageResponse,
   type VehicleCatalogModel,
@@ -52,6 +54,13 @@ interface VehicleModelModalProps {
     onProgress?: (percent: number) => void;
   }) => Promise<UploadModelImageResponse>;
   onDeleteImage: (id: string, colorSlug: VehicleImageSlotSlug) => Promise<VehicleCatalogModel>;
+  onGenerateColors: (params: {
+    id: string;
+    file: File;
+    sourceColor?: string;
+    overwriteExisting?: boolean;
+    onProgress?: (percent: number) => void;
+  }) => Promise<GenerateModelColorsResponse>;
 }
 
 const SERVER_MAPPED_FIELDS = [
@@ -65,6 +74,7 @@ const SERVER_MAPPED_FIELDS = [
 ] as const;
 
 const ACCEPTED_MIME_TYPES = new Set(['image/webp', 'image/png']);
+const ACCEPTED_GENERATE_MIME_TYPES = new Set(['image/webp', 'image/png', 'image/jpeg']);
 
 interface SlotDescriptor {
   slug: VehicleImageSlotSlug;
@@ -91,6 +101,7 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
   onUpdateModel,
   onUploadImage,
   onDeleteImage,
+  onGenerateColors,
 }) => {
   const [activeModel, setActiveModel] = useState<VehicleCatalogModel | null>(editingModel);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -99,6 +110,9 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
   const [uploadingSlot, setUploadingSlot] = useState<VehicleImageSlotSlug | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [deletingSlot, setDeletingSlot] = useState<VehicleImageSlotSlug | null>(null);
+  const [isGeneratingColors, setIsGeneratingColors] = useState(false);
+  const [generateProgress, setGenerateProgress] = useState(0);
+  const [generateError, setGenerateError] = useState<string | null>(null);
   const [slotErrors, setSlotErrors] = useState<Partial<Record<VehicleImageSlotSlug, string>>>({});
   const [cacheBusters, setCacheBusters] = useState<Partial<Record<VehicleImageSlotSlug, number>>>(
     {},
@@ -108,6 +122,7 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
   );
 
   const fileInputRefs = useRef<Partial<Record<VehicleImageSlotSlug, HTMLInputElement | null>>>({});
+  const generateInputRef = useRef<HTMLInputElement | null>(null);
 
   const isEditing = Boolean(activeModel);
 
@@ -127,6 +142,7 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
     setActiveModel(editingModel);
     setServerError(null);
     setSaveSuccess(null);
+    setGenerateError(null);
     setSlotErrors({});
     setCacheBusters({});
     setLocalPreviews({});
@@ -140,17 +156,24 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSavingModel && !uploadingSlot && !deletingSlot) {
+      if (
+        e.key === 'Escape' &&
+        !isSavingModel &&
+        !uploadingSlot &&
+        !deletingSlot &&
+        !isGeneratingColors
+      ) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isSavingModel, uploadingSlot, deletingSlot, onClose]);
+  }, [isOpen, isSavingModel, uploadingSlot, deletingSlot, isGeneratingColors, onClose]);
 
   if (!isOpen) return null;
 
-  const isBusy = isSavingModel || Boolean(uploadingSlot) || Boolean(deletingSlot);
+  const isBusy =
+    isSavingModel || Boolean(uploadingSlot) || Boolean(deletingSlot) || isGeneratingColors;
 
   const onSubmitModel = async (values: VehicleCatalogFormValues) => {
     setServerError(null);
@@ -257,6 +280,60 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
       }));
     } finally {
       setDeletingSlot(null);
+    }
+  };
+
+  const handleGenerateColorsFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !activeModel) return;
+
+    setGenerateError(null);
+    setSaveSuccess(null);
+
+    if (!ACCEPTED_GENERATE_MIME_TYPES.has(file.type.toLowerCase())) {
+      setGenerateError('Solo se aceptan imágenes WebP, PNG o JPEG.');
+      return;
+    }
+
+    setIsGeneratingColors(true);
+    setGenerateProgress(5);
+
+    try {
+      const result = await onGenerateColors({
+        id: activeModel.id,
+        file,
+        sourceColor: 'auto',
+        overwriteExisting: true,
+        onProgress: (percent) => setGenerateProgress(percent),
+      });
+
+      setActiveModel((prev) =>
+        prev
+          ? {
+              ...prev,
+              imagesByColor: result.imagesByColor,
+              defaultImageUrl: result.defaultImageUrl,
+            }
+          : prev,
+      );
+
+      const now = Date.now();
+      const nextBusters: Partial<Record<VehicleImageSlotSlug, number>> = { default: now };
+      for (const colorSlug of result.generatedColors) {
+        nextBusters[colorSlug] = now;
+      }
+      setCacheBusters((prev) => ({ ...prev, ...nextBusters }));
+      setSaveSuccess(
+        `Se generaron automáticamente ${result.generatedColors.length} colores a partir de la foto subida.`,
+      );
+    } catch (error) {
+      setGenerateError(
+        extractApiErrorMessage(error, 'No se pudieron generar los 8 colores desde la imagen.'),
+      );
+    } finally {
+      setIsGeneratingColors(false);
+      setGenerateProgress(0);
     }
   };
 
@@ -468,7 +545,66 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <>
+                {/* Generación automática de 8 colores desde 1 foto */}
+                <div className="rounded-xl border border-champagne-gold/40 bg-amber-50/50 dark:bg-champagne-gold/[0.06] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-champagne-gold/20 text-amber-700 dark:text-champagne-gold flex items-center justify-center shrink-0">
+                      <Wand2 className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
+                        Generar 8 colores automáticamente desde 1 foto
+                      </p>
+                      <p className="text-[11.5px] text-gray-600 dark:text-gray-300 mt-0.5 leading-relaxed">
+                        Subí 1 imagen del auto en un color brillante (ej. azul eléctrico o rojo) y generamos automáticamente los 8 colores.
+                      </p>
+                      {isGeneratingColors && (
+                        <div className="mt-2.5 space-y-1 max-w-xs">
+                          <div className="w-full h-1.5 rounded-full bg-gray-200 dark:bg-white/15 overflow-hidden">
+                            <div
+                              className="h-full bg-champagne-gold transition-all duration-200"
+                              style={{ width: `${Math.max(10, generateProgress)}%` }}
+                            />
+                          </div>
+                          <p className="text-[11px] font-semibold text-amber-800 dark:text-champagne-gold tabular-nums">
+                            {generateProgress < 100
+                              ? `Subiendo foto (${generateProgress}%)...`
+                              : 'Procesando y generando los 8 colores en S3...'}
+                          </p>
+                        </div>
+                      )}
+                      {generateError && (
+                        <p className="text-xs text-red-600 dark:text-red-400 mt-1.5 font-medium">
+                          {generateError}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="shrink-0">
+                    <input
+                      ref={generateInputRef}
+                      type="file"
+                      accept="image/webp,image/png,image/jpeg,.webp,.png,.jpg,.jpeg"
+                      onChange={(e) => void handleGenerateColorsFile(e)}
+                      className="hidden"
+                    />
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      isLoading={isGeneratingColors}
+                      disabled={Boolean(uploadingSlot) || Boolean(deletingSlot)}
+                      leftIcon={<Wand2 className="w-3.5 h-3.5" />}
+                      onClick={() => generateInputRef.current?.click()}
+                    >
+                      {isGeneratingColors ? 'Generando...' : 'Generar 8 colores desde 1 foto'}
+                    </Button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                 {IMAGE_SLOTS.map((slot) => {
                   const previewUrl = getSlotImageUrl(slot.slug);
                   const isUploadingThis = uploadingSlot === slot.slug;
@@ -572,7 +708,9 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
                           variant="secondary"
                           size="sm"
                           fullWidth
-                          disabled={Boolean(uploadingSlot) || Boolean(deletingSlot)}
+                          disabled={
+                            Boolean(uploadingSlot) || Boolean(deletingSlot) || isGeneratingColors
+                          }
                           leftIcon={<Upload className="w-3.5 h-3.5" />}
                           onClick={() => fileInputRefs.current[slot.slug]?.click()}
                         >
@@ -582,7 +720,9 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
                         {previewUrl && !localPreviews[slot.slug] && (
                           <button
                             type="button"
-                            disabled={Boolean(uploadingSlot) || Boolean(deletingSlot)}
+                            disabled={
+                              Boolean(uploadingSlot) || Boolean(deletingSlot) || isGeneratingColors
+                            }
                             onClick={() => void handleDeleteSlotImage(slot.slug, slot.name)}
                             title={`Eliminar imagen ${slot.name}`}
                             aria-label={`Eliminar imagen ${slot.name}`}
@@ -599,7 +739,8 @@ export const VehicleModelModal: React.FC<VehicleModelModalProps> = ({
                     </div>
                   );
                 })}
-              </div>
+                </div>
+              </>
             )}
           </div>
         </div>

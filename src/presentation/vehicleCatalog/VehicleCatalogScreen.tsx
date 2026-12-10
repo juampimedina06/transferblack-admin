@@ -80,6 +80,7 @@ export const VehicleCatalogScreen: React.FC = () => {
     uploadImageMutation,
     deleteImageMutation,
     uploadFallbackImageMutation,
+    generateModelColorsMutation,
   } = useVehicleCatalogMutations();
 
   const models = useMemo(() => catalogQuery.data?.models ?? [], [catalogQuery.data]);
@@ -406,6 +407,7 @@ export const VehicleCatalogScreen: React.FC = () => {
             onDeleteImage={(id, colorSlug) =>
               deleteImageMutation.mutateAsync({ id, colorSlug })
             }
+            onGenerateColors={(params) => generateModelColorsMutation.mutateAsync(params)}
           />
         </>
       )}

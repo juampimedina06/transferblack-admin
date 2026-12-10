@@ -31,6 +31,28 @@ export const TipoViajeDesgloseSchema = z.object({
 
 export type TipoViajeDesglose = z.infer<typeof TipoViajeDesgloseSchema>;
 
+const OptionalNumber = z.number().optional().catch(undefined);
+
+/** Campos nuevos: opcionales para tolerar un backend que todavia no los manda. */
+export const DineroIngresadoSchema = z.object({
+  total: OptionalNumber,
+  mercadoPago: OptionalNumber,
+  reembolsos: OptionalNumber,
+  cobrosDeudaChoferes: OptionalNumber,
+  cargasEmpresas: OptionalNumber,
+});
+
+export const DeudaChoferesSchema = z.object({
+  total: OptionalNumber,
+  choferes: OptionalNumber,
+});
+
+export const ReembolsosSchema = z.object({
+  cantidad: OptionalNumber,
+  monto: OptionalNumber,
+  reclamosPendientes: OptionalNumber,
+});
+
 export const DashboardStatsSchema = z.object({
   // Pedidos del periodo (sin borradores), completados y cancelados.
   totalViajes: z.number().int().min(0).catch(0),
@@ -40,6 +62,10 @@ export const DashboardStatsSchema = z.object({
   ticketMedio: z.number().catch(0),
   facturacionBruta: z.number().catch(0),
   comisionNeta: z.number().catch(0),
+  dineroIngresado: DineroIngresadoSchema.optional().catch(undefined),
+  gananciaCobrada: OptionalNumber,
+  deudaChoferes: DeudaChoferesSchema.optional().catch(undefined),
+  reembolsos: ReembolsosSchema.optional().catch(undefined),
   ratioCancelaciones: z.number().min(0).max(1).catch(0),
   porCategoria: z.array(CategoriaDesgloseSchema).optional().default([]),
   porTipoReserva: z.array(TipoViajeDesgloseSchema).optional().default([]),

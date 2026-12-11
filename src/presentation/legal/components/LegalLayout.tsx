@@ -70,14 +70,16 @@ export function LegalLayout({
 }
 
 interface LegalSectionProps {
+  id?: string;
+  className?: string;
   title: string;
   children: ReactNode;
 }
 
 /** Sección numerada dentro de una página legal: título dorado + cuerpo. */
-export function LegalSection({ title, children }: LegalSectionProps) {
+export function LegalSection({ id, className, title, children }: LegalSectionProps) {
   return (
-    <section>
+    <section id={id} className={className}>
       <h2 className="mb-2 text-base font-bold text-champagne-gold">{title}</h2>
       <div className="space-y-2">{children}</div>
     </section>

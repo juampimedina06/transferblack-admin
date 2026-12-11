@@ -73,3 +73,17 @@ for (const [name, draftExpected] of screens) {
     assert.ok(!html.includes('DOMICILIO LEGAL]'));
   });
 }
+
+test('DriverPrivacyScreen documents AI document processing with #procesamiento-ia anchor and Ley 25.326 compliance', () => {
+  const Screen = require('../src/presentation/legal/DriverPrivacyScreen.tsx').default;
+  const html = renderToStaticMarkup(
+    React.createElement(MemoryRouter, null, React.createElement(Screen)),
+  );
+  assert.ok(html.includes('id="procesamiento-ia"'));
+  assert.ok(html.includes('scroll-mt-24'));
+  assert.ok(html.includes('Google Gemini'));
+  assert.ok(html.includes('Ley 25.326'));
+  assert.ok(html.includes('Agencia de Acceso a la Información Pública (AAIP)'));
+  assert.ok(html.includes('equipo humano de Transfer Black'));
+  assert.ok(html.includes('Versión 1.1'));
+});

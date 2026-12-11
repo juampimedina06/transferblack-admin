@@ -3,20 +3,30 @@ import { Link } from 'react-router-dom';
 import { LegalLayout, LegalSection } from './components/LegalLayout';
 import { LEGAL_ENTITY } from './constants/legalEntity';
 
+const DRIVER_PRIVACY_UPDATED_AT = '11 de diciembre de 2026 — Versión 1.1';
+
 /**
  * Página pública de Política de Privacidad para Conductores (`/privacidad-conductores`).
- * Enlazada desde Transfer Black Conductor (registro, perfil, centro de seguridad)
+ * Enlazada desde Transfer Black Conductor (registro, perfil, consentimiento IA, centro de seguridad)
  * y declarada en Google Play Console / App Store Connect.
  */
 export default function DriverPrivacyScreen() {
   useEffect(() => {
     document.title = 'Política de Privacidad — Conductores · Transfer Black';
+
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      const element = document.getElementById(targetId);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
   }, []);
 
   return (
     <LegalLayout
       title="Política de Privacidad — Conductores"
-      updatedAt={LEGAL_ENTITY.effectiveDate}
+      updatedAt={DRIVER_PRIVACY_UPDATED_AT}
     >
       <LegalSection title="1. Responsable del tratamiento">
         <p>
@@ -39,10 +49,12 @@ export default function DriverPrivacyScreen() {
             electrónico, número de teléfono y foto de perfil.
           </li>
           <li>
-            <strong>Documentación habilitante y del vehículo:</strong> fotografías o archivos de
-            tu DNI, Licencia Nacional de Conducir profesional, Cédula Verde o Azul, Póliza de
-            Seguro vigente, certificado ITV/VTV, habilitación municipal/provincial y fotos y datos
-            del vehículo (marca, modelo, año, color, dominio/patente).
+            <strong>Documentación habilitante y del vehículo:</strong> fotografías o archivos PDF
+            de tu DNI, Licencia Nacional de Conducir profesional (clase D1), Certificados de
+            Antecedentes Penales y Registro de Ofensores Sexuales, Título de Propiedad del
+            vehículo, Póliza de Seguro vigente, certificado ITV/RTO, habilitación
+            municipal/provincial y fotos y datos del vehículo (marca, modelo, año, color,
+            dominio/patente).
           </li>
           <li>
             <strong>Datos de ubicación en primer y segundo plano:</strong> recopilamos tu
@@ -97,7 +109,67 @@ export default function DriverPrivacyScreen() {
         </p>
       </LegalSection>
 
-      <LegalSection title="5. Con quién compartimos tus datos">
+      <LegalSection
+        id="procesamiento-ia"
+        className="scroll-mt-24 rounded-xl border border-champagne-gold/25 bg-white/[0.03] p-5"
+        title="5. Procesamiento automatizado de documentos con Inteligencia Artificial"
+      >
+        <p>
+          Para agilizar el alta y la renovación del legajo, Transfer Black ofrece una herramienta
+          opcional de lectura asistida por Inteligencia Artificial. Este procesamiento se rige por
+          las siguientes garantías:
+        </p>
+        <ul className="ml-4 list-disc space-y-2">
+          <li>
+            <strong>Finalidad y consentimiento expreso:</strong> únicamente cuando otorgás tu
+            consentimiento expreso en la aplicación, las imágenes o archivos PDF de tu legajo (DNI,
+            Licencia Nacional de Conducir D1, Póliza de Seguro, Certificados de Antecedentes,
+            Título del vehículo e ITV/RTO) se analizan automáticamente para verificar su nitidez y
+            legibilidad, así como para autocompletar el número de documento y las fechas de emisión
+            y vencimiento.
+          </li>
+          <li>
+            <strong>Proveedor externo de IA (Google Gemini):</strong> el análisis automatizado se
+            realiza mediante la API de <strong>Google Gemini</strong> (Google LLC) a través de
+            conexiones cifradas (HTTPS/TLS). Las imágenes y documentos se procesan exclusivamente
+            para extraer los datos solicitados en el marco de la validación del legajo;{' '}
+            <strong>
+              no se utilizan para entrenar modelos públicos ni para fines comerciales ajenos a
+              Transfer Black
+            </strong>
+            .
+          </li>
+          <li>
+            <strong>Sin decisiones automatizadas definitivas:</strong> el sistema de IA cumple un
+            rol exclusivamente asistivo en la carga y pre-validación. Antes de enviar cada
+            documento, podés revisar y editar manualmente todos los campos detectados, y también
+            podés optar en cualquier momento por cargar tu documentación de forma 100% manual sin
+            utilizar análisis con IA. La aprobación o el rechazo definitivo del legajo siempre es
+            efectuado por el equipo humano de Transfer Black.
+          </li>
+          <li>
+            <strong>Derechos del titular y revocación (Ley 25.326):</strong> conforme a la Ley
+            25.326 de Protección de Datos Personales, podés ejercer en cualquier momento tus
+            derechos de acceso, rectificación, actualización, supresión y revocación del
+            consentimiento para el procesamiento con IA comunicándote por nuestro canal de atención
+            telefónica{' '}
+            <a
+              href={`tel:${LEGAL_ENTITY.supportPhone}`}
+              className="font-medium text-champagne-gold hover:underline"
+            >
+              {LEGAL_ENTITY.supportPhone}
+            </a>{' '}
+            o escribiendo a <strong>{LEGAL_ENTITY.contactEmail}</strong>. La{' '}
+            <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>, en su carácter de
+            órgano de control de la Ley 25.326 en la República Argentina, tiene la atribución de
+            atender las denuncias y reclamos que interpongan quienes resulten afectados en sus
+            derechos por incumplimiento de las normas vigentes en materia de protección de datos
+            personales.
+          </li>
+        </ul>
+      </LegalSection>
+
+      <LegalSection title="6. Con quién compartimos tus datos">
         <p>No vendemos tus datos personales. Solo compartimos la información estrictamente necesaria con:</p>
         <ul className="ml-4 list-disc space-y-1">
           <li>
@@ -107,6 +179,11 @@ export default function DriverPrivacyScreen() {
           <li>
             <strong>Google Maps Platform y Google Navigation SDK:</strong> coordenadas y rutas
             para mapas, geocodificación y navegación giro a giro.
+          </li>
+          <li>
+            <strong>Google Gemini API (Google LLC):</strong> únicamente con tu consentimiento
+            expreso, las imágenes o PDFs de tu legajo para verificar legibilidad y extraer datos
+            documentales bajo conexiones cifradas.
           </li>
           <li>
             <strong>Servicios de infraestructura y almacenamiento seguro (AWS S3 y hosting):</strong>{' '}
@@ -123,7 +200,7 @@ export default function DriverPrivacyScreen() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="6. Plazo de conservación">
+      <LegalSection title="7. Plazo de conservación">
         <p>
           Conservamos tus datos y documentación mientras tu cuenta de conductor esté activa. Si
           eliminás tu cuenta, anonimizamos tus datos personales, revocamos tus sesiones y
@@ -133,13 +210,19 @@ export default function DriverPrivacyScreen() {
         </p>
       </LegalSection>
 
-      <LegalSection title="7. Derechos ARCO y eliminación de cuenta">
+      <LegalSection title="8. Derechos ARCO y eliminación de cuenta">
         <p>
-          Conforme a la Ley 25.326, tenés derecho a acceder, rectificar, actualizar y solicitar la
-          supresión de tus datos personales escribiendo a{' '}
-          <strong>{LEGAL_ENTITY.contactEmail}</strong>. También podés eliminar tu cuenta en
-          cualquier momento desde la aplicación (<strong>Perfil → Eliminar cuenta</strong>) o
-          consultando el procedimiento web en{' '}
+          Conforme a la Ley 25.326, tenés derecho a acceder, rectificar, actualizar, revocar tu
+          consentimiento y solicitar la supresión de tus datos personales escribiendo a{' '}
+          <strong>{LEGAL_ENTITY.contactEmail}</strong> o comunicándote al{' '}
+          <a
+            href={`tel:${LEGAL_ENTITY.supportPhone}`}
+            className="font-medium text-champagne-gold hover:underline"
+          >
+            {LEGAL_ENTITY.supportPhone}
+          </a>
+          . También podés eliminar tu cuenta en cualquier momento desde la aplicación (
+          <strong>Perfil → Eliminar cuenta</strong>) o consultando el procedimiento web en{' '}
           <Link to="/eliminar-cuenta" className="text-champagne-gold underline">
             Eliminación de cuenta y datos
           </Link>
@@ -147,22 +230,30 @@ export default function DriverPrivacyScreen() {
         </p>
       </LegalSection>
 
-      <LegalSection title="8. Seguridad y transferencias internacionales">
+      <LegalSection title="9. Seguridad y transferencias internacionales">
         <p>
           Implementamos cifrado en tránsito (HTTPS/TLS), almacenamiento seguro de tokens y control
           de acceso restringido para resguardar tu documentación y datos personales. Algunos
-          proveedores tecnológicos (como Google Maps Platform, AWS o servicios de notificaciones)
-          pueden procesar datos en servidores fuera de la República Argentina bajo estándares
-          adecuados de seguridad y confidencialidad.
+          proveedores tecnológicos (como Google Maps Platform, Google Gemini API, AWS o servicios
+          de notificaciones) pueden procesar datos en servidores fuera de la República Argentina
+          bajo estándares adecuados de seguridad y confidencialidad.
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Cambios a esta Política y contacto">
+      <LegalSection title="10. Cambios a esta Política y contacto">
         <p>
           Podemos actualizar esta Política para reflejar cambios operativos o normativos. La
           versión vigente siempre estará publicada en esta página. Para consultas o reclamos
-          escribinos a <strong>{LEGAL_ENTITY.contactEmail}</strong>. También podés dirigirte a la
-          Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley 25.326.
+          comunicate al{' '}
+          <a
+            href={`tel:${LEGAL_ENTITY.supportPhone}`}
+            className="font-medium text-champagne-gold hover:underline"
+          >
+            {LEGAL_ENTITY.supportPhone}
+          </a>{' '}
+          o escribinos a <strong>{LEGAL_ENTITY.contactEmail}</strong>. También podés dirigirte a
+          la Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley
+          25.326.
         </p>
       </LegalSection>
     </LegalLayout>

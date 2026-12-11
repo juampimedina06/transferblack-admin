@@ -14,12 +14,15 @@ const STATUS_OPTIONS = [
   { value: 'suspended', label: 'Suspendidos' },
 ];
 
+const GENDER_PENDING_PARAM = 'gender_verification';
+
 export const DriversScreen: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // URL state sync
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const statusParam = searchParams.get('status') || 'all';
+  const genderPending = searchParams.get(GENDER_PENDING_PARAM) === 'pending';
   const searchTerm = searchParams.get('search') || '';
   const orderParam = (searchParams.get('order') as 'asc' | 'desc') || 'desc';
 
@@ -28,6 +31,7 @@ export const DriversScreen: React.FC = () => {
     limit: 10,
     ...(statusParam !== 'all' && { status: statusParam }),
     ...(searchTerm && { search: searchTerm }),
+    ...(genderPending && { gender_verification: 'pending' as const }),
     order: orderParam,
   };
 
@@ -48,6 +52,18 @@ export const DriversScreen: React.FC = () => {
         prev.set('status', newStatus);
       }
       prev.set('page', '1'); // Reset to page 1 on filter change
+      return prev;
+    });
+  }, [setSearchParams]);
+
+  const toggleGenderPending = useCallback(() => {
+    setSearchParams(prev => {
+      if (prev.get(GENDER_PENDING_PARAM) === 'pending') {
+        prev.delete(GENDER_PENDING_PARAM);
+      } else {
+        prev.set(GENDER_PENDING_PARAM, 'pending');
+      }
+      prev.set('page', '1');
       return prev;
     });
   }, [setSearchParams]);
@@ -124,6 +140,17 @@ export const DriversScreen: React.FC = () => {
             {option.label}
           </button>
         ))}
+        <button
+          onClick={toggleGenderPending}
+          aria-pressed={genderPending}
+          className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+            genderPending
+              ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold shadow-sm'
+              : 'bg-white dark:bg-dark-surface text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-white/5'
+          }`}
+        >
+          Género pendiente de validar
+        </button>
       </div>
 
       <DriversTable

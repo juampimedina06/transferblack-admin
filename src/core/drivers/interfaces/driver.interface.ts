@@ -8,6 +8,8 @@ export interface DriverListItem {
   walletBalance?: string | null;
   isCashRestricted?: boolean;
   createdAt: string;
+  gender?: 'MASCULINO' | 'FEMENINO' | 'OTRO' | null;
+  genderVerifiedAt?: string | null;
 }
 
 export interface PaginationMeta {
@@ -29,4 +31,5 @@ export interface GetDriversFilters {
   status?: string;
   search?: string;
   order?: 'asc' | 'desc';
+  gender_verification?: 'pending' | 'verified';
 }

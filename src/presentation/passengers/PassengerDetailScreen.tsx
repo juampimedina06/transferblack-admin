@@ -1,5 +1,5 @@
-import React from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { format, differenceInYears } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -9,6 +9,7 @@ import {
   Clock,
   Crown,
   DollarSign,
+  Flag,
   Mail,
   MapPin,
   Phone,
@@ -17,11 +18,17 @@ import {
   XCircle,
 } from 'lucide-react';
 import { usePassengerDetail } from './hooks/usePassengerDetail';
+import { SuspendPassengerModal } from './components/SuspendPassengerModal';
+import { useUpdatePassengerStatus } from './hooks/useUpdatePassengerStatus';
 import { PassengerStatusBadge } from './components/PassengerStatusBadge';
 import { PassengerLoyaltyTierLabel } from './components/PassengerLoyaltyTierLabel';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { Badge, Button, Card, CardHeader, CardTitle } from '../components/common';
-import type { PassengerLoyaltyTier } from '../../core/passengers/interfaces/passenger.interface';
+import {
+  getPassengerReportCount,
+  normalizePassengerSuspension,
+  type PassengerLoyaltyTier,
+} from '../../core/passengers/interfaces/passenger.interface';
 
 const TIER_THRESHOLDS: Record<PassengerLoyaltyTier, number> = {
   BRONZE: 0,
@@ -59,6 +66,8 @@ export const PassengerDetailScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data, isLoading, isError } = usePassengerDetail(id || '');
+  const statusMutation = useUpdatePassengerStatus(id || '');
+  const [isSuspendOpen, setIsSuspendOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -118,6 +127,16 @@ export const PassengerDetailScreen: React.FC = () => {
       )
     : 100;
 
+  const reportCount = getPassengerReportCount(data);
+  const suspension = normalizePassengerSuspension(data.suspension);
+  const isBlocked = data.status === 'blocked';
+  const canChangeStatus = data.status === 'active' || isBlocked;
+
+  const handleReactivate = () => {
+    if (!window.confirm(`¿Reactivar la cuenta de ${displayName}?`)) return;
+    statusMutation.mutate({ status: 'active' });
+  };
+
   const cancellationRate = stats?.cancellationRatePercent ?? 0;
   const isHighCancellation = cancellationRate >= 25;
 
@@ -155,6 +174,10 @@ export const PassengerDetailScreen: React.FC = () => {
             </h1>
             <PassengerStatusBadge status={data.status} />
             <PassengerLoyaltyTierLabel tier={currentTier} />
+            <Badge variant={reportCount > 0 ? 'warning' : 'default'}>
+              <Flag className="w-3 h-3" /> {reportCount}{' '}
+              {reportCount === 1 ? 'reporte de género' : 'reportes de género'}
+            </Badge>
             {data.emailVerifiedAt ? (
               <Badge variant="success">
                 <CheckCircle2 className="w-3 h-3" /> Email verificado
@@ -234,6 +257,88 @@ export const PassengerDetailScreen: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Reportes de género y suspensión */}
+      {(isBlocked || reportCount > 0 || canChangeStatus) && (
+        <div
+          className={`px-4 py-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            isBlocked
+              ? 'border-red-200 dark:border-red-500/35 bg-red-50/70 dark:bg-red-500/10'
+              : reportCount > 0
+                ? 'border-amber-200 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-500/10'
+                : 'border-gray-200 dark:border-dark-border bg-white dark:bg-dark-surface'
+          }`}
+        >
+          <div className="text-xs text-gray-700 dark:text-gray-300">
+            {isBlocked ? (
+              <>
+                <p className="font-bold text-red-800 dark:text-red-300">Cuenta suspendida</p>
+                <p className="mt-0.5">
+                  {suspension?.suspendedAt
+                    ? `Desde el ${format(new Date(suspension.suspendedAt), 'dd/MM/yyyy HH:mm', { locale: es })}`
+                    : 'Sin fecha registrada'}
+                  {suspension?.suspendedBy ? ` · por ${suspension.suspendedBy}` : ''}
+                </p>
+                <p className="mt-0.5">Motivo: {suspension?.reason || 'sin motivo registrado'}</p>
+              </>
+            ) : reportCount > 0 ? (
+              <>
+                <p className="font-bold text-amber-900 dark:text-amber-300">
+                  {reportCount === 1
+                    ? 'Los choferes reportaron 1 vez que su género no coincide'
+                    : `Los choferes reportaron ${reportCount} veces que su género no coincide`}
+                </p>
+                <Link
+                  to={`/pasajeros/reportes-genero?passenger_id=${data.id}`}
+                  className="mt-0.5 inline-block font-semibold text-champagne-gold hover:underline"
+                >
+                  Ver reportes
+                </Link>
+              </>
+            ) : (
+              <p>Podés suspender la cuenta si es necesario.</p>
+            )}
+          </div>
+
+          {canChangeStatus &&
+            (isBlocked ? (
+              <Button
+                type="button"
+                variant="successOutline"
+                size="sm"
+                isLoading={statusMutation.isPending}
+                onClick={handleReactivate}
+              >
+                Reactivar cuenta
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="dangerOutline"
+                size="sm"
+                disabled={statusMutation.isPending}
+                onClick={() => setIsSuspendOpen(true)}
+              >
+                Suspender cuenta
+              </Button>
+            ))}
+        </div>
+      )}
+
+      {isSuspendOpen && (
+        <SuspendPassengerModal
+          isOpen
+          passengerName={displayName}
+          isSubmitting={statusMutation.isPending}
+          onClose={() => setIsSuspendOpen(false)}
+          onSubmit={(reason) =>
+            statusMutation.mutate(
+              { status: 'blocked', reason },
+              { onSuccess: () => setIsSuspendOpen(false) },
+            )
+          }
+        />
+      )}
 
       {/* At-risk warning banner */}
       {loyalty?.isAtRisk && (

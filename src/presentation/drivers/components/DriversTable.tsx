@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DriverListItem, PaginatedDriversResponse } from '../../../core/drivers/interfaces/driver.interface';
 import { DriverBadge } from './DriverBadge';
+import { getDriverGenderLabel } from '../../../core/drivers/interfaces/gender-verification.interface';
 import { AnimatedNumber } from '../../components/common/AnimatedNumber';
 import { AlertTriangle, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -88,6 +89,33 @@ export const DriversTable: React.FC<DriversTableProps> = ({
     columnHelper.accessor('approvalStatus', {
       header: 'ESTADO',
       cell: (info) => <DriverBadge status={info.getValue()} />,
+    }),
+    columnHelper.display({
+      id: 'gender',
+      header: 'GÉNERO',
+      cell: ({ row }) => {
+        const { gender, genderVerifiedAt } = row.original;
+        if (!gender) {
+          return <span className="text-[12.5px] text-gray-400 dark:text-gray-500">-</span>;
+        }
+        return (
+          <span
+            className={`inline-flex items-center gap-1.5 text-[12px] font-medium ${
+              genderVerifiedAt
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-amber-700 dark:text-amber-400'
+            }`}
+            title={genderVerifiedAt ? 'Género validado' : 'Género pendiente de validar'}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                genderVerifiedAt ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-amber-500 dark:bg-amber-400'
+              }`}
+            />
+            {getDriverGenderLabel(gender)}
+          </span>
+        );
+      },
     }),
     columnHelper.accessor('walletBalance', {
       header: 'SALDO',

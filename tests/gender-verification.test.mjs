@@ -82,3 +82,28 @@ test('suspending a passenger sends the reason; reactivating sends only the statu
     { url: '/admin/passengers/p-1/status', body: { status: 'active' } },
   ]);
 });
+
+const renderSuspendModal = async (activeTrip) => {
+  const { SuspendPassengerModal } = await vite.ssrLoadModule('/src/presentation/passengers/components/SuspendPassengerModal.tsx');
+  return renderToStaticMarkup(createElement(SuspendPassengerModal, {
+    isOpen: true,
+    passengerName: 'Ana Pérez',
+    activeTrip,
+    onClose: () => {},
+    onSubmit: () => {},
+  }));
+};
+
+test('the suspend modal warns when the passenger has a trip in progress', async () => {
+  const html = await renderSuspendModal({ id: 'trip-1', status: 'in_progress' });
+
+  assert.match(html, /Tiene un viaje en curso/);
+  assert.match(html, /En viaje/);
+  assert.match(html, /no cancela el viaje/);
+});
+
+test('the suspend modal shows no trip warning without a trip in progress', async () => {
+  const html = await renderSuspendModal(null);
+
+  assert.doesNotMatch(html, /Tiene un viaje en curso/);
+});

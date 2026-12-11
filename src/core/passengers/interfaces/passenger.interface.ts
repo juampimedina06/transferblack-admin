@@ -166,6 +166,13 @@ export interface PassengerDetail {
   gender_mismatch_report_count?: number;
   genderMismatchReportCount?: number;
   suspension?: PassengerSuspension | null;
+  /** Viaje inmediato en curso (searching a in_progress); null si no hay. */
+  active_trip?: PassengerActiveTrip | null;
+}
+
+export interface PassengerActiveTrip {
+  id: string;
+  status: string;
 }
 
 export interface PassengerSuspension {

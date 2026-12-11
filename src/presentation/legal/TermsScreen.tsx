@@ -92,6 +92,15 @@ export default function TermsScreen() {
           generen abusos del Servicio (viajes fraudulentos, acoso, uso indebido del chat, entre
           otros).
         </p>
+        <p>
+          <strong>Preferencias de viaje y género.</strong> Podés elegir preferencias para tus viajes,
+          como pedir una chofer mujer, y los conductores pueden indicar el género de los pasajeros
+          que aceptan llevar. Para que esas preferencias funcionen, el género que declarás en tu
+          cuenta tiene que ser verdadero. Declarar un género falso puede desembocar en la
+          suspensión de la cuenta o en otras consecuencias. Si el conductor advierte que el género
+          del pasajero no corresponde, puede cancelar el viaje sin cargo para él y el caso queda
+          reportado para su revisión.
+        </p>
       </LegalSection>
 
       <LegalSection title="7. Responsabilidad">

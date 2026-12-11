@@ -330,6 +330,7 @@ export const PassengerDetailScreen: React.FC = () => {
           isOpen
           passengerName={displayName}
           isSubmitting={statusMutation.isPending}
+          activeTrip={data.active_trip ?? null}
           onClose={() => setIsSuspendOpen(false)}
           onSubmit={(reason) =>
             statusMutation.mutate(

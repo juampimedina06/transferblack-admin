@@ -2,8 +2,17 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { Button, Textarea } from '../../components/common';
+import type { PassengerActiveTrip } from '../../../core/passengers/interfaces/passenger.interface';
+
+const ACTIVE_TRIP_STATUS_LABELS: Record<string, string> = {
+  searching: 'Buscando chofer',
+  assigned: 'Chofer asignado',
+  driver_arriving: 'Chofer en camino',
+  driver_arrived: 'Chofer en el origen',
+  in_progress: 'En viaje',
+};
 
 const suspendSchema = z.object({
   reason: z
@@ -19,6 +28,8 @@ interface SuspendPassengerModalProps {
   isOpen: boolean;
   passengerName: string;
   isSubmitting?: boolean;
+  /** Viaje en curso del pasajero: se avisa antes de suspender, porque no se cancela. */
+  activeTrip?: PassengerActiveTrip | null;
   onClose: () => void;
   onSubmit: (reason: string) => void;
 }
@@ -27,6 +38,7 @@ export const SuspendPassengerModal: React.FC<SuspendPassengerModalProps> = ({
   isOpen,
   passengerName,
   isSubmitting = false,
+  activeTrip = null,
   onClose,
   onSubmit,
 }) => {
@@ -57,6 +69,20 @@ export const SuspendPassengerModal: React.FC<SuspendPassengerModalProps> = ({
           <p className="text-xs text-white/60">
             La cuenta queda bloqueada y se cierran todas sus sesiones. Podés reactivarla después.
           </p>
+          {activeTrip ? (
+            <div className="flex gap-2.5 rounded-lg border border-amber-400/40 bg-amber-400/10 p-3 text-xs text-amber-200">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <div className="flex flex-col gap-1">
+                <span className="font-semibold">
+                  Tiene un viaje en curso ({ACTIVE_TRIP_STATUS_LABELS[activeTrip.status] ?? activeTrip.status})
+                </span>
+                <span className="text-amber-200/80">
+                  Suspender no cancela el viaje: el chofer lo sigue, pero la app del pasajero se cierra. Si hace falta,
+                  cancelalo primero desde Viajes.
+                </span>
+              </div>
+            </div>
+          ) : null}
           <Textarea
             label="Motivo de la suspensión"
             {...register('reason')}

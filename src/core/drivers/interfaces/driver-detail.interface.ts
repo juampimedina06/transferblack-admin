@@ -1,3 +1,54 @@
+export type DocumentAiDiscrepancyCode =
+  | 'MISSING_CATEGORY_D1'
+  | 'PLATE_MISMATCH'
+  | 'DOCUMENT_EXPIRED'
+  | 'ITV_NOT_APPROVED'
+  | 'CRIMINAL_RECORD_OBSERVATIONS'
+  | 'NO_PASSENGER_TRANSPORT_COVERAGE'
+  | 'DRIVER_MODIFIED_FIELD'
+  | string;
+
+export interface DocumentAiDiscrepancy {
+  code: DocumentAiDiscrepancyCode;
+  field?: string;
+  severity?: 'warning' | 'error' | string;
+  message: string;
+  expected?: string | null;
+  detected?: string | null;
+}
+
+export interface DocumentAiDriverOverride {
+  field: 'documentNumber' | 'issuedAt' | 'expiresAt' | string;
+  aiValue: string | null;
+  driverValue: string | null;
+}
+
+export interface DocumentAiExtractedSummary {
+  documentNumber?: string | null;
+  issuedAt?: string | null;
+  expiresAt?: string | null;
+  licenseCategory?: string | null;
+  plateNumber?: string | null;
+  raw?: Record<string, unknown> | null;
+}
+
+export interface DocumentAiValidation {
+  status?: string;
+  provider?: string;
+  model?: string;
+  analyzedAt?: string;
+  confidence?: number;
+  isReadable?: boolean;
+  matchesExpectedType?: boolean;
+  qualityIssues?: string[];
+  userFeedback?: string;
+  extractedFields?: DocumentAiExtractedSummary | null;
+  warnings?: string[];
+  discrepancies?: DocumentAiDiscrepancy[];
+  preValidated?: boolean;
+  driverOverrides?: DocumentAiDriverOverride[];
+}
+
 export interface DriverDocument {
   id: string;
   documentType: string;
@@ -7,6 +58,8 @@ export interface DriverDocument {
   issuedAt?: string;
   expiresAt?: string;
   graceUntil?: string | null;
+  aiValidation?: DocumentAiValidation | null;
+  metadata?: { aiValidation?: DocumentAiValidation | null } | null;
 }
 
 export interface VehicleDocument {
@@ -19,6 +72,8 @@ export interface VehicleDocument {
   issuedAt?: string;
   expiresAt?: string;
   graceUntil?: string | null;
+  aiValidation?: DocumentAiValidation | null;
+  metadata?: { aiValidation?: DocumentAiValidation | null } | null;
 }
 
 export interface DriverVehicle {

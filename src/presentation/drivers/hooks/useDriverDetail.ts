@@ -53,6 +53,26 @@ export const useDriverDetail = (id: string) => {
     },
   });
 
+  const batchApproveDocumentsMutation = useMutation({
+    mutationFn: async (docIds: string[]) => {
+      const results = await Promise.allSettled(
+        docIds.map((docId) => updateDocumentStatus(docId, { status: 'approved' })),
+      );
+      const approvedCount = results.filter((r) => r.status === 'fulfilled').length;
+      const failedCount = results.length - approvedCount;
+      if (approvedCount === 0 && failedCount > 0) {
+        const firstRejected = results.find(
+          (r): r is PromiseRejectedResult => r.status === 'rejected',
+        );
+        throw firstRejected?.reason ?? new Error('No se pudieron aprobar los documentos.');
+      }
+      return { approvedCount, failedCount };
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: ['driver-detail', id] });
+    },
+  });
+
   const gracePeriodMutation = useMutation({
     mutationFn: ({ docId, days }: { docId: string; days: number }) =>
       grantDocumentGracePeriod(docId, { days }),
@@ -132,6 +152,7 @@ export const useDriverDetail = (id: string) => {
   return {
     detailQuery,
     documentMutation,
+    batchApproveDocumentsMutation,
     gracePeriodMutation,
     statusMutation,
     scheduleMutation,

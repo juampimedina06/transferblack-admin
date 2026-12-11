@@ -11,8 +11,9 @@ import {
 } from '../../core/settings/pricingSettings.api';
 import { extractApiErrorMessage } from '../../core/api/adminApi';
 import { DispatchRadiusCard } from './DispatchRadiusCard';
+import { WorkspaceBackgroundCard } from './WorkspaceBackgroundCard';
 
-type SettingsTab = 'general' | 'pricing' | 'dispatch';
+type SettingsTab = 'general' | 'pricing' | 'dispatch' | 'appearance';
 
 const money = (value: string | number) =>
   new Intl.NumberFormat('es-AR', {
@@ -310,6 +311,7 @@ export default function SettingsScreen() {
 
   const showPricing = activeTab === 'general' || activeTab === 'pricing';
   const showDispatch = activeTab === 'general' || activeTab === 'dispatch';
+  const showAppearance = activeTab === 'general' || activeTab === 'appearance';
 
   return (
     <div className="flex flex-col gap-5 w-full px-4 py-6">
@@ -319,7 +321,7 @@ export default function SettingsScreen() {
           Configuración
         </h1>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          Administrá las tarifas vigentes por categoría y el radio de búsqueda de choferes.
+          Administrá las tarifas vigentes, el radio de búsqueda de choferes y la apariencia del panel.
         </p>
       </div>
 
@@ -327,13 +329,14 @@ export default function SettingsScreen() {
       <div>
         <nav
           aria-label="Secciones de configuración"
-          className="tb-admin-pill inline-flex items-center p-1 rounded-full"
+          className="tb-admin-pill inline-flex items-center p-1 rounded-full overflow-x-auto max-w-full"
         >
           {(
             [
               { id: 'general', label: 'General' },
               { id: 'pricing', label: 'Tarifas' },
               { id: 'dispatch', label: 'Búsqueda de choferes' },
+              { id: 'appearance', label: 'Apariencia' },
             ] as const
           ).map((tab) => (
             <button
@@ -395,6 +398,12 @@ export default function SettingsScreen() {
         {showDispatch && (
           <div className={clsx(activeTab === 'general' ? 'lg:col-span-5' : 'max-w-lg')}>
             <DispatchRadiusCard />
+          </div>
+        )}
+
+        {showAppearance && (
+          <div className={clsx(activeTab === 'general' ? 'lg:col-span-12' : 'max-w-4xl')}>
+            <WorkspaceBackgroundCard />
           </div>
         )}
       </div>

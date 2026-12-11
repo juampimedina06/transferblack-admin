@@ -17,6 +17,8 @@ import {
   Tag,
   Ticket,
   Undo2,
+  ShieldCheck,
+  Flag,
   X,
   ChevronLeft,
   ChevronRight
@@ -29,6 +31,7 @@ import { useUIStore } from '../../store/useUIStore';
 import { useDrivers } from '../../drivers/hooks/useDrivers';
 import { usePayouts } from '../../payouts/hooks/usePayouts';
 import { useScheduledTripAlerts } from '../../scheduledTrips/hooks/useScheduledTripAlerts';
+import { useGenderVerificationQueue } from '../../genderVerification/hooks/useGenderVerificationQueue';
 import { useRefundClaims } from '../../refundClaims/hooks/useRefundClaims';
 
 interface SidebarProps {
@@ -100,6 +103,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   const { data: driversData } = useDrivers({ page: 1, limit: 1, status: 'pending' });
   const pendingCount = driversData?.pendingCount || 0;
+
+  const { data: genderQueue } = useGenderVerificationQueue(1);
+  const pendingGenderCount = genderQueue?.total || 0;
 
   const { data: payoutsData } = usePayouts({ page: 1, limit: 1, status: 'requested' });
   const pendingPayoutsCount = payoutsData?.pagination?.total || 0;
@@ -204,6 +210,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 isCollapsed={isSidebarCollapsed}
               />
               <NavItem to="/conductores" icon={Users} label="Conductores" badge={pendingCount > 0 ? pendingCount : undefined} isCollapsed={isSidebarCollapsed} />
+              <NavItem
+                to="/conductores/validar-genero"
+                icon={ShieldCheck}
+                label="Validar género"
+                badge={pendingGenderCount > 0 ? pendingGenderCount : undefined}
+                isCollapsed={isSidebarCollapsed}
+              />
             </nav>
           </div>
 
@@ -228,6 +241,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <NavItem to="/vouchers" icon={Ticket} label="Vouchers y métricas" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/catalogo-vehiculos" icon={Car} label="Catálogo de Vehículos" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/pasajeros" icon={UserCircle} label="Pasajeros" isCollapsed={isSidebarCollapsed} />
+              <NavItem to="/pasajeros/reportes-genero" icon={Flag} label="Reportes de género" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/configuracion" icon={Settings} label="Configuración" isCollapsed={isSidebarCollapsed} />
             </nav>
           </div>

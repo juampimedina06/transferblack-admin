@@ -49,6 +49,8 @@ export interface DriverDetailResponse {
     ratingAverage?: number;
     ratingCount?: number;
     createdAt?: string;
+    genderVerifiedAt?: string | null;
+    genderVerifiedBy?: string | null;
   };
   personalData: {
     fullName: string;
@@ -57,6 +59,7 @@ export interface DriverDetailResponse {
     documentType?: string;
     documentNumber: string;
     addressText?: string;
+    gender?: 'MASCULINO' | 'FEMENINO' | 'OTRO' | null;
     email?: string; // fallback in case it exists later
   };
   vehicles: DriverVehicle[];

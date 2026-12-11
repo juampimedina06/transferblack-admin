@@ -60,6 +60,9 @@ export interface PassengerListItem {
   lastTripAt: string | null;
   loyaltyTier: PassengerLoyaltyTier;
   isAtRisk: boolean;
+  /** Contrato C3 (snake_case). Se acepta también camelCase por si el backend lo convierte. */
+  gender_mismatch_report_count?: number;
+  genderMismatchReportCount?: number;
 }
 
 export interface PassengersPaginationMeta {
@@ -160,6 +163,44 @@ export interface PassengerDetail {
   };
   loyalty?: PassengerLoyaltyInfo;
   recentTrips: PassengerRecentTrip[];
+  gender_mismatch_report_count?: number;
+  genderMismatchReportCount?: number;
+  suspension?: PassengerSuspension | null;
+}
+
+export interface PassengerSuspension {
+  suspended_at?: string | null;
+  suspended_by?: string | null;
+  reason?: string | null;
+  suspendedAt?: string | null;
+  suspendedBy?: string | null;
+}
+
+/** Suspensión normalizada, sin importar si el backend la manda en snake_case o camelCase. */
+export const normalizePassengerSuspension = (
+  suspension?: PassengerSuspension | null,
+): { suspendedAt: string | null; suspendedBy: string | null; reason: string | null } | null => {
+  if (!suspension) return null;
+  return {
+    suspendedAt: suspension.suspended_at ?? suspension.suspendedAt ?? null,
+    suspendedBy: suspension.suspended_by ?? suspension.suspendedBy ?? null,
+    reason: suspension.reason ?? null,
+  };
+};
+
+export const getPassengerReportCount = (
+  passenger: Pick<PassengerDetail, 'gender_mismatch_report_count' | 'genderMismatchReportCount'>,
+): number => passenger.gender_mismatch_report_count ?? passenger.genderMismatchReportCount ?? 0;
+
+/** `reason` es obligatorio al suspender (3 a 500 caracteres). */
+export type PassengerStatusPayload =
+  | { status: 'blocked'; reason: string }
+  | { status: 'active' };
+
+export interface PassengerStatusResult {
+  passenger_id: string;
+  status: PassengerAccountStatus;
+  suspension: PassengerSuspension | null;
 }
 
 export interface PassengerDetailResponse {

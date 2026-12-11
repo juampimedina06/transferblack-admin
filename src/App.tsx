@@ -15,6 +15,8 @@ import ProtectedRoute from './presentation/components/ProtectedRoute';
 import { PrivateLayout } from './presentation/components/layout/PrivateLayout';
 import DriversScreen from './presentation/drivers/DriversScreen';
 import DriverDetailScreen from './presentation/drivers/DriverDetailScreen';
+import GenderVerificationScreen from './presentation/genderVerification/GenderVerificationScreen';
+import GenderReportsScreen from './presentation/genderReports/GenderReportsScreen';
 import PassengersScreen from './presentation/passengers/PassengersScreen';
 import PassengerDetailScreen from './presentation/passengers/PassengerDetailScreen';
 import CompaniesScreen from './presentation/companies/CompaniesScreen';
@@ -65,6 +67,7 @@ function App() {
             <Route path="/viajes-reservados" element={<ScheduledTripsScreen />} />
             <Route path="/traslados-recurrentes" element={<RecurringTripsScreen />} />
             <Route path="/conductores" element={<DriversScreen />} />
+            <Route path="/conductores/validar-genero" element={<GenderVerificationScreen />} />
             <Route path="/conductores/:id" element={<DriverDetailScreen />} />
             <Route
               path="/retiros"
@@ -91,6 +94,7 @@ function App() {
             <Route path="/empresas" element={<CompaniesScreen />} />
             <Route path="/empresas/:companyId" element={<CompanyDetailScreen />} />
             <Route path="/pasajeros" element={<PassengersScreen />} />
+            <Route path="/pasajeros/reportes-genero" element={<GenderReportsScreen />} />
             <Route path="/pasajeros/:id" element={<PassengerDetailScreen />} />
             <Route path="/comercios" element={<MerchantsScreen />} />
             <Route path="/promociones" element={<PromotionsScreen />} />

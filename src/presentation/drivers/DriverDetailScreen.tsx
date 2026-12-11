@@ -7,6 +7,7 @@ import { RejectionModal } from './components/DriverDetail/RejectionModal';
 import { GracePeriodModal } from './components/DriverDetail/GracePeriodModal';
 import { DriverWalletCard } from './components/DriverDetail/DriverWalletCard';
 import { DriverReviewsCard } from './components/DriverDetail/DriverReviewsCard';
+import { GenderVerificationBlock } from './components/DriverDetail/GenderVerificationBlock';
 import {
   ArrowLeft,
   Calendar,
@@ -422,6 +423,13 @@ export const DriverDetailScreen: React.FC = () => {
                 {clearedPersonalDocs} de {driverDocuments.length} habilitados
               </span>
             </div>
+
+            <GenderVerificationBlock
+              driverId={id ?? driverProfile.id}
+              gender={personalData?.gender}
+              verifiedAt={driverProfile.genderVerifiedAt}
+              verifiedBy={driverProfile.genderVerifiedBy}
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5">
               {driverDocuments.map((doc) => (

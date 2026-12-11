@@ -7,7 +7,7 @@ import { LEGAL_ENTITY } from '../constants/legalEntity';
  * Las paginas legales todavia no pasaron revision del equipo legal.
  * Para sacar el banner de borrador alcanza con poner esta constante en false.
  */
-export const SHOW_LEGAL_DRAFT_BANNER = true;
+export const SHOW_LEGAL_DRAFT_BANNER = false;
 
 interface LegalLayoutProps {
   title: string;

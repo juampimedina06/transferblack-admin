@@ -52,7 +52,7 @@ const screens = [
   ['TermsScreen', false],
   ['PrivacyScreen', false],
   ['DriverTermsScreen', false],
-  ['DriverPrivacyScreen', true],
+  ['DriverPrivacyScreen', false],
   ['DeleteAccountInfoScreen', false],
 ];
 
@@ -71,6 +71,9 @@ for (const [name, draftExpected] of screens) {
     assert.equal(html.includes('Borrador'), draftExpected);
     assert.ok(!html.includes('[DOMICILIO]'));
     assert.ok(!html.includes('DOMICILIO LEGAL]'));
+    assert.ok(!html.includes('[FECHA DE VIGENCIA]'));
+    assert.ok(!html.includes('[PENDIENTE'));
+    assert.ok(!html.includes('[EMAIL DE CONTACTO]'));
   });
 }
 

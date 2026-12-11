@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { LegalLayout, LegalSection } from './components/LegalLayout';
 import { LEGAL_ENTITY } from './constants/legalEntity';
 
-const UPDATED_AT = '[FECHA DE VIGENCIA]';
+const UPDATED_AT = LEGAL_ENTITY.effectiveDate;
 
 /**
  * Pagina publica de Terminos y Condiciones (`/terminos`). La referencia la

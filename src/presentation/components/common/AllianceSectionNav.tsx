@@ -35,7 +35,7 @@ interface AllianceSectionNavProps {
 }
 
 export const AllianceSectionNav: React.FC<AllianceSectionNavProps> = ({
-  variant = 'default',
+  variant = 'compact',
 }) => {
   if (variant === 'compact') {
     return (

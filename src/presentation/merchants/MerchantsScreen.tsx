@@ -155,26 +155,33 @@ export const MerchantsScreen: React.FC = () => {
     createMutation.isPending || updateMutation.isPending || uploadLogoMutation.isPending;
 
   return (
-    <div className="flex flex-col gap-6 w-full px-4 py-6">
-      <AllianceSectionNav />
-
+    <div className="flex flex-col gap-5 w-full px-4 py-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div>
         <div className="flex items-center gap-3 flex-wrap">
           <h1 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">
-            Comercios Adheridos
+            Comercios adheridos
           </h1>
           {data?.pagination && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-white/10">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 dark:text-gray-400">
               <AnimatedNumber value={data.pagination.totalCount} />
               <span>{data.pagination.totalCount === 1 ? 'comercio' : 'comercios'}</span>
             </span>
           )}
         </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+          Locales adheridos habilitados para publicar beneficios y validar cupones
+        </p>
+      </div>
+
+      {/* Sub-navigation pill + primary CTA */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AllianceSectionNav variant="compact" />
 
         <Button
           variant="primary"
           size="md"
+          className="!rounded-full !px-5"
           leftIcon={<Plus className="w-4 h-4" />}
           onClick={handleOpenCreate}
         >

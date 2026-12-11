@@ -128,7 +128,7 @@ export default function PrivacyScreen() {
           De acuerdo con la Ley 25.326, tenés derecho a acceder a tus datos personales, a
           solicitar su rectificación o actualización si son incorrectos, y a solicitar su
           supresión cuando corresponda ("derechos ARCO"). Podés ejercer estos derechos
-          escribiéndonos a <strong>[EMAIL DE CONTACTO]</strong>, acreditando tu identidad.
+          escribiéndonos a <strong>{LEGAL_ENTITY.contactEmail}</strong>, acreditando tu identidad.
           Responderemos tu solicitud dentro de los plazos que establece la normativa vigente.
         </p>
       </LegalSection>
@@ -181,7 +181,7 @@ export default function PrivacyScreen() {
       <LegalSection title="13. Contacto y autoridad de control">
         <p>
           Para consultas sobre esta Política o el tratamiento de tus datos, escribinos a{' '}
-          <strong>[EMAIL DE CONTACTO]</strong>. También tenés derecho a presentar una denuncia
+          <strong>{LEGAL_ENTITY.contactEmail}</strong>. También tenés derecho a presentar una denuncia
           ante la Agencia de Acceso a la Información Pública (AAIP), órgano de control de la Ley
           25.326, si considerás que tus derechos no fueron respetados.
         </p>

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDriverDetail } from './hooks/useDriverDetail';
 import { DriverDetailSkeleton } from './components/DriverDetail/DriverDetailSkeleton';
-import { DocumentCard } from './components/DriverDetail/DocumentCard';
+import { DocumentCard, type DocumentRejectPayload } from './components/DriverDetail/DocumentCard';
 import { RejectionModal } from './components/DriverDetail/RejectionModal';
 import { GracePeriodModal } from './components/DriverDetail/GracePeriodModal';
 import { DriverWalletCard } from './components/DriverDetail/DriverWalletCard';
@@ -18,6 +18,7 @@ import {
   X,
   Lock,
   Clock,
+  Sparkles,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format, differenceInYears, isAfter, isBefore } from 'date-fns';
@@ -25,6 +26,10 @@ import { es } from 'date-fns/locale';
 import { extractApiErrorMessage } from '../../core/api/adminApi';
 import { Button, Input } from '../components/common';
 import type { DriverMeeting } from '../../core/drivers/interfaces/driver-detail.interface';
+import {
+  evaluateDocumentAi,
+  resolveAiValidation,
+} from '../../core/drivers/utils/aiValidation.utils';
 
 const getApprovalStatusConfig = (status: string) => {
   switch (status) {
@@ -122,6 +127,7 @@ export const DriverDetailScreen: React.FC = () => {
   const {
     detailQuery,
     documentMutation,
+    batchApproveDocumentsMutation,
     gracePeriodMutation,
     statusMutation,
     scheduleMutation,
@@ -129,8 +135,9 @@ export const DriverDetailScreen: React.FC = () => {
     rescheduleMutation,
   } = useDriverDetail(id!);
 
-  const [rejectingDocId, setRejectingDocId] = useState<string | null>(null);
+  const [rejectingDoc, setRejectingDoc] = useState<DocumentRejectPayload | null>(null);
   const [rejectingApp, setRejectingApp] = useState(false);
+  const [batchFeedback, setBatchFeedback] = useState<string | null>(null);
   const [gracePeriodDoc, setGracePeriodDoc] = useState<{
     id: string;
     title: string;
@@ -227,6 +234,60 @@ export const DriverDetailScreen: React.FC = () => {
   const hasExpiredDocs = allDocuments.some(
     (doc) => doc.expiresAt && isBefore(new Date(doc.expiresAt), new Date()) && !hasActiveGrace(doc),
   );
+
+  const primaryPlate = vehicles[0]?.plate ?? null;
+  const aiSummary = allDocuments.reduce(
+    (acc, doc) => {
+      const isVehicleDoc = 'vehicleId' in doc && Boolean(doc.vehicleId);
+      const matchingVehicle = isVehicleDoc
+        ? vehicles.find((v) => v.id === doc.vehicleId)
+        : undefined;
+      const isDocExpired =
+        doc.status === 'expired' ||
+        (doc.expiresAt ? isBefore(new Date(doc.expiresAt), new Date()) : false);
+
+      const evaluation = evaluateDocumentAi(resolveAiValidation(doc), {
+        documentType: doc.documentType,
+        declaredDocumentNumber: personalData.documentNumber,
+        declaredPlate: matchingVehicle?.plate ?? primaryPlate,
+        declaredIssuedAt: doc.issuedAt,
+        declaredExpiresAt: doc.expiresAt,
+        docStatus: doc.status,
+        isExpired: isDocExpired,
+      });
+
+      if (evaluation.hasAnalysis) acc.analyzedCount += 1;
+      if (evaluation.state === 'pre_validated') acc.preValidatedCount += 1;
+      if (evaluation.state === 'needs_review') acc.alertsCount += 1;
+      if (evaluation.canQuickApprove) acc.quickApprovableIds.push(doc.id);
+      return acc;
+    },
+    {
+      analyzedCount: 0,
+      preValidatedCount: 0,
+      alertsCount: 0,
+      quickApprovableIds: [] as string[],
+    },
+  );
+
+  const handleBatchApproveAi = () => {
+    if (aiSummary.quickApprovableIds.length === 0) return;
+    setBatchFeedback(null);
+    batchApproveDocumentsMutation.mutate(aiSummary.quickApprovableIds, {
+      onSuccess: ({ approvedCount, failedCount }) => {
+        setBatchFeedback(
+          failedCount > 0
+            ? `Se aprobaron ${approvedCount} documento(s) pre-validados por IA. ${failedCount} requieren revisión manual.`
+            : `Se aprobaron ${approvedCount} documento(s) pre-validados por IA correctamente.`,
+        );
+      },
+      onError: (error) => {
+        setBatchFeedback(
+          extractApiErrorMessage(error, 'No se pudieron aprobar los documentos pre-validados.'),
+        );
+      },
+    });
+  };
 
   const initials = personalData?.fullName
     ? personalData.fullName
@@ -394,6 +455,51 @@ export const DriverDetailScreen: React.FC = () => {
         </div>
       )}
 
+      {allDocuments.length > 0 && (
+        <div className="tb-admin-card rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-gray-900 dark:text-white">
+              <Sparkles className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
+              {aiSummary.preValidatedCount}/{allDocuments.length} documentos pre-validados por IA
+            </span>
+
+            {aiSummary.alertsCount > 0 && (
+              <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                {aiSummary.alertsCount} con alertas IA
+              </span>
+            )}
+
+            {aiSummary.analyzedCount === 0 && (
+              <span className="text-gray-500 dark:text-gray-400">
+                Sin análisis automático en este legajo (revisión manual)
+              </span>
+            )}
+
+            {batchFeedback && (
+              <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                · {batchFeedback}
+              </span>
+            )}
+          </div>
+
+          {aiSummary.quickApprovableIds.length > 0 && (
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              className="!rounded-full shrink-0"
+              leftIcon={<Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+              isLoading={batchApproveDocumentsMutation.isPending}
+              onClick={handleBatchApproveAi}
+            >
+              Aprobar {aiSummary.quickApprovableIds.length} pre-validado
+              {aiSummary.quickApprovableIds.length === 1 ? '' : 's'} por IA
+            </Button>
+          )}
+        </div>
+      )}
+
       {/* Main 2-Column Editorial Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start pt-1">
         {/* LEFT COLUMN - Open Sections */}
@@ -437,13 +543,16 @@ export const DriverDetailScreen: React.FC = () => {
                   key={doc.id}
                   {...doc}
                   variant="compact"
+                  declaredDocumentNumber={personalData.documentNumber}
                   onApprove={handleApproveDocument}
-                  onReject={setRejectingDocId}
+                  onReject={setRejectingDoc}
                   onGrantGracePeriod={(docId, title, graceUntil) =>
                     setGracePeriodDoc({ id: docId, title, graceUntil })
                   }
                   isUpdating={
                     (documentMutation.isPending && documentMutation.variables?.docId === doc.id) ||
+                    (batchApproveDocumentsMutation.isPending &&
+                      aiSummary.quickApprovableIds.includes(doc.id)) ||
                     (gracePeriodMutation.isPending &&
                       gracePeriodMutation.variables?.docId === doc.id)
                   }
@@ -512,13 +621,16 @@ export const DriverDetailScreen: React.FC = () => {
                     key={doc.id}
                     {...doc}
                     variant="wide"
+                    declaredPlate={vehicle.plate}
                     onApprove={handleApproveDocument}
-                    onReject={setRejectingDocId}
+                    onReject={setRejectingDoc}
                     onGrantGracePeriod={(docId, title, graceUntil) =>
                       setGracePeriodDoc({ id: docId, title, graceUntil })
                     }
                     isUpdating={
                       (documentMutation.isPending && documentMutation.variables?.docId === doc.id) ||
+                      (batchApproveDocumentsMutation.isPending &&
+                        aiSummary.quickApprovableIds.includes(doc.id)) ||
                       (gracePeriodMutation.isPending &&
                         gracePeriodMutation.variables?.docId === doc.id)
                     }
@@ -847,13 +959,15 @@ export const DriverDetailScreen: React.FC = () => {
       </div>
 
       <RejectionModal
-        isOpen={!!rejectingDocId}
-        onClose={() => setRejectingDocId(null)}
-        title="Rechazar documento"
+        isOpen={!!rejectingDoc}
+        onClose={() => setRejectingDoc(null)}
+        title={rejectingDoc ? `Rechazar: ${rejectingDoc.title}` : 'Rechazar documento'}
+        suggestedReason={rejectingDoc?.suggestedReason}
+        aiAlerts={rejectingDoc?.aiAlerts}
         onSubmit={(reason) => {
-          if (rejectingDocId)
-            documentMutation.mutate({ docId: rejectingDocId, status: 'rejected', reason });
-          setRejectingDocId(null);
+          if (rejectingDoc)
+            documentMutation.mutate({ docId: rejectingDoc.id, status: 'rejected', reason });
+          setRejectingDoc(null);
         }}
       />
 

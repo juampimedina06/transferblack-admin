@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { format, isAfter, isBefore } from 'date-fns';
 import {
   AlertTriangle,
@@ -7,10 +7,16 @@ import {
   Eye,
   FileText,
   Loader2,
+  Sparkles,
   X,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { getImageCacheKey, getImageUrl } from '../../../../core/drivers/utils/getImageUrl';
+import type { DocumentAiValidation } from '../../../../core/drivers/interfaces/driver-detail.interface';
+import {
+  evaluateDocumentAi,
+  resolveAiValidation,
+} from '../../../../core/drivers/utils/aiValidation.utils';
 import { DocumentImageModal } from './DocumentImageModal';
 
 const DOCUMENT_META: Record<string, { label: string }> = {
@@ -25,6 +31,13 @@ const DOCUMENT_META: Record<string, { label: string }> = {
   itv: { label: 'Inspección técnica (ITV / RTO)' },
 };
 
+export interface DocumentRejectPayload {
+  id: string;
+  title: string;
+  suggestedReason?: string;
+  aiAlerts?: string[];
+}
+
 interface DocumentCardProps {
   id: string;
   type?: string;
@@ -36,10 +49,14 @@ interface DocumentCardProps {
   issuedAt?: string;
   expiresAt?: string;
   graceUntil?: string | null;
+  aiValidation?: DocumentAiValidation | null;
+  metadata?: { aiValidation?: DocumentAiValidation | null } | null;
+  declaredDocumentNumber?: string | null;
+  declaredPlate?: string | null;
   isUpdating?: boolean;
   variant?: 'compact' | 'wide';
   onApprove: (id: string) => void;
-  onReject: (id: string) => void;
+  onReject: (payload: DocumentRejectPayload) => void;
   onGrantGracePeriod: (id: string, title: string, graceUntil?: string | null) => void;
 }
 
@@ -54,6 +71,10 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   issuedAt,
   expiresAt,
   graceUntil,
+  aiValidation,
+  metadata,
+  declaredDocumentNumber,
+  declaredPlate,
   isUpdating = false,
   variant = 'compact',
   onApprove,
@@ -90,6 +111,25 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   const isExpired =
     status === 'expired' || (expiresAt ? isBefore(new Date(expiresAt), new Date()) : false);
   const hasActiveGrace = Boolean(graceUntil && isAfter(new Date(graceUntil), new Date()));
+
+  const resolvedAi = useMemo(
+    () => resolveAiValidation({ aiValidation, metadata }),
+    [aiValidation, metadata],
+  );
+
+  const aiEvaluation = useMemo(
+    () =>
+      evaluateDocumentAi(resolvedAi, {
+        documentType: rawType,
+        declaredDocumentNumber,
+        declaredPlate,
+        declaredIssuedAt: issuedAt,
+        declaredExpiresAt: expiresAt,
+        docStatus: status,
+        isExpired,
+      }),
+    [resolvedAi, rawType, declaredDocumentNumber, declaredPlate, issuedAt, expiresAt, status, isExpired],
+  );
 
   const statusIndicator = (() => {
     if (isExpired && hasActiveGrace) {
@@ -131,6 +171,14 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
     };
   })();
 
+  const triggerReject = () =>
+    onReject({
+      id,
+      title: displayTitle,
+      suggestedReason: aiEvaluation.suggestedRejectionReason,
+      aiAlerts: aiEvaluation.alerts,
+    });
+
   return (
     <div className="group relative flex flex-col gap-2">
       {/* Loading Overlay */}
@@ -150,9 +198,11 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
           variant === 'wide' ? 'h-28' : 'h-24',
           isExpired && !hasActiveGrace
             ? 'border-red-300 dark:border-red-500/40 bg-red-50/40 dark:bg-red-950/20'
-            : isExpired && hasActiveGrace
-              ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20'
-              : 'border-gray-200/80 dark:border-white/[0.08] bg-gray-100 dark:bg-dark-surface',
+            : aiEvaluation.state === 'needs_review' && status === 'pending'
+              ? 'border-amber-300 dark:border-amber-500/45 bg-amber-50/30 dark:bg-amber-950/15'
+              : isExpired && hasActiveGrace
+                ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20'
+                : 'border-gray-200/80 dark:border-white/[0.08] bg-gray-100 dark:bg-dark-surface',
         )}
       >
         {stableImageUrl ? (
@@ -169,9 +219,9 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               onError={handleImageError}
               className="w-full h-full object-cover transition-transform duration-300 group-hover/thumb:scale-[1.03]"
             />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium pointer-events-none">
+            <div className="absolute inset-0 bg-black/45 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium pointer-events-none">
               <Eye className="w-3.5 h-3.5" />
-              <span>Ampliar</span>
+              <span>{aiEvaluation.hasAnalysis ? 'Ver y contrastar IA' : 'Ampliar'}</span>
             </div>
           </button>
         ) : (
@@ -182,7 +232,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
         )}
       </div>
 
-      {/* Title + Read-only Status */}
+      {/* Title + Read-only Document Status */}
       <div className="flex items-start justify-between gap-2 pt-0.5">
         <h4
           className="text-xs font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2"
@@ -200,6 +250,47 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
           <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', statusIndicator.dotClass)} />
           {statusIndicator.label}
         </span>
+      </div>
+
+      {/* Semantic AI Pre-Validation Status Row */}
+      <div className="flex items-center justify-between gap-2">
+        {aiEvaluation.state === 'pre_validated' ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 select-none">
+            <Sparkles className="w-3 h-3 shrink-0" />
+            <span>Pre-validado por IA</span>
+            {aiEvaluation.confidencePercent !== null && (
+              <span className="text-[10.5px] font-medium opacity-80 tabular-nums">
+                ({aiEvaluation.confidencePercent}%)
+              </span>
+            )}
+          </span>
+        ) : aiEvaluation.state === 'needs_review' ? (
+          <button
+            type="button"
+            onClick={() => stableImageUrl && setIsPreviewOpen(true)}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+          >
+            <AlertTriangle className="w-3 h-3 shrink-0" />
+            <span>
+              Revisar alertas IA
+              {aiEvaluation.alerts.length > 0 ? ` (${aiEvaluation.alerts.length})` : ''}
+            </span>
+          </button>
+        ) : (
+          <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500 select-none">
+            Sin análisis IA
+          </span>
+        )}
+
+        {aiEvaluation.hasAnalysis && stableImageUrl && (
+          <button
+            type="button"
+            onClick={() => setIsPreviewOpen(true)}
+            className="text-[10.5px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            Ver datos
+          </button>
+        )}
       </div>
 
       {/* Dates + Inline Actions */}
@@ -245,7 +336,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                 <button
                   type="button"
                   disabled={isUpdating}
-                  onClick={() => onReject(id)}
+                  onClick={triggerReject}
                   className="font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
                 >
                   Rechazar
@@ -258,7 +349,12 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
                 type="button"
                 disabled={isUpdating}
                 onClick={() => onApprove(id)}
-                className="inline-flex items-center gap-0.5 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer disabled:opacity-50"
+                className={clsx(
+                  'inline-flex items-center gap-0.5 font-semibold cursor-pointer disabled:opacity-50 transition-colors',
+                  aiEvaluation.canQuickApprove
+                    ? 'px-2 py-0.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-obsidian dark:hover:bg-emerald-400'
+                    : 'text-emerald-700 dark:text-emerald-400 hover:underline',
+                )}
               >
                 <Check className="w-3 h-3 stroke-[2.5]" />
                 Aprobar
@@ -266,7 +362,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               <button
                 type="button"
                 disabled={isUpdating}
-                onClick={() => onReject(id)}
+                onClick={triggerReject}
                 className="inline-flex items-center gap-0.5 font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
               >
                 <X className="w-3 h-3 stroke-[2.5]" />
@@ -277,7 +373,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
             <button
               type="button"
               disabled={isUpdating}
-              onClick={() => onReject(id)}
+              onClick={triggerReject}
               className="font-semibold text-red-600/85 dark:text-red-400/90 hover:text-red-700 dark:hover:text-red-300 cursor-pointer disabled:opacity-50 transition-colors"
             >
               Rechazar
@@ -295,7 +391,23 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
         </div>
       </div>
 
-      {/* Contextual Notices (compact) */}
+      {/* Concise AI Discrepancy Alert Preview */}
+      {aiEvaluation.state === 'needs_review' && aiEvaluation.alerts.length > 0 && status !== 'approved' && (
+        <div className="text-[11px] text-amber-900 dark:text-amber-200 bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/25 rounded-lg px-2.5 py-1.5 leading-snug">
+          <p className="line-clamp-2">{aiEvaluation.alerts[0]}</p>
+          {aiEvaluation.alerts.length > 1 && (
+            <button
+              type="button"
+              onClick={() => stableImageUrl && setIsPreviewOpen(true)}
+              className="mt-1 font-semibold text-amber-800 dark:text-champagne-gold hover:underline cursor-pointer"
+            >
+              +{aiEvaluation.alerts.length - 1} alerta(s) más · Ver comparativa
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Contextual Document Notices */}
       {status === 'pending' && rejectionReason && (
         <p className="text-[11px] text-purple-700 dark:text-purple-300 bg-purple-50/70 dark:bg-purple-500/10 rounded-lg px-2.5 py-1.5 leading-snug">
           <span className="font-semibold">Re-enviado:</span> &quot;{rejectionReason}&quot;
@@ -320,6 +432,12 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
         title={displayTitle}
         onClose={() => setIsPreviewOpen(false)}
         onImageError={handleImageError}
+        aiEvaluation={aiEvaluation}
+        canApprove={!isExpired && status !== 'approved'}
+        canReject={status !== 'rejected'}
+        isUpdating={isUpdating}
+        onApprove={() => onApprove(id)}
+        onReject={triggerReject}
       />
     </div>
   );

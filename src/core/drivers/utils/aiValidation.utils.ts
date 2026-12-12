@@ -263,7 +263,7 @@ export function evaluateDocumentAi(
     });
   }
 
-  // 5. Fecha de vencimiento (Título de Propiedad Automotor no posee vencimiento — Disp. DNRPA 29/2024)
+  // 5. Fecha de vencimiento (Título de Propiedad Automotor no posee vencimiento)
   const aiExpiresYmd = toYmd(extracted?.expiresAt);
   const declaredExpiresYmd = toYmd(context.declaredExpiresAt);
   if (rawType === 'vehicle_title' && !aiExpiresYmd && !declaredExpiresYmd) {
@@ -271,7 +271,7 @@ export function evaluateDocumentAi(
       key: 'expiresAt',
       label: 'Fecha de vencimiento',
       aiValue: 'Sin vencimiento',
-      declaredValue: 'Sin vencimiento (Disp. DNRPA 29/2024)',
+      declaredValue: 'Sin vencimiento',
       status: 'info',
     });
   } else if (aiExpiresYmd || declaredExpiresYmd) {

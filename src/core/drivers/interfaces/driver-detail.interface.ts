@@ -109,6 +109,7 @@ export interface DriverDetailResponse {
   };
   personalData: {
     fullName: string;
+    avatarUrl?: string | null;
     phoneE164: string;
     birthDate?: string;
     documentType?: string;

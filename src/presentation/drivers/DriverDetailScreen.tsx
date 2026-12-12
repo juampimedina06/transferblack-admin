@@ -8,6 +8,8 @@ import { GracePeriodModal } from './components/DriverDetail/GracePeriodModal';
 import { DriverWalletCard } from './components/DriverDetail/DriverWalletCard';
 import { DriverReviewsCard } from './components/DriverDetail/DriverReviewsCard';
 import { GenderVerificationBlock } from './components/DriverDetail/GenderVerificationBlock';
+import { DocumentImageModal } from './components/DriverDetail/DocumentImageModal';
+import { DriverAvatar } from './components/DriverAvatar';
 import {
   ArrowLeft,
   Calendar,
@@ -136,6 +138,7 @@ export const DriverDetailScreen: React.FC = () => {
 
   const [rejectingDoc, setRejectingDoc] = useState<DocumentRejectPayload | null>(null);
   const [rejectingApp, setRejectingApp] = useState(false);
+  const [isAvatarPreviewOpen, setIsAvatarPreviewOpen] = useState(false);
   const [batchFeedback, setBatchFeedback] = useState<string | null>(null);
   const [gracePeriodDoc, setGracePeriodDoc] = useState<{
     id: string;
@@ -294,16 +297,6 @@ export const DriverDetailScreen: React.FC = () => {
     });
   };
 
-  const initials = personalData?.fullName
-    ? personalData.fullName
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join('')
-        .toUpperCase()
-    : 'CO';
-
   const profileMetaParts = [
     personalData.documentNumber ? `DNI ${personalData.documentNumber}` : null,
     personalData.birthDate
@@ -329,9 +322,12 @@ export const DriverDetailScreen: React.FC = () => {
       {/* Open Top Header */}
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-gray-100 dark:bg-dark-surface border border-gray-200/80 dark:border-white/[0.08] flex items-center justify-center text-gray-800 dark:text-champagne-gold text-base font-bold uppercase shrink-0">
-            {initials}
-          </div>
+          <DriverAvatar
+            fullName={personalData?.fullName}
+            avatarUrl={personalData?.avatarUrl}
+            size="md"
+            onClick={personalData?.avatarUrl ? () => setIsAvatarPreviewOpen(true) : undefined}
+          />
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -983,6 +979,15 @@ export const DriverDetailScreen: React.FC = () => {
           );
         }}
       />
+
+      {personalData?.avatarUrl && (
+        <DocumentImageModal
+          isOpen={isAvatarPreviewOpen}
+          imageUrl={personalData.avatarUrl}
+          title={`Foto de perfil · ${personalData.fullName || 'Conductor'}`}
+          onClose={() => setIsAvatarPreviewOpen(false)}
+        />
+      )}
     </div>
   );
 };

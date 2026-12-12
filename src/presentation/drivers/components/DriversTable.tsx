@@ -9,6 +9,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DriverListItem, PaginatedDriversResponse } from '../../../core/drivers/interfaces/driver.interface';
 import { DriverBadge } from './DriverBadge';
+import { DriverAvatar } from './DriverAvatar';
 import { getDriverGenderLabel } from '../../../core/drivers/interfaces/gender-verification.interface';
 import { AnimatedNumber } from '../../components/common/AnimatedNumber';
 import { AlertTriangle, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
@@ -56,13 +57,16 @@ export const DriversTable: React.FC<DriversTableProps> = ({
       cell: ({ row }) => {
         const d = row.original;
         return (
-          <div className="min-w-0 max-w-[240px]">
-            <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
-              {d.fullName}
-            </p>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-              {[d.email, d.phone].filter(Boolean).join(' · ') || '-'}
-            </p>
+          <div className="flex items-center gap-3 min-w-0 max-w-[260px]">
+            <DriverAvatar fullName={d.fullName} avatarUrl={d.avatarUrl} size="sm" />
+            <div className="min-w-0">
+              <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+                {d.fullName}
+              </p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                {[d.email, d.phone].filter(Boolean).join(' · ') || '-'}
+              </p>
+            </div>
           </div>
         );
       },

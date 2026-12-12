@@ -1,6 +1,7 @@
 export interface DriverListItem {
   id: string;
   fullName: string;
+  avatarUrl?: string | null;
   email?: string;
   phone?: string;
   approvalStatus: 'pending' | 'approved' | 'rejected' | 'suspended';

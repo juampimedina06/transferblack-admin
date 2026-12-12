@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { LegalLayout, LegalSection } from './components/LegalLayout';
 import { LEGAL_ENTITY } from './constants/legalEntity';
 
-const DRIVER_PRIVACY_UPDATED_AT = '11 de diciembre de 2026 — Versión 1.1';
+const DRIVER_PRIVACY_UPDATED_AT = '12 de diciembre de 2026 — Versión 1.2';
 
 /**
  * Página pública de Política de Privacidad para Conductores (`/privacidad-conductores`).
@@ -51,10 +51,10 @@ export default function DriverPrivacyScreen() {
           <li>
             <strong>Documentación habilitante y del vehículo:</strong> fotografías o archivos PDF
             de tu DNI, Licencia Nacional de Conducir profesional (clase D1), Certificados de
-            Antecedentes Penales y Registro de Ofensores Sexuales, Título de Propiedad del
-            vehículo, Póliza de Seguro vigente, certificado ITV/RTO, habilitación
-            municipal/provincial y fotos y datos del vehículo (marca, modelo, año, color,
-            dominio/patente).
+            Antecedentes Penales y Registro de Ofensores Sexuales, Título de Propiedad Automotor
+            (el cual no posee fecha de vencimiento conforme a la Disp. DNRPA 29/2024), Póliza de
+            Seguro vigente, certificado ITV/RTO, habilitación municipal/provincial y fotos y datos
+            del vehículo (marca, modelo, año, color, dominio/patente).
           </li>
           <li>
             <strong>Datos de ubicación en primer y segundo plano:</strong> recopilamos tu
@@ -124,8 +124,9 @@ export default function DriverPrivacyScreen() {
             <strong>Finalidad y consentimiento expreso:</strong> únicamente cuando otorgás tu
             consentimiento expreso en la aplicación, las imágenes o archivos PDF de tu legajo (DNI,
             Licencia Nacional de Conducir D1, Póliza de Seguro, Certificados de Antecedentes,
-            Título del vehículo e ITV/RTO) se analizan automáticamente para verificar su nitidez y
-            legibilidad, así como para autocompletar el número de documento y las fechas de emisión
+            Título de Propiedad Automotor —sin fecha de vencimiento según Disp. DNRPA 29/2024— e
+            ITV/RTO) se analizan automáticamente para verificar su nitidez y legibilidad, así como
+            para autocompletar el número de documento y, cuando corresponda, las fechas de emisión
             y vencimiento.
           </li>
           <li>

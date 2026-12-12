@@ -294,7 +294,7 @@ export const DocumentImageModal: React.FC<DocumentImageModalProps> = ({
               {aiEvaluation.comparisons.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                    Comparativa IA vs Declarado
+                    Lectura con IA vs Declarado
                   </h4>
 
                   <div className="rounded-xl border border-gray-200/80 dark:border-dark-border divide-y divide-gray-100 dark:divide-white/[0.06] overflow-hidden">
@@ -327,7 +327,7 @@ export const DocumentImageModal: React.FC<DocumentImageModalProps> = ({
                         <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
                           <div className="rounded-lg bg-gray-50 dark:bg-obsidian/60 px-2.5 py-1.5 border border-gray-100 dark:border-white/[0.05]">
                             <span className="block text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                              IA detectó
+                              Detectado por IA
                             </span>
                             <span
                               className={clsx(

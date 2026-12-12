@@ -88,5 +88,6 @@ test('DriverPrivacyScreen documents AI document processing with #procesamiento-i
   assert.ok(html.includes('Ley 25.326'));
   assert.ok(html.includes('Agencia de Acceso a la Información Pública (AAIP)'));
   assert.ok(html.includes('equipo humano de Transfer Black'));
-  assert.ok(html.includes('Versión 1.1'));
+  assert.ok(html.includes('Disp. DNRPA 29/2024'));
+  assert.ok(html.includes('Versión 1.2'));
 });

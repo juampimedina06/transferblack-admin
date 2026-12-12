@@ -46,8 +46,8 @@ interface DocumentCardProps {
   status: 'pending' | 'approved' | 'rejected' | 'expired';
   rejectionReason?: string;
   filePath: string;
-  issuedAt?: string;
-  expiresAt?: string;
+  issuedAt?: string | null;
+  expiresAt?: string | null;
   graceUntil?: string | null;
   aiValidation?: DocumentAiValidation | null;
   metadata?: { aiValidation?: DocumentAiValidation | null } | null;
@@ -221,7 +221,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
             />
             <div className="absolute inset-0 bg-black/45 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium pointer-events-none">
               <Eye className="w-3.5 h-3.5" />
-              <span>{aiEvaluation.hasAnalysis ? 'Ver y contrastar IA' : 'Ampliar'}</span>
+              <span>{aiEvaluation.hasAnalysis ? 'Ver lectura con IA' : 'Ampliar'}</span>
             </div>
           </button>
         ) : (
@@ -315,7 +315,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               {format(new Date(expiresAt), 'dd/MM/yyyy')}
             </span>
           ) : (
-            <span>Vigente</span>
+            <span>Sin vencimiento</span>
           )}
         </div>
 

@@ -55,8 +55,8 @@ export interface DriverDocument {
   status: 'pending' | 'approved' | 'rejected' | 'expired';
   rejectionReason?: string;
   filePath: string;
-  issuedAt?: string;
-  expiresAt?: string;
+  issuedAt?: string | null;
+  expiresAt?: string | null;
   graceUntil?: string | null;
   aiValidation?: DocumentAiValidation | null;
   metadata?: { aiValidation?: DocumentAiValidation | null } | null;
@@ -69,8 +69,8 @@ export interface VehicleDocument {
   status: 'pending' | 'approved' | 'rejected' | 'expired';
   rejectionReason?: string;
   filePath: string;
-  issuedAt?: string;
-  expiresAt?: string;
+  issuedAt?: string | null;
+  expiresAt?: string | null;
   graceUntil?: string | null;
   aiValidation?: DocumentAiValidation | null;
   metadata?: { aiValidation?: DocumentAiValidation | null } | null;

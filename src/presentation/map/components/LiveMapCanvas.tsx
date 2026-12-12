@@ -21,6 +21,7 @@ import {
   MapPin,
   MessageCircle,
   IdCard,
+  WifiOff,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -29,23 +30,44 @@ import { getDemandHeatmap } from '../../../core/map/actions/getDemandHeatmap.act
 import { GoogleMapsProvider } from '../../shared/googleMaps/GoogleMapsProvider';
 import { GOOGLE_MAPS_MAP_ID, supportsAdvancedMarkers } from '../../shared/googleMaps/googleMapsConfig';
 import { GOOGLE_MAPS_DARK_STYLE } from '../../shared/googleMaps/googleMapsDarkStyle';
-import type { DriverLocationFeature, DriverAvailabilityStatus } from '../../../core/map/interfaces/live-map.interface';
+import type {
+  DriverLocationFeature,
+  DriverAvailabilityStatus,
+  DriverConnectionStatus,
+} from '../../../core/map/interfaces/live-map.interface';
 import { TRIP_STATUS_LABELS } from '../../trips/tripStatusLabels';
 
 // Coordenadas default de centro (Córdoba Capital)
 const DEFAULT_CENTER = { lat: -31.4201, lng: -64.1834 };
 const AIRPORT_COORDS = { lat: -31.3155, lng: -64.2084 };
 
-/** Solo se dibujan choferes conectados: los desconectados no estan en el mapa. */
-type VisibleStatus = Exclude<DriverAvailabilityStatus, 'offline'>;
+/** Estados visuales en el mapa: disponible (verde), en viaje (dorado), sin conexión (rojo). */
+type VisualDriverStatus = 'online' | 'in_trip' | 'reconnecting';
 
-const STATUS_STYLE: Record<VisibleStatus, { color: string; glow: string; label: string }> = {
+const STATUS_STYLE: Record<VisualDriverStatus, { color: string; glow: string; label: string }> = {
   online: { color: '#10B981', glow: 'rgba(16,185,129,0.55)', label: 'Disponible' },
   in_trip: { color: '#F59E0B', glow: 'rgba(245,158,11,0.55)', label: 'En viaje' },
+  reconnecting: { color: '#EF4444', glow: 'rgba(239,68,68,0.55)', label: 'Sin conexión' },
 };
 
-function resolveStatusStyle(status: DriverAvailabilityStatus) {
-  return status === 'in_trip' ? STATUS_STYLE.in_trip : STATUS_STYLE.online;
+function resolveVisualStatus(
+  availabilityStatus: DriverAvailabilityStatus,
+  connectionStatus?: DriverConnectionStatus,
+): VisualDriverStatus {
+  if (connectionStatus === 'reconnecting') return 'reconnecting';
+  return availabilityStatus === 'in_trip' ? 'in_trip' : 'online';
+}
+
+function resolveStatusStyle(
+  availabilityStatus: DriverAvailabilityStatus,
+  connectionStatus?: DriverConnectionStatus,
+) {
+  const visual = resolveVisualStatus(availabilityStatus, connectionStatus);
+  const base = STATUS_STYLE[visual];
+  if (visual === 'reconnecting' && availabilityStatus === 'in_trip') {
+    return { ...base, label: 'En viaje · Sin conexión' };
+  }
+  return base;
 }
 
 const CAR_PATH =
@@ -61,15 +83,26 @@ function markerCaption(feature: DriverLocationFeature): string {
  * Marcador con AdvancedMarker (Map ID presente): pin grande con halo que
  * late en el color del estado y la patente debajo.
  */
-function CarMarkerContent({ status, caption }: { status: DriverAvailabilityStatus; caption: string }) {
-  const { color, glow } = resolveStatusStyle(status);
+function CarMarkerContent({
+  status,
+  connectionStatus,
+  caption,
+}: {
+  status: DriverAvailabilityStatus;
+  connectionStatus?: DriverConnectionStatus;
+  caption: string;
+}) {
+  const { color, glow } = resolveStatusStyle(status, connectionStatus);
+  const isReconnecting = connectionStatus === 'reconnecting';
 
   return (
     <div className="group relative flex cursor-pointer flex-col items-center" style={{ transform: 'translateY(50%)' }}>
-      <span
-        className="pointer-events-none absolute top-0 h-12 w-12 animate-ping rounded-full opacity-60"
-        style={{ backgroundColor: glow }}
-      />
+      {!isReconnecting && (
+        <span
+          className="pointer-events-none absolute top-0 h-12 w-12 animate-ping rounded-full opacity-60"
+          style={{ backgroundColor: glow }}
+        />
+      )}
       <div
         className="relative flex h-12 w-12 items-center justify-center rounded-full border-[3px] bg-neutral-950 transition-transform duration-200 group-hover:scale-110"
         style={{ borderColor: color, boxShadow: `0 0 0 4px ${glow}, 0 0 22px 6px ${glow}` }}
@@ -97,8 +130,11 @@ function CarMarkerContent({ status, caption }: { status: DriverAvailabilityStatu
  * halo animado en SVG (el marcador va con `optimized: false` para que la
  * animacion corra) y la patente como etiqueta del marcador.
  */
-function buildClassicCarIcon(status: DriverAvailabilityStatus): google.maps.Icon {
-  const { color } = resolveStatusStyle(status);
+function buildClassicCarIcon(
+  status: DriverAvailabilityStatus,
+  connectionStatus?: DriverConnectionStatus,
+): google.maps.Icon {
+  const { color } = resolveStatusStyle(status, connectionStatus);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
     <circle cx="36" cy="36" r="22" fill="${color}" fill-opacity="0.35">
       <animate attributeName="r" values="22;34;22" dur="1.8s" repeatCount="indefinite" />
@@ -140,6 +176,23 @@ function tripStatusLabel(status: string | null): string {
   return (TRIP_STATUS_LABELS as Record<string, string>)[status] ?? status;
 }
 
+/** "45s", "1m 24s", "12m 05s". */
+function formatElapsedDuration(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  if (min === 0) return `${sec}s`;
+  return `${min}m ${String(sec).padStart(2, '0')}s`;
+}
+
+/** "03:45" para cuenta regresiva. */
+function formatCountdownMmSs(ms: number): string {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
 function DriverPopupContent({ feature, onSelectTrip }: DriverPopupContentProps) {
   const navigate = useNavigate();
   const {
@@ -150,12 +203,40 @@ function DriverPopupContent({ feature, onSelectTrip }: DriverPopupContentProps) 
     ratingAverage,
     ratingCount,
     availabilityStatus,
+    connectionStatus,
+    disconnectedAt,
+    offlineDeadlineAt,
     currentTripId,
     currentTripStatus,
     vehicle,
     lastLocationUpdateAt,
   } = feature.properties;
-  const { color, glow, label } = resolveStatusStyle(availabilityStatus);
+  const isReconnecting = connectionStatus === 'reconnecting';
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!isReconnecting) return;
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [isReconnecting]);
+
+  const { color, glow, label } = resolveStatusStyle(availabilityStatus, connectionStatus);
+  const disconnectedMs = disconnectedAt
+    ? new Date(disconnectedAt).getTime()
+    : lastLocationUpdateAt
+      ? new Date(lastLocationUpdateAt).getTime()
+      : nowMs;
+  const deadlineMs = offlineDeadlineAt ? new Date(offlineDeadlineAt).getTime() : null;
+  const elapsedDisconnectedMs = Math.max(0, nowMs - disconnectedMs);
+  const remainingMs = deadlineMs !== null ? Math.max(0, deadlineMs - nowMs) : null;
+  const totalGraceMs =
+    deadlineMs !== null && Number.isFinite(disconnectedMs) && deadlineMs > disconnectedMs
+      ? deadlineMs - disconnectedMs
+      : null;
+  const remainingPercent =
+    remainingMs !== null && totalGraceMs
+      ? Math.min(100, Math.max(0, Math.round((remainingMs / totalGraceMs) * 100)))
+      : 0;
   const initials = fullName
     .split(' ')
     .map((part) => part[0])
@@ -212,6 +293,43 @@ function DriverPopupContent({ feature, onSelectTrip }: DriverPopupContentProps) 
           </span>
         </div>
       </div>
+
+      {isReconnecting && (
+        <div className="mx-4 mb-2.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2.5 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-red-300">
+              <WifiOff className="h-3.5 w-3.5 shrink-0" />
+              Sin conexión hace {formatElapsedDuration(elapsedDisconnectedMs)}
+            </span>
+          </div>
+          {remainingMs !== null && (
+            <>
+              <div className="flex items-center justify-between text-[11px] text-red-200/90 tabular-nums">
+                <span>
+                  {remainingMs > 0
+                    ? availabilityStatus === 'in_trip'
+                      ? 'Esperando reconexión en viaje'
+                      : 'Se apaga automáticamente si no vuelve'
+                    : 'Tiempo agotado · pasando a desconectado...'}
+                </span>
+                {remainingMs > 0 && (
+                  <span className="font-mono font-bold text-red-200 shrink-0 ml-2">
+                    {formatCountdownMmSs(remainingMs)}
+                  </span>
+                )}
+              </div>
+              {totalGraceMs && remainingMs > 0 && (
+                <div className="h-1.5 w-full rounded-full bg-red-950/70 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-red-400 transition-all duration-1000"
+                    style={{ width: `${remainingPercent}%` }}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {vehicle && (
         <div className="mx-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
@@ -301,10 +419,22 @@ const AdvancedDriverMarker: React.FC<DriverMarkerProps> = React.memo(({ feature,
       <AdvancedMarker
         ref={markerRef}
         position={{ lat, lng }}
-        zIndex={infoOpen ? 1000 : feature.properties.availabilityStatus === 'in_trip' ? 20 : 10}
+        zIndex={
+          infoOpen
+            ? 1000
+            : feature.properties.connectionStatus === 'reconnecting'
+              ? 25
+              : feature.properties.availabilityStatus === 'in_trip'
+                ? 20
+                : 10
+        }
         onClick={() => setInfoOpen((open) => !open)}
       >
-        <CarMarkerContent status={feature.properties.availabilityStatus} caption={markerCaption(feature)} />
+        <CarMarkerContent
+          status={feature.properties.availabilityStatus}
+          connectionStatus={feature.properties.connectionStatus}
+          caption={markerCaption(feature)}
+        />
       </AdvancedMarker>
       {infoOpen && marker && (
         <InfoWindow anchor={marker} headerDisabled className="tb-driver-info" onCloseClick={() => setInfoOpen(false)}>
@@ -322,8 +452,9 @@ const ClassicDriverMarker: React.FC<DriverMarkerProps> = React.memo(({ feature, 
   const [markerRef, marker] = useMarkerRef();
   const [lng, lat] = feature.geometry.coordinates;
   const status = feature.properties.availabilityStatus;
+  const connectionStatus = feature.properties.connectionStatus;
   const caption = markerCaption(feature);
-  const icon = useMemo(() => buildClassicCarIcon(status), [status]);
+  const icon = useMemo(() => buildClassicCarIcon(status, connectionStatus), [status, connectionStatus]);
   const label = useMemo<google.maps.MarkerLabel | undefined>(
     () =>
       caption
@@ -340,7 +471,15 @@ const ClassicDriverMarker: React.FC<DriverMarkerProps> = React.memo(({ feature, 
         icon={icon}
         label={label}
         optimized={false}
-        zIndex={infoOpen ? 1000 : status === 'in_trip' ? 20 : 10}
+        zIndex={
+          infoOpen
+            ? 1000
+            : connectionStatus === 'reconnecting'
+              ? 25
+              : status === 'in_trip'
+                ? 20
+                : 10
+        }
         onClick={() => setInfoOpen((open) => !open)}
       />
       {infoOpen && marker && (
@@ -529,6 +668,17 @@ export const LiveMapCanvas: React.FC<Props> = ({
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]" />
             <span>En viaje</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+            <span>
+              Sin conexión
+              {features.some((f) => f.properties.connectionStatus === 'reconnecting') && (
+                <strong className="ml-1 text-red-400">
+                  ({features.filter((f) => f.properties.connectionStatus === 'reconnecting').length})
+                </strong>
+              )}
+            </span>
           </div>
         </div>
         {features.length === 0 && (

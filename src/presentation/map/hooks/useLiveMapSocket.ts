@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { authStorage } from '../../auth/store/authStorage';
-import type { LiveMapMetrics, DriverLocationProperties } from '../../../core/map/interfaces/live-map.interface';
+import type {
+  DriverConnectionChangedPayload,
+  DriverLocationProperties,
+  LiveMapMetrics,
+} from '../../../core/map/interfaces/live-map.interface';
 
 interface UseLiveMapSocketOptions {
   onDriverLocationUpdated?: (data: {
@@ -11,6 +15,7 @@ interface UseLiveMapSocketOptions {
     availabilityStatus?: 'online' | 'in_trip' | 'offline';
     properties?: Partial<DriverLocationProperties>;
   }) => void;
+  onDriverConnectionChanged?: (data: DriverConnectionChangedPayload) => void;
   onMetricsUpdated?: (data: Partial<LiveMapMetrics>) => void;
   onTripStatusUpdated?: (tripData: unknown) => void;
   onReconnect?: () => void;
@@ -18,17 +23,40 @@ interface UseLiveMapSocketOptions {
 
 export const useLiveMapSocket = ({
   onDriverLocationUpdated,
+  onDriverConnectionChanged,
   onMetricsUpdated,
   onTripStatusUpdated,
   onReconnect,
 }: UseLiveMapSocketOptions = {}) => {
   const socketRef = useRef<Socket | null>(null);
+  const handlersRef = useRef({
+    onDriverLocationUpdated,
+    onDriverConnectionChanged,
+    onMetricsUpdated,
+    onTripStatusUpdated,
+    onReconnect,
+  });
+
+  useEffect(() => {
+    handlersRef.current = {
+      onDriverLocationUpdated,
+      onDriverConnectionChanged,
+      onMetricsUpdated,
+      onTripStatusUpdated,
+      onReconnect,
+    };
+  }, [
+    onDriverLocationUpdated,
+    onDriverConnectionChanged,
+    onMetricsUpdated,
+    onTripStatusUpdated,
+    onReconnect,
+  ]);
 
   useEffect(() => {
     const token = authStorage.getAccessToken();
     if (!token) return;
 
-    // Obtener la URL base del socket a partir de VITE_API_URL o window.location
     const apiUrl = import.meta.env.VITE_API_URL || 'https://transfer-black-api.onrender.com/api/v1';
     const baseUrl = apiUrl.replace(/\/api\/v1\/?$/, '');
 
@@ -44,30 +72,25 @@ export const useLiveMapSocket = ({
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      // Unirse al canal operativo si es necesario (el backend normalmente añade a 'admin' por token)
       socket.emit('join:admin');
     });
 
     socket.on('reconnect', () => {
-      if (onReconnect) {
-        onReconnect();
-      }
+      handlersRef.current.onReconnect?.();
     });
 
-    // Eventos en tiempo real
     socket.on('driver.location.updated', (data) => {
-      if (onDriverLocationUpdated) {
-        onDriverLocationUpdated(data);
-      }
+      handlersRef.current.onDriverLocationUpdated?.(data);
+    });
+
+    socket.on('admin:driver:connection_changed', (data: DriverConnectionChangedPayload) => {
+      handlersRef.current.onDriverConnectionChanged?.(data);
     });
 
     socket.on('dashboard.metrics.updated', (data) => {
-      if (onMetricsUpdated) {
-        onMetricsUpdated(data);
-      }
+      handlersRef.current.onMetricsUpdated?.(data);
     });
 
-    // Eventos de estado de viajes
     const tripEvents = [
       'trip.searching',
       'trip.assigned',
@@ -81,9 +104,7 @@ export const useLiveMapSocket = ({
 
     tripEvents.forEach((eventName) => {
       socket.on(eventName, (data) => {
-        if (onTripStatusUpdated) {
-          onTripStatusUpdated(data);
-        }
+        handlersRef.current.onTripStatusUpdated?.(data);
       });
     });
 
@@ -94,6 +115,6 @@ export const useLiveMapSocket = ({
   }, []);
 
   return {
-    socket: socketRef.current,
+    socketRef,
   };
 };

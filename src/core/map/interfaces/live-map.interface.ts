@@ -1,4 +1,12 @@
 export type DriverAvailabilityStatus = 'online' | 'in_trip' | 'offline';
+export type DriverConnectionStatus = 'connected' | 'reconnecting';
+
+export interface DriverConnectionChangedPayload {
+  driverId: string;
+  connectionStatus: DriverConnectionStatus | 'offline';
+  disconnectedAt: string | null;
+  offlineDeadlineAt: string | null;
+}
 
 export interface DriverVehicleInfo {
   plate: string;
@@ -15,6 +23,9 @@ export interface DriverLocationProperties {
   ratingAverage: number;
   ratingCount: number;
   availabilityStatus: DriverAvailabilityStatus;
+  connectionStatus?: DriverConnectionStatus;
+  disconnectedAt?: string | null;
+  offlineDeadlineAt?: string | null;
   currentTripId: string | null;
   currentTripStatus: string | null;
   lastLocationUpdateAt: string;

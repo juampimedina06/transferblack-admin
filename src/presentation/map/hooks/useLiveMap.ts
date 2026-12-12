@@ -4,7 +4,11 @@ import { getFleetLocations } from '../../../core/map/actions/getFleetLocations.a
 import { getActiveTrips } from '../../../core/map/actions/getActiveTrips.action';
 import { getLiveMapKpi } from '../../../core/map/actions/getLiveMapKpi.action';
 import { getDrivers } from '../../../core/drivers/actions/getDrivers.action';
-import type { FleetGeoJsonResponse, LiveMapMetrics } from '../../../core/map/interfaces/live-map.interface';
+import type {
+  DriverConnectionChangedPayload,
+  FleetGeoJsonResponse,
+  LiveMapMetrics,
+} from '../../../core/map/interfaces/live-map.interface';
 import { useLiveMapSocket } from './useLiveMapSocket';
 
 export const useLiveMap = () => {
@@ -107,6 +111,9 @@ export const useLiveMap = () => {
               ...data.properties,
               availabilityStatus:
                 data.availabilityStatus || prev.properties.availabilityStatus,
+              connectionStatus: 'connected',
+              disconnectedAt: null,
+              offlineDeadlineAt: null,
               lastLocationUpdateAt: new Date().toISOString(),
             },
           };
@@ -121,6 +128,53 @@ export const useLiveMap = () => {
       setLastUpdated(new Date());
     },
     [queryClient]
+  );
+
+  // Manejo de pérdida de conexión / reconexión / apagado automático de choferes
+  const handleDriverConnectionChanged = useCallback(
+    (payload: DriverConnectionChangedPayload) => {
+      queryClient.setQueryData<FleetGeoJsonResponse>(['fleet-locations'], (old) => {
+        if (!old) return old;
+        const idx = old.features.findIndex((f) => f.properties.driverId === payload.driverId);
+        if (idx < 0) return old;
+
+        const updatedFeatures = [...old.features];
+        const prev = updatedFeatures[idx];
+
+        if (payload.connectionStatus === 'offline') {
+          updatedFeatures[idx] = {
+            ...prev,
+            properties: {
+              ...prev.properties,
+              availabilityStatus:
+                prev.properties.availabilityStatus === 'in_trip' ? 'in_trip' : 'offline',
+              connectionStatus: 'connected',
+              disconnectedAt: null,
+              offlineDeadlineAt: null,
+            },
+          };
+        } else {
+          updatedFeatures[idx] = {
+            ...prev,
+            properties: {
+              ...prev.properties,
+              connectionStatus: payload.connectionStatus,
+              disconnectedAt: payload.disconnectedAt,
+              offlineDeadlineAt: payload.offlineDeadlineAt,
+            },
+          };
+        }
+
+        return { ...old, features: updatedFeatures };
+      });
+
+      if (payload.connectionStatus === 'offline') {
+        void queryClient.invalidateQueries({ queryKey: ['live-map-kpis'] });
+        void queryClient.invalidateQueries({ queryKey: ['fleet-locations'] });
+      }
+      setLastUpdated(new Date());
+    },
+    [queryClient],
   );
 
   // Manejo de actualización de métricas en tiempo real por socket
@@ -147,6 +201,7 @@ export const useLiveMap = () => {
   // Conexión WebSocket
   useLiveMapSocket({
     onDriverLocationUpdated: handleDriverLocationUpdated,
+    onDriverConnectionChanged: handleDriverConnectionChanged,
     onMetricsUpdated: handleMetricsUpdated,
     onTripStatusUpdated: handleTripStatusUpdated,
     onReconnect: handleReconnect,
@@ -172,7 +227,7 @@ export const useLiveMap = () => {
     const searchingTripsList = activeTrips.filter((t) => t.status === 'searching');
     const searchingTripsCount = searchingTripsList.length;
 
-    const now = Date.now();
+    const now = lastUpdated.getTime();
     const waitingMoreThan3MinCount = searchingTripsList.filter((t) => {
       const created = new Date(t.createdAt).getTime();
       return !isNaN(created) && now - created > 3 * 60 * 1000;
@@ -193,7 +248,7 @@ export const useLiveMap = () => {
       offlineDrivers: kpiData?.offlineDrivers ?? (offlineDriversCount > 0 ? offlineDriversCount : computedOffline),
       waitingMoreThan3Min: kpiData?.waitingMoreThan3Min ?? waitingMoreThan3MinCount,
     };
-  }, [fleetData, activeTrips, kpiData, approvedDriversData]);
+  }, [fleetData, activeTrips, kpiData, approvedDriversData, lastUpdated]);
 
   // Filtrado de conductores para el mapa
   const filteredFeatures = useMemo(() => {

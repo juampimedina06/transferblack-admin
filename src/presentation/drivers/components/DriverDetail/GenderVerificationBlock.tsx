@@ -1,7 +1,6 @@
 import React from 'react';
 import { format } from 'date-fns';
-import { Check, ShieldCheck, ShieldOff } from 'lucide-react';
-import { Badge, Button } from '../../../components/common';
+import { Check } from 'lucide-react';
 import { useSetGenderVerification } from '../../../genderVerification/hooks/useSetGenderVerification';
 import {
   getDriverGenderLabel,
@@ -38,55 +37,52 @@ export const GenderVerificationBlock: React.FC<GenderVerificationBlockProps> = (
   };
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 dark:border-white/10 px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-white/40">
-            Género declarado
-          </p>
-          <p className="text-sm font-bold text-gray-900 dark:text-white">{getDriverGenderLabel(gender)}</p>
-        </div>
-        {gender &&
-          (isVerified ? (
-            <Badge variant="success" dot>
-              Validado{byLabel} el {format(new Date(verifiedAt as string), 'dd/MM/yyyy')}
-            </Badge>
+    <div className="tb-admin-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          Género declarado
+        </p>
+        <p className="text-sm text-gray-900 dark:text-white mt-0.5 flex flex-wrap items-center gap-x-1.5">
+          <span className="font-bold">{getDriverGenderLabel(gender)}</span>
+          {gender ? (
+            isVerified ? (
+              <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+                · validado{byLabel} el {format(new Date(verifiedAt as string), 'dd/MM/yyyy')}
+              </span>
+            ) : (
+              <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                · pendiente de validar
+              </span>
+            )
           ) : (
-            <Badge variant="warning" dot>
-              Pendiente de validar
-            </Badge>
-          ))}
+            <span className="text-xs font-normal text-gray-500 dark:text-gray-400">
+              · todavía no declaró su género
+            </span>
+          )}
+        </p>
       </div>
 
       {gender &&
         (isVerified ? (
-          <Button
+          <button
             type="button"
-            variant="dangerOutline"
-            size="sm"
-            leftIcon={<ShieldOff className="w-3.5 h-3.5" />}
-            isLoading={mutation.isPending}
+            disabled={mutation.isPending}
             onClick={handleRemove}
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-gray-200 dark:border-white/15 bg-white/80 dark:bg-dark-card/70 text-gray-700 dark:text-gray-200 hover:border-red-300 hover:text-red-600 dark:hover:border-red-500/40 dark:hover:text-red-400 disabled:opacity-50 transition-colors cursor-pointer"
           >
             Quitar validación
-          </Button>
+          </button>
         ) : (
-          <Button
+          <button
             type="button"
-            variant="success"
-            size="sm"
-            leftIcon={<Check className="w-3.5 h-3.5 stroke-[3]" />}
-            isLoading={mutation.isPending}
+            disabled={mutation.isPending}
             onClick={handleValidate}
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-obsidian dark:hover:bg-emerald-400 disabled:opacity-50 transition-colors cursor-pointer"
           >
+            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
             Validar género
-          </Button>
+          </button>
         ))}
-      {!gender && (
-        <span className="inline-flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-          <ShieldCheck className="w-3.5 h-3.5" /> El chofer todavía no declaró su género.
-        </span>
-      )}
     </div>
   );
 };

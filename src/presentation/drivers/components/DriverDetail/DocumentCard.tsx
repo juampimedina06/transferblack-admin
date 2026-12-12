@@ -23,7 +23,7 @@ const DOCUMENT_META: Record<string, { label: string }> = {
   dni: { label: 'DNI (frente y dorso)' },
   license_d1: { label: 'Licencia (Clase D1)' },
   driver_license: { label: 'Licencia de conducir' },
-  insurance_policy: { label: 'Póliza de seguro' },
+  insurance_policy: { label: 'Póliza de seguro vigente' },
   criminal_record_national: { label: 'Antecedentes penales (nacional)' },
   criminal_record_provincial: { label: 'Antecedentes penales (provincial)' },
   sex_offenses_registry: { label: 'Registro de ofensores sexuales' },
@@ -111,6 +111,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
   const isExpired =
     status === 'expired' || (expiresAt ? isBefore(new Date(expiresAt), new Date()) : false);
   const hasActiveGrace = Boolean(graceUntil && isAfter(new Date(graceUntil), new Date()));
+  const formattedExpiry = expiresAt ? format(new Date(expiresAt), 'dd/MM/yyyy') : null;
 
   const resolvedAi = useMemo(
     () => resolveAiValidation({ aiValidation, metadata }),
@@ -131,24 +132,24 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
     [resolvedAi, rawType, declaredDocumentNumber, declaredPlate, issuedAt, expiresAt, status, isExpired],
   );
 
-  const statusIndicator = (() => {
+  const statusLine = (() => {
     if (isExpired && hasActiveGrace) {
       return {
-        label: 'En prórroga',
+        label: formattedExpiry ? `En prórroga · venció ${formattedExpiry}` : 'En prórroga',
         dotClass: 'bg-amber-500 dark:bg-amber-400',
         textClass: 'text-amber-700 dark:text-amber-400',
       };
     }
     if (isExpired) {
       return {
-        label: 'Vencido',
+        label: formattedExpiry ? `Vencido · ${formattedExpiry}` : 'Vencido',
         dotClass: 'bg-red-500 dark:bg-red-400',
         textClass: 'text-red-700 dark:text-red-400',
       };
     }
     if (status === 'approved') {
       return {
-        label: 'Aprobado',
+        label: 'Habilitado',
         dotClass: 'bg-emerald-500 dark:bg-emerald-400',
         textClass: 'text-emerald-700 dark:text-emerald-400',
       };
@@ -179,6 +180,8 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
       aiAlerts: aiEvaluation.alerts,
     });
 
+  const isSettledApproved = status === 'approved' && !isExpired;
+
   return (
     <div className="group relative flex flex-col gap-2">
       {/* Loading Overlay */}
@@ -194,15 +197,13 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
       {/* Visual Thumbnail */}
       <div
         className={clsx(
-          'w-full rounded-xl overflow-hidden relative group/thumb border transition-colors',
+          'w-full rounded-xl overflow-hidden relative group/thumb border transition-all duration-200',
           variant === 'wide' ? 'h-28' : 'h-24',
           isExpired && !hasActiveGrace
             ? 'border-red-300 dark:border-red-500/40 bg-red-50/40 dark:bg-red-950/20'
             : aiEvaluation.state === 'needs_review' && status === 'pending'
               ? 'border-amber-300 dark:border-amber-500/45 bg-amber-50/30 dark:bg-amber-950/15'
-              : isExpired && hasActiveGrace
-                ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/40 dark:bg-amber-950/20'
-                : 'border-gray-200/80 dark:border-white/[0.08] bg-gray-100 dark:bg-dark-surface',
+              : 'border-gray-200/80 dark:border-white/[0.08] bg-gray-100 dark:bg-dark-surface hover:border-gray-300 dark:hover:border-white/20',
         )}
       >
         {stableImageUrl ? (
@@ -221,7 +222,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
             />
             <div className="absolute inset-0 bg-black/45 opacity-0 group-hover/thumb:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-white text-xs font-medium pointer-events-none">
               <Eye className="w-3.5 h-3.5" />
-              <span>{aiEvaluation.hasAnalysis ? 'Ver lectura con IA' : 'Ampliar'}</span>
+              <span>{aiEvaluation.hasAnalysis ? 'Ver lectura con IA' : 'Ver documento'}</span>
             </div>
           </button>
         ) : (
@@ -232,163 +233,143 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
         )}
       </div>
 
-      {/* Title + Read-only Document Status */}
-      <div className="flex items-start justify-between gap-2 pt-0.5">
+      {/* Title */}
+      <div className="pt-0.5 space-y-1">
         <h4
-          className="text-xs font-semibold text-gray-900 dark:text-white leading-snug line-clamp-2"
+          className="text-[13px] font-semibold text-gray-900 dark:text-white leading-snug truncate"
           title={displayTitle}
         >
           {displayTitle}
         </h4>
 
-        <span
-          className={clsx(
-            'inline-flex items-center gap-1.5 text-[11.5px] font-semibold whitespace-nowrap shrink-0 select-none',
-            statusIndicator.textClass,
-          )}
-        >
-          <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', statusIndicator.dotClass)} />
-          {statusIndicator.label}
-        </span>
-      </div>
-
-      {/* Semantic AI Pre-Validation Status Row */}
-      <div className="flex items-center justify-between gap-2">
-        {aiEvaluation.state === 'pre_validated' ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 select-none">
-            <Sparkles className="w-3 h-3 shrink-0" />
-            <span>Pre-validado por IA</span>
-            {aiEvaluation.confidencePercent !== null && (
-              <span className="text-[10.5px] font-medium opacity-80 tabular-nums">
-                ({aiEvaluation.confidencePercent}%)
-              </span>
+        {/* Concise Status + Hover/Active Actions */}
+        <div className="flex items-center justify-between gap-2 min-h-[18px]">
+          <span
+            className={clsx(
+              'inline-flex items-center gap-1.5 text-[11.5px] font-medium truncate select-none tabular-nums',
+              statusLine.textClass,
             )}
-          </span>
-        ) : aiEvaluation.state === 'needs_review' ? (
-          <button
-            type="button"
-            onClick={() => stableImageUrl && setIsPreviewOpen(true)}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+            title={formattedExpiry ? `Vence ${formattedExpiry}` : 'Sin vencimiento'}
           >
-            <AlertTriangle className="w-3 h-3 shrink-0" />
-            <span>
-              Revisar alertas IA
-              {aiEvaluation.alerts.length > 0 ? ` (${aiEvaluation.alerts.length})` : ''}
-            </span>
-          </button>
-        ) : (
-          <span className="text-[11px] font-medium text-gray-400 dark:text-gray-500 select-none">
-            Sin análisis IA
+            <span className={clsx('w-1.5 h-1.5 rounded-full shrink-0', statusLine.dotClass)} />
+            <span className="truncate">{statusLine.label}</span>
           </span>
-        )}
 
-        {aiEvaluation.hasAnalysis && stableImageUrl && (
-          <button
-            type="button"
-            onClick={() => setIsPreviewOpen(true)}
-            className="text-[10.5px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+          {/* Actions: always visible if actionable; subtle on hover if already settled & approved */}
+          <div
+            className={clsx(
+              'flex items-center gap-2 shrink-0 text-[11px] transition-opacity',
+              isSettledApproved && 'opacity-0 group-hover:opacity-100 focus-within:opacity-100',
+            )}
           >
-            Ver datos
-          </button>
-        )}
-      </div>
-
-      {/* Dates + Inline Actions */}
-      <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
-        <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400 min-w-0 truncate">
-          {variant === 'wide' && issuedAt && (
-            <span className="hidden sm:inline">
-              Emitido {format(new Date(issuedAt), 'dd/MM/yyyy')}
-            </span>
-          )}
-          {expiresAt ? (
-            <span
-              className={clsx(
-                'inline-flex items-center gap-1 truncate',
-                isExpired
-                  ? 'text-red-600 dark:text-red-400 font-semibold'
-                  : 'text-gray-500 dark:text-gray-400',
-              )}
-            >
-              {isExpired && <AlertTriangle className="w-3 h-3 shrink-0" />}
-              {isExpired ? 'Venció ' : 'Vence '}
-              {format(new Date(expiresAt), 'dd/MM/yyyy')}
-            </span>
-          ) : (
-            <span>Sin vencimiento</span>
-          )}
-        </div>
-
-        {/* Inline Action Controls */}
-        <div className="flex items-center gap-2 shrink-0">
-          {isExpired ? (
-            <>
-              <button
-                type="button"
-                disabled={isUpdating}
-                onClick={() => onGrantGracePeriod(id, displayTitle, graceUntil)}
-                className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer disabled:opacity-50"
-              >
-                <CalendarClock className="w-3 h-3" />
-                {hasActiveGrace ? 'Plazo' : 'Prórroga'}
-              </button>
-              {status !== 'rejected' && (
+            {isExpired ? (
+              <>
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => onGrantGracePeriod(id, displayTitle, graceUntil)}
+                  className="inline-flex items-center gap-0.5 font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  <CalendarClock className="w-3 h-3" />
+                  {hasActiveGrace ? 'Plazo' : 'Prórroga'}
+                </button>
+                {status !== 'rejected' && (
+                  <button
+                    type="button"
+                    disabled={isUpdating}
+                    onClick={triggerReject}
+                    className="font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
+                  >
+                    Rechazar
+                  </button>
+                )}
+              </>
+            ) : status === 'pending' ? (
+              <>
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => onApprove(id)}
+                  className={clsx(
+                    'inline-flex items-center gap-0.5 font-semibold cursor-pointer disabled:opacity-50 transition-colors',
+                    aiEvaluation.canQuickApprove
+                      ? 'px-2 py-0.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-obsidian dark:hover:bg-emerald-400'
+                      : 'text-emerald-700 dark:text-emerald-400 hover:underline',
+                  )}
+                >
+                  <Check className="w-3 h-3 stroke-[2.5]" />
+                  Aprobar
+                </button>
                 <button
                   type="button"
                   disabled={isUpdating}
                   onClick={triggerReject}
-                  className="font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-0.5 font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
                 >
+                  <X className="w-3 h-3 stroke-[2.5]" />
                   Rechazar
                 </button>
-              )}
-            </>
-          ) : status === 'pending' ? (
-            <>
-              <button
-                type="button"
-                disabled={isUpdating}
-                onClick={() => onApprove(id)}
-                className={clsx(
-                  'inline-flex items-center gap-0.5 font-semibold cursor-pointer disabled:opacity-50 transition-colors',
-                  aiEvaluation.canQuickApprove
-                    ? 'px-2 py-0.5 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-obsidian dark:hover:bg-emerald-400'
-                    : 'text-emerald-700 dark:text-emerald-400 hover:underline',
-                )}
-              >
-                <Check className="w-3 h-3 stroke-[2.5]" />
-                Aprobar
-              </button>
+              </>
+            ) : status === 'approved' ? (
               <button
                 type="button"
                 disabled={isUpdating}
                 onClick={triggerReject}
-                className="inline-flex items-center gap-0.5 font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer disabled:opacity-50"
+                className="font-medium text-red-600/80 dark:text-red-400/85 hover:text-red-700 dark:hover:text-red-300 cursor-pointer disabled:opacity-50"
               >
-                <X className="w-3 h-3 stroke-[2.5]" />
                 Rechazar
               </button>
-            </>
-          ) : status === 'approved' ? (
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={triggerReject}
-              className="font-semibold text-red-600/85 dark:text-red-400/90 hover:text-red-700 dark:hover:text-red-300 cursor-pointer disabled:opacity-50 transition-colors"
-            >
-              Rechazar
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() => onApprove(id)}
-              className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer disabled:opacity-50 transition-colors"
-            >
-              Aprobar
-            </button>
-          )}
+            ) : (
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={() => onApprove(id)}
+                className="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer disabled:opacity-50"
+              >
+                Aprobar
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* AI Pre-Validation Indicator (only shown when AI analysis exists, keeping legacy docs ultra-clean) */}
+        {aiEvaluation.hasAnalysis && (
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            {aiEvaluation.state === 'pre_validated' ? (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 select-none">
+                <Sparkles className="w-3 h-3 shrink-0" />
+                <span>Pre-validado por IA</span>
+                {aiEvaluation.confidencePercent !== null && (
+                  <span className="text-[10.5px] font-medium opacity-80 tabular-nums">
+                    ({aiEvaluation.confidencePercent}%)
+                  </span>
+                )}
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => stableImageUrl && setIsPreviewOpen(true)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                <AlertTriangle className="w-3 h-3 shrink-0" />
+                <span>
+                  Revisar alertas IA
+                  {aiEvaluation.alerts.length > 0 ? ` (${aiEvaluation.alerts.length})` : ''}
+                </span>
+              </button>
+            )}
+
+            {stableImageUrl && (
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(true)}
+                className="text-[10.5px] font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+              >
+                Ver datos
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Concise AI Discrepancy Alert Preview */}
@@ -401,7 +382,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               onClick={() => stableImageUrl && setIsPreviewOpen(true)}
               className="mt-1 font-semibold text-amber-800 dark:text-champagne-gold hover:underline cursor-pointer"
             >
-              +{aiEvaluation.alerts.length - 1} alerta(s) más · Ver comparativa
+              +{aiEvaluation.alerts.length - 1} alerta(s) más · Ver lectura con IA
             </button>
           )}
         </div>
@@ -417,12 +398,6 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
       {status === 'rejected' && rejectionReason && (
         <p className="text-[11px] text-red-700 dark:text-red-300 bg-red-50/70 dark:bg-red-500/10 rounded-lg px-2.5 py-1.5 leading-snug">
           <span className="font-semibold">Motivo:</span> {rejectionReason}
-        </p>
-      )}
-
-      {isExpired && hasActiveGrace && graceUntil && (
-        <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-500/10 rounded-lg px-2.5 py-1.5 leading-snug">
-          Prórroga activa hasta el <strong>{format(new Date(graceUntil), 'dd/MM/yyyy')}</strong>.
         </p>
       )}
 

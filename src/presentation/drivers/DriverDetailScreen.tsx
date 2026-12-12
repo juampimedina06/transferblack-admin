@@ -11,7 +11,6 @@ import { GenderVerificationBlock } from './components/DriverDetail/GenderVerific
 import {
   ArrowLeft,
   Calendar,
-  CalendarClock,
   MapPin,
   AlertTriangle,
   Check,
@@ -235,6 +234,12 @@ export const DriverDetailScreen: React.FC = () => {
     (doc) => doc.expiresAt && isBefore(new Date(doc.expiresAt), new Date()) && !hasActiveGrace(doc),
   );
 
+  const latestGraceUntil = allDocuments
+    .filter(hasActiveGrace)
+    .map((doc) => doc.graceUntil)
+    .filter((d): d is string => Boolean(d))
+    .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
+
   const primaryPlate = vehicles[0]?.plate ?? null;
   const aiSummary = allDocuments.reduce(
     (acc, doc) => {
@@ -405,39 +410,15 @@ export const DriverDetailScreen: React.FC = () => {
         </div>
       </header>
 
-      {/* Slim 1-Line Contextual Banner */}
-      {allDocsApproved && !hasExpiredDocs && (
-        <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-500/25 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
-          <p className="text-emerald-900 dark:text-gray-300 leading-relaxed">
-            <strong className="font-semibold text-emerald-950 dark:text-white">
-              Documentación 100% aprobada
-            </strong>{' '}
-            · Todos los documentos personales y del vehículo están validados.{' '}
-            {latestMeeting?.status === 'completed'
-              ? `Reunión presencial realizada el ${format(new Date(latestMeeting.scheduledAt), 'dd/MM/yyyy')}.`
-              : 'El formulario de reunión presencial fue desbloqueado.'}
-          </p>
-        </div>
-      )}
+      {/* Gold Hairline Divider */}
+      <div className="h-px bg-gradient-to-r from-champagne-gold/55 via-champagne-gold/20 to-transparent" />
 
+      {/* Only show top alerts when action is required */}
       {hasExpiredDocs && (
         <div className="bg-red-50/80 dark:bg-red-950/20 border border-red-200 dark:border-red-500/30 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs text-red-800 dark:text-red-300">
           <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />
           <span>
-            Hay documentos vencidos sin prórroga activa. Revisá las tarjetas resaltadas en rojo para otorgar plazo o rechazarlos.
-          </span>
-        </div>
-      )}
-
-      {!hasExpiredDocs && graceDocsCount > 0 && (
-        <div className="bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/90 dark:border-amber-500/30 rounded-xl px-4 py-2.5 flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-          <CalendarClock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-          <span>
-            {graceDocsCount === 1
-              ? '1 documento opera con plazo de gracia activo.'
-              : `${graceDocsCount} documentos operan con plazo de gracia activo.`}{' '}
-            El flujo permanece habilitado mientras renueva la documentación.
+            Hay documentos vencidos sin prórroga activa. Revisá los resaltados en rojo para otorgar plazo o rechazarlos.
           </span>
         </div>
       )}
@@ -455,8 +436,8 @@ export const DriverDetailScreen: React.FC = () => {
         </div>
       )}
 
-      {allDocuments.length > 0 && (
-        <div className="tb-admin-card rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {(aiSummary.analyzedCount > 0 || batchFeedback) && (
+        <div className="tb-admin-card rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-gray-900 dark:text-white">
               <Sparkles className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
@@ -467,12 +448,6 @@ export const DriverDetailScreen: React.FC = () => {
               <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 {aiSummary.alertsCount} con alertas IA
-              </span>
-            )}
-
-            {aiSummary.analyzedCount === 0 && (
-              <span className="text-gray-500 dark:text-gray-400">
-                Sin análisis automático en este legajo (revisión manual)
               </span>
             )}
 
@@ -501,41 +476,47 @@ export const DriverDetailScreen: React.FC = () => {
       )}
 
       {/* Main 2-Column Editorial Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start pt-1">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
         {/* LEFT COLUMN - Open Sections */}
-        <div className="xl:col-span-8 flex flex-col gap-8">
+        <div className="xl:col-span-8 flex flex-col gap-7">
           {/* Documentación personal */}
           <section className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-                Documentación personal
-              </h2>
-              <span
-                className={clsx(
-                  'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
-                  clearedPersonalDocs === driverDocuments.length && driverDocuments.length > 0
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-amber-700 dark:text-amber-400',
-                )}
-              >
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-bold text-gray-900 dark:text-white">
+                  Documentación personal
+                </h2>
                 <span
                   className={clsx(
-                    'w-1.5 h-1.5 rounded-full',
+                    'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
                     clearedPersonalDocs === driverDocuments.length && driverDocuments.length > 0
-                      ? 'bg-emerald-500 dark:bg-emerald-400'
-                      : 'bg-amber-500 dark:bg-amber-400',
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-amber-700 dark:text-amber-400',
                   )}
-                />
-                {clearedPersonalDocs} de {driverDocuments.length} habilitados
-              </span>
-            </div>
+                >
+                  <span
+                    className={clsx(
+                      'w-1.5 h-1.5 rounded-full',
+                      clearedPersonalDocs === driverDocuments.length && driverDocuments.length > 0
+                        ? 'bg-emerald-500 dark:bg-emerald-400'
+                        : 'bg-amber-500 dark:bg-amber-400',
+                    )}
+                  />
+                  {clearedPersonalDocs} de {driverDocuments.length} habilitados
+                </span>
+              </div>
 
-            <GenderVerificationBlock
-              driverId={id ?? driverProfile.id}
-              gender={personalData?.gender}
-              verifiedAt={driverProfile.genderVerifiedAt}
-              verifiedBy={driverProfile.genderVerifiedBy}
-            />
+              {!hasExpiredDocs && graceDocsCount > 0 && (
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+                  {graceDocsCount === 1
+                    ? '1 documento con prórroga activa'
+                    : `${graceDocsCount} documentos con prórroga activa`}
+                  {latestGraceUntil
+                    ? ` hasta el ${format(new Date(latestGraceUntil), 'dd/MM/yyyy')}.`
+                    : '.'}
+                </p>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-5">
               {driverDocuments.map((doc) => (
@@ -559,6 +540,13 @@ export const DriverDetailScreen: React.FC = () => {
                 />
               ))}
             </div>
+
+            <GenderVerificationBlock
+              driverId={id ?? driverProfile.id}
+              gender={personalData?.gender}
+              verifiedAt={driverProfile.genderVerifiedAt}
+              verifiedBy={driverProfile.genderVerifiedBy}
+            />
           </section>
 
           {/* Vehículo declarado */}

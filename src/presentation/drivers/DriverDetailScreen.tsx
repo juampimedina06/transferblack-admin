@@ -111,7 +111,7 @@ const getMeetingStatusConfig = (status?: DriverMeeting['status']) => {
 
 type ReviewableDocument = {
   status: string;
-  expiresAt?: string;
+  expiresAt?: string | null;
   graceUntil?: string | null;
 };
 

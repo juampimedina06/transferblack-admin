@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, matchPath, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   MapPin,
@@ -46,17 +46,27 @@ interface NavItemProps {
   disabled?: boolean;
   badge?: number | string;
   isCollapsed?: boolean;
+  /**
+   * Subrutas que tienen su propio item en el menu: estando en ellas, este item
+   * no se marca (por defecto NavLink marca toda ruta que empiece con `to`).
+   */
+  excludePaths?: string[];
 }
 
-const NavItem = ({ to, icon: Icon, label, disabled = false, badge, isCollapsed = false }: NavItemProps) => {
+const NavItem = ({ to, icon: Icon, label, disabled = false, badge, isCollapsed = false, excludePaths }: NavItemProps) => {
+  const { pathname } = useLocation();
+  const isExcluded = excludePaths?.some((path) => matchPath({ path, end: false }, pathname) !== null) ?? false;
   return (
     <NavLink
       to={to}
+      aria-current={isExcluded ? false : 'page'}
       title={isCollapsed ? label : undefined}
       onClick={(e) => {
         if (disabled) e.preventDefault();
       }}
-      className={({ isActive }) => twMerge(
+      className={({ isActive: matchesPath }) => {
+        const isActive = matchesPath && !isExcluded;
+        return twMerge(
         clsx(
           "flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative group border",
           isCollapsed ? "justify-center px-2" : "justify-start",
@@ -66,7 +76,8 @@ const NavItem = ({ to, icon: Icon, label, disabled = false, badge, isCollapsed =
               ? "tb-mineral-surface border-champagne-gold/35 text-champagne-gold font-semibold"
               : "border-transparent text-ash hover:text-platinum hover:bg-mineral-field/70"
         )
-      )}
+      );
+      }}
     >
       <div className="relative flex items-center justify-center">
         <Icon className="w-5 h-5 flex-shrink-0" />
@@ -209,7 +220,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 label="Traslados recurrentes"
                 isCollapsed={isSidebarCollapsed}
               />
-              <NavItem to="/conductores" icon={Users} label="Conductores" badge={pendingCount > 0 ? pendingCount : undefined} isCollapsed={isSidebarCollapsed} />
+              <NavItem to="/conductores" excludePaths={['/conductores/validar-genero']} icon={Users} label="Conductores" badge={pendingCount > 0 ? pendingCount : undefined} isCollapsed={isSidebarCollapsed} />
               <NavItem
                 to="/conductores/validar-genero"
                 icon={ShieldCheck}
@@ -240,7 +251,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <NavItem to="/promociones" icon={Tag} label="Promociones" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/vouchers" icon={Ticket} label="Vouchers y métricas" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/catalogo-vehiculos" icon={Car} label="Catálogo de Vehículos" isCollapsed={isSidebarCollapsed} />
-              <NavItem to="/pasajeros" icon={UserCircle} label="Pasajeros" isCollapsed={isSidebarCollapsed} />
+              <NavItem to="/pasajeros" excludePaths={['/pasajeros/reportes-genero']} icon={UserCircle} label="Pasajeros" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/pasajeros/reportes-genero" icon={Flag} label="Reportes de género" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/configuracion" icon={Settings} label="Configuración" isCollapsed={isSidebarCollapsed} />
             </nav>

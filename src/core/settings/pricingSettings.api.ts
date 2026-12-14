@@ -15,7 +15,14 @@ export interface ServiceTypePricing {
   currency: string;
 }
 
+export interface FarePolicy {
+  final_adjustment_percent: string;
+  long_distance_daytime_rate: string;
+  long_distance_nighttime_rate: string;
+}
+
 export interface PricingSettings {
+  fare_policy?: FarePolicy;
   default_minimum_fare: string;
   service_types: ServiceTypePricing[];
 }
@@ -36,6 +43,11 @@ export type ServiceTypePricingChanges = Partial<
 
 export const getPricingSettings = async (): Promise<PricingSettings> => {
   const { data } = await adminApi.get<{ data: PricingSettings }>('/admin/settings/pricing');
+  return data.data;
+};
+
+export const updateFarePolicy = async (policy: FarePolicy): Promise<FarePolicy> => {
+  const { data } = await adminApi.patch<{ data: FarePolicy }>('/admin/settings/pricing', policy);
   return data.data;
 };
 

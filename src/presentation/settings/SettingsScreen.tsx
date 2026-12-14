@@ -10,6 +10,7 @@ import {
   type ServiceTypePricingChanges,
 } from '../../core/settings/pricingSettings.api';
 import { extractApiErrorMessage } from '../../core/api/adminApi';
+import { FarePolicyCard } from './FarePolicyCard';
 import { DispatchRadiusCard } from './DispatchRadiusCard';
 import { WorkspaceBackgroundCard } from './WorkspaceBackgroundCard';
 
@@ -384,6 +385,8 @@ export default function SettingsScreen() {
                 </button>
               </div>
             )}
+
+            {data?.fare_policy && <FarePolicyCard policy={data.fare_policy} />}
 
             {activeServiceTypes.map((serviceType) => (
               <ServiceTypeCard

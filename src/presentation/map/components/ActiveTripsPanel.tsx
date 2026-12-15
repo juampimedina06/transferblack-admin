@@ -4,6 +4,7 @@ import type { TripListItem, TripStatus } from '../../../core/trips/interfaces/tr
 
 interface Props {
   trips: TripListItem[];
+  embedded?: boolean;
   onSelectTrip?: (tripId: string) => void;
   onOpenManualAssign: (trip: TripListItem) => void;
   onExpandRadius: (tripId: string) => void;
@@ -60,6 +61,7 @@ function formatElapsed(createdAt: string): { text: string; isAlert: boolean } {
 
 export const ActiveTripsPanel: React.FC<Props> = ({
   trips,
+  embedded = false,
   onSelectTrip,
   onOpenManualAssign,
   onExpandRadius,
@@ -82,7 +84,13 @@ export const ActiveTripsPanel: React.FC<Props> = ({
   }, [trips]);
 
   return (
-    <aside className="w-full lg:w-[380px] xl:w-[420px] flex-shrink-0 bg-white dark:bg-obsidian border border-gray-200 dark:border-white/10 rounded-xl flex flex-col h-full overflow-hidden shadow-sm">
+    <aside
+      className={
+        embedded
+          ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
+          : 'w-full lg:w-[380px] xl:w-[420px] flex-shrink-0 bg-white dark:bg-obsidian border border-gray-200 dark:border-white/10 rounded-xl flex flex-col h-full overflow-hidden shadow-sm'
+      }
+    >
       {/* Encabezado del panel */}
       <div className="p-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
         <div>

@@ -22,10 +22,15 @@ import {
   MessageCircle,
   IdCard,
   WifiOff,
+  ShieldAlert,
+  AlertTriangle,
+  Layers,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { HeatLayer, type HeatPoint } from './HeatLayer';
+import { RedZonesMapLayer } from './RedZonesMapLayer';
+import { RedZoneGeometryEditor } from './RedZoneGeometryEditor';
 import { getDemandHeatmap } from '../../../core/map/actions/getDemandHeatmap.action';
 import { GoogleMapsProvider } from '../../shared/googleMaps/GoogleMapsProvider';
 import { GOOGLE_MAPS_MAP_ID, supportsAdvancedMarkers } from '../../shared/googleMaps/googleMapsConfig';
@@ -35,6 +40,13 @@ import type {
   DriverAvailabilityStatus,
   DriverConnectionStatus,
 } from '../../../core/map/interfaces/live-map.interface';
+import type {
+  CommunityDangerCluster,
+  LatLngPoint,
+  RedZone,
+  RedZoneSeverity,
+  RedZoneShapeType,
+} from '../../../core/redZones/interfaces/red-zone.interface';
 import { TRIP_STATUS_LABELS } from '../../trips/tripStatusLabels';
 
 // Coordenadas default de centro (Córdoba Capital)
@@ -511,14 +523,21 @@ function fitFleet(map: google.maps.Map, features: DriverLocationFeature[]) {
   });
 }
 
+interface FlyTarget {
+  lat: number;
+  lng: number;
+  zoom?: number;
+  seq: number;
+}
+
 interface MapControllerProps {
   features: DriverLocationFeature[];
   recenterTrigger: number;
-  flyTarget: google.maps.LatLngLiteral | null;
+  flyTarget: FlyTarget | null;
   isFullscreen?: boolean;
 }
 
-/** Equivalente a los hooks useMap de react-leaflet: fit bounds inicial, recentrado, vuelo al aeropuerto y resize en fullscreen. */
+/** Equivalente a los hooks useMap de react-leaflet: fit bounds inicial, recentrado, vuelo a coordenadas y resize en fullscreen. */
 function MapController({ features, recenterTrigger, flyTarget, isFullscreen }: MapControllerProps) {
   const map = useMap();
   const hasFittedRef = useRef(false);
@@ -542,8 +561,8 @@ function MapController({ features, recenterTrigger, flyTarget, isFullscreen }: M
 
   useEffect(() => {
     if (!map || !flyTarget) return;
-    map.panTo(flyTarget);
-    map.setZoom(14);
+    map.panTo({ lat: flyTarget.lat, lng: flyTarget.lng });
+    map.setZoom(flyTarget.zoom ?? 14);
   }, [map, flyTarget]);
 
   useEffect(() => {
@@ -559,6 +578,17 @@ function MapController({ features, recenterTrigger, flyTarget, isFullscreen }: M
   return null;
 }
 
+export interface LiveMapEditorProps {
+  active: boolean;
+  shapeType: RedZoneShapeType;
+  severity: RedZoneSeverity;
+  polygonCoords: LatLngPoint[];
+  circleCenter: LatLngPoint | null;
+  circleRadiusMeters: number;
+  onPolygonChange: (coords: LatLngPoint[]) => void;
+  onCircleChange: (center: LatLngPoint, radiusMeters: number) => void;
+}
+
 interface Props {
   features: DriverLocationFeature[];
   filterStatus: 'all' | 'online' | 'in_trip' | 'offline';
@@ -566,15 +596,23 @@ interface Props {
   onSelectTrip?: (tripId: string) => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  redZones?: RedZone[];
+  dangerClusters?: CommunityDangerCluster[];
+  editingZoneId?: string | null;
+  selectedClusterId?: string | null;
+  externalFlyTarget?: FlyTarget | null;
+  onSelectZone?: (zone: RedZone) => void;
+  onSelectCluster?: (cluster: CommunityDangerCluster) => void;
+  editor?: LiveMapEditorProps;
 }
 
-type MapMode = 'points' | 'supply' | 'demand';
-
-const MAP_MODES: { value: MapMode; label: string }[] = [
-  { value: 'points', label: 'Choferes' },
-  { value: 'supply', label: 'Calor: choferes' },
-  { value: 'demand', label: 'Calor: pedidos (30 días)' },
-];
+interface MapLayersState {
+  drivers: boolean;
+  fleetHeatmap: boolean;
+  demandHeatmap: boolean;
+  officialRedZones: boolean;
+  communityReports: boolean;
+}
 
 export const LiveMapCanvas: React.FC<Props> = ({
   features,
@@ -583,15 +621,40 @@ export const LiveMapCanvas: React.FC<Props> = ({
   onSelectTrip,
   isFullscreen = false,
   onToggleFullscreen,
+  redZones = [],
+  dangerClusters = [],
+  editingZoneId = null,
+  selectedClusterId = null,
+  externalFlyTarget = null,
+  onSelectZone,
+  onSelectCluster,
+  editor,
 }) => {
   const [recenterCount, setRecenterCount] = useState(0);
-  const [flyTarget, setFlyTarget] = useState<google.maps.LatLngLiteral | null>(null);
-  const [mode, setMode] = useState<MapMode>('points');
+  const [internalFlyTarget, setInternalFlyTarget] = useState<FlyTarget | null>(null);
+  const [layers, setLayers] = useState<MapLayersState>({
+    drivers: true,
+    fleetHeatmap: false,
+    demandHeatmap: false,
+    officialRedZones: true,
+    communityReports: true,
+  });
+
+  const activeFlyTarget = useMemo<FlyTarget | null>(() => {
+    if (externalFlyTarget && internalFlyTarget) {
+      return externalFlyTarget.seq >= internalFlyTarget.seq ? externalFlyTarget : internalFlyTarget;
+    }
+    return externalFlyTarget ?? internalFlyTarget;
+  }, [externalFlyTarget, internalFlyTarget]);
+
+  const toggleLayer = (key: keyof MapLayersState) => {
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const { data: demand } = useQuery({
     queryKey: ['demand-heatmap', 30],
     queryFn: () => getDemandHeatmap(30),
-    enabled: mode === 'demand',
+    enabled: layers.demandHeatmap,
     staleTime: 5 * 60_000,
   });
 
@@ -612,7 +675,7 @@ export const LiveMapCanvas: React.FC<Props> = ({
   }, [features]);
 
   const handleAirportClick = () => {
-    setFlyTarget(AIRPORT_COORDS);
+    setInternalFlyTarget({ ...AIRPORT_COORDS, zoom: 14, seq: Date.now() });
   };
 
   return (
@@ -637,26 +700,62 @@ export const LiveMapCanvas: React.FC<Props> = ({
           <MapController
             features={features}
             recenterTrigger={recenterCount}
-            flyTarget={flyTarget}
+            flyTarget={activeFlyTarget}
             isFullscreen={isFullscreen}
           />
 
-          {mode === 'supply' && <HeatLayer points={supplyPoints} color="#10B981" />}
-          {mode === 'demand' && <HeatLayer points={demand?.points ?? []} color="#F59E0B" />}
+          {layers.fleetHeatmap && <HeatLayer points={supplyPoints} color="#10B981" />}
+          {layers.demandHeatmap && <HeatLayer points={demand?.points ?? []} color="#F59E0B" />}
 
-          {mode === 'points' &&
-            features.map((feat) =>
-            supportsAdvancedMarkers ? (
-              <AdvancedDriverMarker key={feat.properties.driverId} feature={feat} onSelectTrip={onSelectTrip} />
-            ) : (
-              <ClassicDriverMarker key={feat.properties.driverId} feature={feat} onSelectTrip={onSelectTrip} />
-            )
+          <RedZonesMapLayer
+            zones={redZones}
+            clusters={dangerClusters}
+            showOfficialZones={layers.officialRedZones}
+            showCommunityReports={layers.communityReports}
+            editingZoneId={editingZoneId}
+            selectedClusterId={selectedClusterId}
+            onSelectZone={(zone) => onSelectZone?.(zone)}
+            onSelectCluster={(cluster) => onSelectCluster?.(cluster)}
+          />
+
+          {editor && (
+            <RedZoneGeometryEditor
+              active={editor.active}
+              shapeType={editor.shapeType}
+              severity={editor.severity}
+              polygonCoords={editor.polygonCoords}
+              circleCenter={editor.circleCenter}
+              circleRadiusMeters={editor.circleRadiusMeters}
+              onPolygonChange={editor.onPolygonChange}
+              onCircleChange={editor.onCircleChange}
+            />
           )}
+
+          {layers.drivers &&
+            features.map((feat) =>
+              supportsAdvancedMarkers ? (
+                <AdvancedDriverMarker key={feat.properties.driverId} feature={feat} onSelectTrip={onSelectTrip} />
+              ) : (
+                <ClassicDriverMarker key={feat.properties.driverId} feature={feat} onSelectTrip={onSelectTrip} />
+              ),
+            )}
         </Map>
       </GoogleMapsProvider>
 
-      {/* Overlay Superior Izquierdo: Leyenda de estados */}
-      <div className="absolute top-4 left-4 z-[400] bg-neutral-900/90 backdrop-blur-md border border-white/10 rounded-xl p-3 shadow-xl pointer-events-auto">
+      {/* Banner flotante cuando está activo el editor geoespacial */}
+      {editor?.active && (
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[410] flex items-center gap-2 rounded-full border border-champagne-gold/60 bg-neutral-950/95 px-4 py-2 text-xs font-semibold text-white shadow-2xl backdrop-blur-md pointer-events-none">
+          <span className="h-2 w-2 rounded-full bg-champagne-gold animate-pulse" />
+          <span>
+            {editor.shapeType === 'polygon'
+              ? 'Modo dibujo: hacé clic en el mapa para marcar vértices y arrastralos para editar'
+              : 'Modo radio: hacé clic en el mapa para ubicar el centro y arrastrá el borde para ajustar'}
+          </span>
+        </div>
+      )}
+
+      {/* Overlay Superior Izquierdo: Leyenda de estados y capas */}
+      <div className="absolute top-4 left-4 z-[400] bg-neutral-900/90 backdrop-blur-md border border-white/10 rounded-xl p-3 shadow-xl pointer-events-auto max-w-[210px]">
         <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block mb-2">
           Choferes conectados
         </span>
@@ -682,7 +781,37 @@ export const LiveMapCanvas: React.FC<Props> = ({
           </div>
         </div>
         {features.length === 0 && (
-          <p className="mt-2 max-w-[180px] text-[11px] text-gray-400">No hay choferes conectados ahora.</p>
+          <p className="mt-1.5 text-[11px] text-gray-400">No hay choferes conectados ahora.</p>
+        )}
+
+        {(layers.officialRedZones || layers.communityReports) && (
+          <div className="mt-2.5 pt-2.5 border-t border-white/10 space-y-1.5 text-xs text-gray-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">
+              Seguridad y alertas
+            </span>
+            {layers.officialRedZones && (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-amber-400/80 border border-amber-300" />
+                  <span>Precaución</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-orange-500/80 border border-orange-300" />
+                  <span>Alto riesgo</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-sm bg-red-500/80 border border-red-300" />
+                  <span>Restringida</span>
+                </div>
+              </>
+            )}
+            {layers.communityReports && (
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-purple-500 border border-fuchsia-300" />
+                <span>Reportes choferes ({dangerClusters.length})</span>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -708,55 +837,100 @@ export const LiveMapCanvas: React.FC<Props> = ({
         </button>
       )}
 
-      {/* Overlay Inferior Izquierdo: Filtros tipo pastilla (Pills) */}
-      <div className="absolute bottom-4 left-4 z-[400] flex flex-wrap items-center gap-2 pointer-events-auto">
-        {/* Todos los estados */}
-        <button
-          type="button"
-          onClick={() => onFilterStatusChange('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-md transition-all shadow-md ${
-            filterStatus === 'all'
-              ? 'bg-champagne-gold text-neutral-950 font-bold shadow-[0_0_12px_rgba(212,175,55,0.4)]'
-              : 'bg-neutral-900/90 text-gray-300 hover:text-white border border-white/10 hover:bg-neutral-800'
-          }`}
-        >
-          Todos los estados
-        </button>
-
-        {/* Modo: puntos o mapa de calor */}
-        <div className="flex items-center rounded-lg bg-neutral-900/90 border border-white/10 backdrop-blur-md shadow-md overflow-hidden">
-          {MAP_MODES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setMode(option.value)}
-              className={`flex items-center gap-1 px-3 py-1.5 text-xs font-semibold transition-colors ${
-                mode === option.value ? 'bg-champagne-gold text-neutral-950' : 'text-gray-300 hover:text-white'
-              }`}
-            >
-              {option.value === 'points' ? <MapPin className="w-3.5 h-3.5" /> : <Flame className="w-3.5 h-3.5" />}
-              {option.label}
-            </button>
-          ))}
-        </div>
-        {mode === 'demand' && demand && (
-          <span className="px-2 py-1 rounded-lg text-[11px] bg-neutral-900/90 text-gray-300 border border-white/10">
-            {demand.total} pedidos
-          </span>
+      {/* Overlay Inferior Izquierdo: Capas simultáneas y accesos rápidos */}
+      <div className="absolute bottom-4 left-4 right-14 z-[400] flex flex-wrap items-center gap-1.5 pointer-events-auto">
+        {filterStatus !== 'all' && (
+          <button
+            type="button"
+            onClick={() => onFilterStatusChange('all')}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-md bg-neutral-900/90 text-gray-300 hover:text-white border border-white/10 hover:bg-neutral-800 transition-all shadow-md"
+          >
+            Todos los estados
+          </button>
         )}
+
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-neutral-950/90 border border-white/10 p-1 backdrop-blur-md shadow-xl">
+          <span className="hidden sm:inline-flex items-center gap-1 px-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <Layers className="w-3 h-3 text-champagne-gold" />
+            Capas
+          </span>
+
+          <button
+            type="button"
+            onClick={() => toggleLayer('drivers')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              layers.drivers ? 'bg-champagne-gold text-neutral-950' : 'text-gray-300 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            Choferes
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleLayer('fleetHeatmap')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              layers.fleetHeatmap
+                ? 'bg-emerald-500 text-neutral-950'
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            Densidad flota
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleLayer('demandHeatmap')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              layers.demandHeatmap
+                ? 'bg-amber-500 text-neutral-950'
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <Flame className="w-3.5 h-3.5" />
+            Pedidos 30d{layers.demandHeatmap && demand ? ` (${demand.total})` : ''}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleLayer('officialRedZones')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              layers.officialRedZones
+                ? 'bg-red-500 text-white'
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <ShieldAlert className="w-3.5 h-3.5" />
+            Zonas Rojas ({redZones.filter((z) => z.isActive).length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleLayer('communityReports')}
+            className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              layers.communityReports
+                ? 'bg-purple-600 text-white'
+                : 'text-gray-300 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <AlertTriangle className="w-3.5 h-3.5" />
+            Reportes ({dangerClusters.length})
+          </button>
+        </div>
 
         {/* Zona aeropuerto */}
         <button
           type="button"
           onClick={handleAirportClick}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-md bg-neutral-900/90 text-gray-300 hover:text-white border border-white/10 hover:bg-neutral-800 transition-all shadow-md"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold backdrop-blur-md bg-neutral-900/90 text-gray-300 hover:text-white border border-white/10 hover:bg-neutral-800 transition-all shadow-md"
         >
           <Compass className="w-3.5 h-3.5 text-champagne-gold" />
-          <span>Zona aeropuerto</span>
+          <span>Aeropuerto</span>
         </button>
       </div>
 
-      {/* Botón Flotante Inferior Derecho: Centrar Flota */}
+      {/* Botón Flotante Superior Derecho: Centrar Flota */}
       <button
         type="button"
         onClick={() => setRecenterCount((c) => c + 1)}

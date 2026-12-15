@@ -32,6 +32,7 @@ import MerchantsScreen from './presentation/merchants/MerchantsScreen';
 import PromotionsScreen from './presentation/promotions/PromotionsScreen';
 import VouchersDashboardScreen from './presentation/vouchers/VouchersDashboardScreen';
 import VehicleCatalogScreen from './presentation/vehicleCatalog/VehicleCatalogScreen';
+import VehicleChangesScreen from './presentation/vehicleChanges/VehicleChangesScreen';
 import { VaultProtectedSection } from './presentation/security/components/VaultProtectedSection';
 
 
@@ -68,6 +69,7 @@ function App() {
             <Route path="/traslados-recurrentes" element={<RecurringTripsScreen />} />
             <Route path="/conductores" element={<DriversScreen />} />
             <Route path="/conductores/validar-genero" element={<GenderVerificationScreen />} />
+            <Route path="/conductores/cambios-vehiculo" element={<VehicleChangesScreen />} />
             <Route path="/conductores/:id" element={<DriverDetailScreen />} />
             <Route
               path="/retiros"

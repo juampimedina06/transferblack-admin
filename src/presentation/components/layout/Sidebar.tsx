@@ -13,6 +13,7 @@ import {
 
   UserCircle,
   Car,
+  ArrowLeftRight,
   Store,
   Tag,
   Ticket,
@@ -33,6 +34,7 @@ import { usePayouts } from '../../payouts/hooks/usePayouts';
 import { useScheduledTripAlerts } from '../../scheduledTrips/hooks/useScheduledTripAlerts';
 import { useGenderVerificationQueue } from '../../genderVerification/hooks/useGenderVerificationQueue';
 import { useRefundClaims } from '../../refundClaims/hooks/useRefundClaims';
+import { useVehicleChangeRequests } from '../../vehicleChanges/hooks/useVehicleChanges';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -127,6 +129,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { data: refundClaimsData } = useRefundClaims({ status: 'pending', page: 1, limit: 1 });
   const pendingRefundClaimsCount = refundClaimsData?.pagination?.total || 0;
 
+  const { data: vehicleChangesData } = useVehicleChangeRequests({ status: 'pending', page: 1, limit: 1 });
+  const pendingVehicleChangesCount = vehicleChangesData?.pagination?.totalCount || 0;
+
   return (
     <>
       {/* Overlay mobile */}
@@ -220,7 +225,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 label="Traslados recurrentes"
                 isCollapsed={isSidebarCollapsed}
               />
-              <NavItem to="/conductores" excludePaths={['/conductores/validar-genero']} icon={Users} label="Conductores" badge={pendingCount > 0 ? pendingCount : undefined} isCollapsed={isSidebarCollapsed} />
+              <NavItem to="/conductores" excludePaths={['/conductores/validar-genero', '/conductores/cambios-vehiculo']} icon={Users} label="Conductores" badge={pendingCount > 0 ? pendingCount : undefined} isCollapsed={isSidebarCollapsed} />
+              <NavItem
+                to="/conductores/cambios-vehiculo"
+                icon={ArrowLeftRight}
+                label="Cambios de vehículo"
+                badge={pendingVehicleChangesCount > 0 ? pendingVehicleChangesCount : undefined}
+                isCollapsed={isSidebarCollapsed}
+              />
               <NavItem
                 to="/conductores/validar-genero"
                 icon={ShieldCheck}

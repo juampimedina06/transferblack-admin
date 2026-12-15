@@ -5,6 +5,7 @@ const PAGE_TITLES: { prefix: string; title: string }[] = [
   { prefix: '/viajes-reservados', title: 'Viajes reservados' },
   { prefix: '/viajes', title: 'Viajes' },
   { prefix: '/traslados-recurrentes', title: 'Traslados recurrentes' },
+  { prefix: '/conductores/cambios-vehiculo', title: 'Cambios de vehículo' },
   { prefix: '/conductores', title: 'Conductores' },
   { prefix: '/retiros', title: 'Retiros y billeteras' },
   { prefix: '/reclamos-reembolso', title: 'Reclamos de reembolso' },

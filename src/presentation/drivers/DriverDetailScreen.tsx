@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useDriverDetail } from './hooks/useDriverDetail';
 import { DriverDetailSkeleton } from './components/DriverDetail/DriverDetailSkeleton';
 import { DocumentCard, type DocumentRejectPayload } from './components/DriverDetail/DocumentCard';
@@ -20,6 +20,8 @@ import {
   Lock,
   Clock,
   Sparkles,
+  ChevronDown,
+  ExternalLink,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format, differenceInYears, isAfter, isBefore } from 'date-fns';
@@ -139,6 +141,7 @@ export const DriverDetailScreen: React.FC = () => {
   const [rejectingDoc, setRejectingDoc] = useState<DocumentRejectPayload | null>(null);
   const [rejectingApp, setRejectingApp] = useState(false);
   const [isAvatarPreviewOpen, setIsAvatarPreviewOpen] = useState(false);
+  const [showArchivedVehicles, setShowArchivedVehicles] = useState(false);
   const [batchFeedback, setBatchFeedback] = useState<string | null>(null);
   const [gracePeriodDoc, setGracePeriodDoc] = useState<{
     id: string;
@@ -190,12 +193,36 @@ export const DriverDetailScreen: React.FC = () => {
   const approvalConfig = getApprovalStatusConfig(driverProfile.approvalStatus);
   const meetingConfig = getMeetingStatusConfig(latestMeeting?.status);
 
-  const allDocuments = [...driverDocuments, ...vehicleDocuments];
+  const isArchivedVehicleStatus = (status: string) => status === 'replaced' || status === 'rejected';
+  const vehicleStatusRank = (status: string) => {
+    if (status === 'approved') return 0;
+    if (status === 'pending') return 1;
+    if (status === 'replaced') return 2;
+    return 3;
+  };
+
+  const sortedVehicles = [...vehicles].sort(
+    (a, b) => vehicleStatusRank(a.status) - vehicleStatusRank(b.status),
+  );
+  const currentVehicles = sortedVehicles.filter((v) => !isArchivedVehicleStatus(v.status));
+  const archivedVehicles = sortedVehicles.filter((v) => isArchivedVehicleStatus(v.status));
+  const displayVehicles = currentVehicles.length > 0 ? currentVehicles : sortedVehicles;
+
+  const getDocsForVehicle = (vehicleId: string) =>
+    vehicleDocuments.filter((doc) =>
+      doc.vehicleId ? doc.vehicleId === vehicleId : displayVehicles.length === 1,
+    );
+
+  const activeVehicleIds = new Set(displayVehicles.map((v) => v.id));
+  const activeVehicleDocuments = vehicleDocuments.filter((doc) =>
+    doc.vehicleId ? activeVehicleIds.has(doc.vehicleId) : true,
+  );
+
+  const allDocuments = [...driverDocuments, ...activeVehicleDocuments];
   const allDocsApproved = allDocuments.length > 0 && allDocuments.every(isDocCleared);
   const pendingDocsCount = allDocuments.filter((d) => !isDocCleared(d)).length;
   const graceDocsCount = allDocuments.filter(hasActiveGrace).length;
   const clearedPersonalDocs = driverDocuments.filter(isDocCleared).length;
-  const clearedVehicleDocs = vehicleDocuments.filter(isDocCleared).length;
 
   const handleApproveDocument = (docId: string) => {
     documentMutation.mutate({ docId, status: 'approved' });
@@ -243,7 +270,7 @@ export const DriverDetailScreen: React.FC = () => {
     .filter((d): d is string => Boolean(d))
     .sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0];
 
-  const primaryPlate = vehicles[0]?.plate ?? null;
+  const primaryPlate = displayVehicles[0]?.plate ?? null;
   const aiSummary = allDocuments.reduce(
     (acc, doc) => {
       const isVehicleDoc = 'vehicleId' in doc && Boolean(doc.vehicleId);
@@ -545,84 +572,183 @@ export const DriverDetailScreen: React.FC = () => {
             />
           </section>
 
-          {/* Vehículo declarado */}
-          {vehicles.map((vehicle) => (
-            <section key={vehicle.id} className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-                  Vehículo declarado
-                </h2>
-                <span
-                  className={clsx(
-                    'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
-                    clearedVehicleDocs === vehicleDocuments.length && vehicleDocuments.length > 0
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-amber-700 dark:text-amber-400',
-                  )}
-                >
+          {/* Vehículo declarado (solo unidades vigentes / activas, filtrando documentos por vehicleId) */}
+          {displayVehicles.map((vehicle) => {
+            const docsForVehicle = getDocsForVehicle(vehicle.id);
+            const clearedForVehicle = docsForVehicle.filter(isDocCleared).length;
+            const isPendingChange =
+              vehicle.status === 'pending' && driverProfile.approvalStatus === 'approved';
+
+            return (
+              <section key={vehicle.id} className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-sm font-bold text-gray-900 dark:text-white">
+                      {isPendingChange ? 'Cambio de vehículo pendiente' : 'Vehículo declarado'}
+                    </h2>
+                    {isPendingChange && (
+                      <Link
+                        to="/conductores/cambios-vehiculo"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-champagne-gold hover:underline"
+                      >
+                        Auditar cambio
+                        <ExternalLink className="w-3 h-3" />
+                      </Link>
+                    )}
+                  </div>
                   <span
                     className={clsx(
-                      'w-1.5 h-1.5 rounded-full',
-                      clearedVehicleDocs === vehicleDocuments.length && vehicleDocuments.length > 0
-                        ? 'bg-emerald-500 dark:bg-emerald-400'
-                        : 'bg-amber-500 dark:bg-amber-400',
+                      'inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap select-none',
+                      clearedForVehicle === docsForVehicle.length && docsForVehicle.length > 0
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-amber-700 dark:text-amber-400',
                     )}
-                  />
-                  {clearedVehicleDocs} de {vehicleDocuments.length} habilitados
-                </span>
-              </div>
+                  >
+                    <span
+                      className={clsx(
+                        'w-1.5 h-1.5 rounded-full',
+                        clearedForVehicle === docsForVehicle.length && docsForVehicle.length > 0
+                          ? 'bg-emerald-500 dark:bg-emerald-400'
+                          : 'bg-amber-500 dark:bg-amber-400',
+                      )}
+                    />
+                    {clearedForVehicle} de {docsForVehicle.length} habilitados
+                  </span>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    Patente
-                  </p>
-                  <p className="text-sm font-bold text-gray-900 dark:text-white uppercase mt-0.5">
-                    {vehicle.plate}
-                  </p>
+                <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                      Patente
+                    </p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white uppercase mt-0.5">
+                      {vehicle.plate}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                      Marca
+                    </p>
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
+                      {vehicle.brand}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
+                      Modelo
+                    </p>
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
+                      {vehicle.model} {vehicle.year}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    Marca
-                  </p>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
-                    {vehicle.brand}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                    Modelo
-                  </p>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white mt-0.5">
-                    {vehicle.model} {vehicle.year}
-                  </p>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {vehicleDocuments.map((doc) => (
-                  <DocumentCard
-                    key={doc.id}
-                    {...doc}
-                    variant="wide"
-                    declaredPlate={vehicle.plate}
-                    onApprove={handleApproveDocument}
-                    onReject={setRejectingDoc}
-                    onGrantGracePeriod={(docId, title, graceUntil) =>
-                      setGracePeriodDoc({ id: docId, title, graceUntil })
-                    }
-                    isUpdating={
-                      (documentMutation.isPending && documentMutation.variables?.docId === doc.id) ||
-                      (batchApproveDocumentsMutation.isPending &&
-                        aiSummary.quickApprovableIds.includes(doc.id)) ||
-                      (gracePeriodMutation.isPending &&
-                        gracePeriodMutation.variables?.docId === doc.id)
-                    }
-                  />
-                ))}
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {docsForVehicle.map((doc) => (
+                    <DocumentCard
+                      key={doc.id}
+                      {...doc}
+                      variant="wide"
+                      declaredPlate={vehicle.plate}
+                      onApprove={handleApproveDocument}
+                      onReject={setRejectingDoc}
+                      onGrantGracePeriod={(docId, title, graceUntil) =>
+                        setGracePeriodDoc({ id: docId, title, graceUntil })
+                      }
+                      isUpdating={
+                        (documentMutation.isPending && documentMutation.variables?.docId === doc.id) ||
+                        (batchApproveDocumentsMutation.isPending &&
+                          aiSummary.quickApprovableIds.includes(doc.id)) ||
+                        (gracePeriodMutation.isPending &&
+                          gracePeriodMutation.variables?.docId === doc.id)
+                      }
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+
+          {/* Historial colapsable de vehículos reemplazados o rechazados */}
+          {archivedVehicles.length > 0 && currentVehicles.length > 0 && (
+            <section className="tb-admin-card rounded-2xl overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setShowArchivedVehicles((prev) => !prev)}
+                className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-gray-50/70 dark:hover:bg-white/[0.03] transition-colors"
+              >
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                    Historial de vehículos anteriores ({archivedVehicles.length})
+                  </h3>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                    Unidades reemplazadas o solicitudes rechazadas previamente.
+                  </p>
+                </div>
+                <ChevronDown
+                  className={clsx(
+                    'w-4 h-4 text-gray-400 transition-transform duration-200',
+                    showArchivedVehicles && 'rotate-180',
+                  )}
+                />
+              </button>
+
+              {showArchivedVehicles && (
+                <div className="px-5 pb-5 pt-2 border-t border-gray-100 dark:border-white/[0.06] space-y-6">
+                  {archivedVehicles.map((vehicle) => {
+                    const docsForVehicle = getDocsForVehicle(vehicle.id);
+                    const statusLabel = vehicle.status === 'replaced' ? 'Reemplazado' : 'Rechazado';
+                    return (
+                      <div key={vehicle.id} className="space-y-3 opacity-85">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-3 text-xs">
+                            <span className="font-mono font-bold uppercase text-gray-900 dark:text-white">
+                              {vehicle.plate}
+                            </span>
+                            <span className="text-gray-600 dark:text-gray-300">
+                              {vehicle.brand} {vehicle.model} {vehicle.year}
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+                            <span
+                              className={clsx(
+                                'w-1.5 h-1.5 rounded-full',
+                                vehicle.status === 'replaced' ? 'bg-gray-400' : 'bg-red-500',
+                              )}
+                            />
+                            {statusLabel}
+                          </span>
+                        </div>
+                        {docsForVehicle.length > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {docsForVehicle.map((doc) => (
+                              <DocumentCard
+                                key={doc.id}
+                                {...doc}
+                                variant="wide"
+                                declaredPlate={vehicle.plate}
+                                onApprove={handleApproveDocument}
+                                onReject={setRejectingDoc}
+                                onGrantGracePeriod={(docId, title, graceUntil) =>
+                                  setGracePeriodDoc({ id: docId, title, graceUntil })
+                                }
+                                isUpdating={
+                                  (documentMutation.isPending &&
+                                    documentMutation.variables?.docId === doc.id) ||
+                                  (gracePeriodMutation.isPending &&
+                                    gracePeriodMutation.variables?.docId === doc.id)
+                                }
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </section>
-          ))}
+          )}
 
           {/* Reseñas del conductor */}
           <DriverReviewsCard key={driverProfile.id} driverId={driverProfile.id} />

@@ -545,7 +545,7 @@ export const LiveMapScreen: React.FC = () => {
                 type="button"
                 disabled={deleteMutation.isPending}
                 onClick={() => setZonePendingDelete(null)}
-                className="rounded-lg border border-gray-300 dark:border-white/15 px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-50"
+                className="tb-btn-rhodium rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -553,7 +553,7 @@ export const LiveMapScreen: React.FC = () => {
                 type="button"
                 disabled={deleteMutation.isPending}
                 onClick={handleConfirmDeleteZone}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-50"
               >
                 {deleteMutation.isPending ? (
                   <>

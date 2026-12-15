@@ -133,13 +133,13 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
     <aside className="tb-admin-card w-full lg:w-[390px] xl:w-[430px] flex-shrink-0 rounded-xl flex flex-col h-full overflow-hidden">
       {/* Segmented pill tabs */}
       <div className="p-3 border-b border-gray-200 dark:border-white/10">
-        <div className="grid grid-cols-3 gap-1 rounded-full bg-gray-100 dark:bg-white/[0.05] p-1 border border-gray-200/80 dark:border-white/10">
+        <div className="tb-admin-pill grid grid-cols-3 gap-1 rounded-full p-1">
           <button
             type="button"
             onClick={() => onTabChange('trips')}
             className={`rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'trips'
-                ? 'bg-white dark:bg-white/15 text-gray-900 dark:text-champagne-gold shadow-sm'
+                ? 'bg-white dark:bg-white/[0.12] text-gray-900 dark:text-champagne-gold shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -151,7 +151,7 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
             onClick={() => onTabChange('zones')}
             className={`rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'zones'
-                ? 'bg-white dark:bg-white/15 text-gray-900 dark:text-champagne-gold shadow-sm'
+                ? 'bg-white dark:bg-white/[0.12] text-gray-900 dark:text-champagne-gold shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -163,7 +163,7 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
             onClick={() => onTabChange('reports')}
             className={`rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
               activeTab === 'reports'
-                ? 'bg-white dark:bg-white/15 text-gray-900 dark:text-champagne-gold shadow-sm'
+                ? 'bg-white dark:bg-white/[0.12] text-gray-900 dark:text-champagne-gold shadow-sm'
                 : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
             }`}
           >
@@ -194,29 +194,29 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
       {/* Tab 2: Official Red Zones */}
       {activeTab === 'zones' && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-          <div className="p-3 border-b border-gray-200 dark:border-white/10 space-y-2.5">
+          <div className="p-3.5 border-b border-gray-200 dark:border-white/10 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={zoneSearch}
                   onChange={(e) => setZoneSearch(e.target.value)}
                   placeholder="Buscar zona..."
-                  className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 pl-8 pr-3 py-1.5 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-champagne-gold focus:outline-none"
+                  className="w-full rounded-full border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] pl-8 pr-3.5 py-2 text-xs text-gray-900 dark:text-white placeholder:text-gray-400 focus:border-champagne-gold focus:outline-none transition-colors"
                 />
               </div>
               <button
                 type="button"
                 onClick={onCreateZone}
-                className="inline-flex items-center gap-1 rounded-lg bg-champagne-gold px-3 py-1.5 text-xs font-bold text-neutral-950 hover:brightness-105 transition-all shrink-0"
+                className="tb-btn-electrum inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Nueva zona
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px]">
+            <div className="tb-admin-pill grid grid-cols-3 gap-1 rounded-full p-1 text-[11px]">
               {(
                 [
                   { id: 'all', label: `Todas (${zones.length})` },
@@ -228,10 +228,10 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setZoneStatusFilter(opt.id)}
-                  className={`rounded-md px-2 py-1 font-medium transition-colors ${
+                  className={`rounded-full px-2 py-1 font-semibold transition-all text-center ${
                     zoneStatusFilter === opt.id
-                      ? 'bg-gray-900 text-white dark:bg-white/15 dark:text-champagne-gold'
-                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5'
+                      ? 'bg-white dark:bg-white/[0.12] text-gray-900 dark:text-champagne-gold shadow-sm'
+                      : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
                   {opt.label}
@@ -247,18 +247,27 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
                 Cargando Zonas Rojas...
               </div>
             ) : filteredZones.length === 0 ? (
-              <div className="p-8 text-center space-y-2">
-                <ShieldAlert className="w-8 h-8 mx-auto text-gray-400 dark:text-gray-600" />
-                <p className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  {zones.length === 0 ? 'Todavía no hay Zonas Rojas configuradas.' : 'Ninguna zona coincide con el filtro.'}
-                </p>
+              <div className="p-8 text-center flex flex-col items-center justify-center space-y-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-100/80 dark:bg-white/[0.04] text-gray-400 dark:text-gray-500">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div className="space-y-1 max-w-[230px]">
+                  <p className="text-xs font-semibold text-gray-800 dark:text-gray-200">
+                    {zones.length === 0 ? 'Sin Zonas Rojas configuradas' : 'Sin resultados'}
+                  </p>
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                    {zones.length === 0
+                      ? 'Dibujá polígonos o radios de riesgo directo sobre el mapa.'
+                      : 'Probá limpiando el buscador o cambiando el filtro.'}
+                  </p>
+                </div>
                 {zones.length === 0 && (
                   <button
                     type="button"
                     onClick={onCreateZone}
-                    className="inline-flex items-center gap-1 rounded-lg bg-champagne-gold px-3 py-1.5 text-xs font-bold text-neutral-950"
+                    className="tb-btn-rhodium inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3.5 h-3.5 text-champagne-gold" />
                     Dibujar primera zona
                   </button>
                 )}
@@ -468,7 +477,7 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
                       onPromoteCluster(selectedCluster, primaryReportForCluster.id);
                     }
                   }}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-champagne-gold px-3 py-2 text-xs font-bold text-neutral-950 hover:brightness-105 transition-all disabled:opacity-50"
+                  className="tb-btn-electrum w-full inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all disabled:opacity-50"
                 >
                   <ShieldAlert className="w-4 h-4" />
                   Promover a Zona Roja Oficial
@@ -481,7 +490,7 @@ export const RedZonesSidebarPanel: React.FC<RedZonesSidebarPanelProps> = ({
                       onDismissCluster(primaryReportForCluster.id);
                     }
                   }}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors disabled:opacity-50"
+                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-full border border-red-300 dark:border-red-500/40 bg-red-50 dark:bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors disabled:opacity-50"
                 >
                   {isDismissingReport ? (
                     <>

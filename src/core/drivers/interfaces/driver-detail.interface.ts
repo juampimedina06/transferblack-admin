@@ -96,7 +96,13 @@ export interface DriverMeeting {
 export interface DriverDetailResponse {
   driverProfile: {
     id: string;
-    approvalStatus: 'pending' | 'approved' | 'rejected' | 'suspended' | 'suspended_documents';
+    approvalStatus:
+      | 'pending'
+      | 'approved'
+      | 'rejected'
+      | 'suspended'
+      | 'suspended_documents'
+      | 'suspended_debt';
     availabilityStatus?: string;
     rejectionReason?: string | null;
     approvedAt?: string | null;

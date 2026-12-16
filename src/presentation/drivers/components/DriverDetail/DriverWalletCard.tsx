@@ -6,8 +6,12 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
+  Clock,
+  CreditCard,
   HandCoins,
   Loader2,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '../../../components/common';
@@ -85,13 +89,96 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
     );
   }
 
-  const { wallet, transactions } = walletQuery.data;
+  const {
+    wallet,
+    transactions,
+    debt_events: debtEvents = [],
+    debt_payments: debtPayments = [],
+    pending_debt_payment: pendingDebtPayment = null,
+  } = walletQuery.data;
   const balance = Number(wallet.balance);
   const debtLimit = Number(wallet.debt_limit);
-  const debtAmount = balance < 0 ? Math.abs(balance) : 0;
+  const debtAmount =
+    wallet.debt_amount !== undefined
+      ? Number(wallet.debt_amount)
+      : balance < 0
+        ? Math.abs(balance)
+        : 0;
+  const warningThreshold =
+    wallet.debt_warning_threshold !== undefined ? Number(wallet.debt_warning_threshold) : debtLimit * 0.8;
   const debtUsagePercent =
     debtLimit > 0 ? Math.min(100, Math.round((debtAmount / debtLimit) * 100)) : 0;
-  const isBlockedByDebt = !wallet.can_accept_trips || wallet.is_cash_restricted;
+  const isBlockedByDebt =
+    Boolean(wallet.is_debt_blocked) || !wallet.can_accept_trips || wallet.is_cash_restricted;
+
+  const isWarningLevel =
+    !isBlockedByDebt &&
+    debtAmount > 0 &&
+    (debtUsagePercent >= 80 || (warningThreshold > 0 && debtAmount >= warningThreshold));
+  const isMidLevel = !isBlockedByDebt && !isWarningLevel && debtUsagePercent >= 60;
+
+  type DebtTimelineEntry = {
+    id: string;
+    kind: 'blocked' | 'unblocked' | 'warning' | 'mp_paid' | 'mp_pending';
+    title: string;
+    detail: string;
+    createdAt: string;
+  };
+
+  const timelineEntries: DebtTimelineEntry[] = [
+    ...debtEvents.map((ev): DebtTimelineEntry => {
+      if (ev.action === 'blocked') {
+        return {
+          id: `ev-${ev.id}`,
+          kind: 'blocked',
+          title: 'Bloqueado automáticamente',
+          detail: ev.reason || `Deuda ${formatCurrency(Number(ev.debt_amount), wallet.currency)} / ${formatCurrency(Number(ev.debt_limit), wallet.currency)}`,
+          createdAt: ev.created_at,
+        };
+      }
+      if (ev.action === 'unblocked') {
+        return {
+          id: `ev-${ev.id}`,
+          kind: 'unblocked',
+          title: ev.actor === 'webhook' || ev.actor === 'system' ? 'Desbloqueado automáticamente' : 'Desbloqueado por admin',
+          detail: ev.reason || 'Cuenta rehabilitada para recibir viajes',
+          createdAt: ev.created_at,
+        };
+      }
+      if (ev.action === 'block_pending') {
+        return {
+          id: `ev-${ev.id}`,
+          kind: 'warning',
+          title: 'Bloqueo diferido (en viaje)',
+          detail: ev.reason || 'Se pausará al finalizar el traslado activo',
+          createdAt: ev.created_at,
+        };
+      }
+      return {
+        id: `ev-${ev.id}`,
+        kind: 'warning',
+        title: 'Alerta preventiva de mora',
+        detail: ev.reason || `Alcanzó ${formatCurrency(Number(ev.debt_amount), wallet.currency)}`,
+        createdAt: ev.created_at,
+      };
+    }),
+    ...debtPayments
+      .filter((pay) => pay.status === 'approved' || pay.status === 'pending')
+      .map((pay): DebtTimelineEntry => ({
+        id: `pay-${pay.id}`,
+        kind: pay.status === 'approved' ? 'mp_paid' : 'mp_pending',
+        title:
+          pay.status === 'approved'
+            ? 'Pago recibido vía Mercado Pago'
+            : 'Link de Mercado Pago generado',
+        detail: `${formatCurrency(Number(pay.amount), pay.currency)}${
+          pay.provider_payment_id ? ` · MP #${pay.provider_payment_id}` : ''
+        }`,
+        createdAt: pay.paid_at ?? pay.created_at,
+      })),
+  ]
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 6);
 
   const statusConfig = isBlockedByDebt
     ? {
@@ -160,21 +247,25 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
                   / {formatCurrency(debtLimit, wallet.currency)}
                 </span>
               </div>
-              {debtAmount > 0 && (
-                <div className="w-full h-1.5 rounded-full bg-gray-200 dark:bg-white/10 overflow-hidden mt-2">
-                  <div
-                    className={clsx(
-                      'h-full rounded-full transition-all duration-300',
-                      isBlockedByDebt || debtUsagePercent >= 100
-                        ? 'bg-red-500'
-                        : debtUsagePercent >= 70
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500',
-                    )}
-                    style={{ width: `${debtUsagePercent}%` }}
-                  />
-                </div>
-              )}
+              <div className="w-full h-2 rounded-full bg-gray-200 dark:bg-white/10 overflow-hidden mt-2">
+                <div
+                  className={clsx(
+                    'h-full rounded-full transition-all duration-300',
+                    isBlockedByDebt || debtUsagePercent >= 100
+                      ? 'bg-red-500'
+                      : isWarningLevel || isMidLevel
+                        ? 'bg-amber-500'
+                        : 'bg-emerald-500',
+                  )}
+                  style={{ width: `${debtAmount > 0 ? Math.max(4, debtUsagePercent) : 0}%` }}
+                />
+              </div>
+              <div className="mt-1 flex items-center justify-between text-[10.5px] text-gray-400 dark:text-gray-500 tabular-nums">
+                <span>{debtUsagePercent}% del límite</span>
+                {warningThreshold > 0 && (
+                  <span>Alerta: {formatCurrency(warningThreshold, wallet.currency)}</span>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -189,9 +280,25 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
         {isBlockedByDebt && (
           <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-xl p-3 text-xs text-red-800 dark:text-red-300 flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-            <span>
-              Tope de deuda alcanzado: viajes en efectivo restringidos hasta registrar el pago.
-            </span>
+            <div>
+              <span className="font-semibold block">Cuenta pausada por mora</span>
+              <span className="text-[11px] opacity-90">
+                Tope de deuda alcanzado. Se rehabilita automáticamente al acreditar el pago por Mercado Pago o presencial.
+              </span>
+            </div>
+          </div>
+        )}
+
+        {pendingDebtPayment && (
+          <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 rounded-xl p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+            <CreditCard className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-semibold block">Link de Mercado Pago pendiente</span>
+              <span className="text-[11px] opacity-90">
+                {formatCurrency(Number(pendingDebtPayment.amount), wallet.currency)} · vence{' '}
+                {format(new Date(pendingDebtPayment.expires_at), 'dd/MM HH:mm', { locale: es })}
+              </span>
+            </div>
           </div>
         )}
 
@@ -211,6 +318,51 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
               Sin deuda pendiente con la agencia.
             </p>
           )
+        )}
+
+        {timelineEntries.length > 0 && (
+          <div className="pt-3 border-t border-gray-100 dark:border-white/[0.06]">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-2">
+              Historial de mora y pagos MP
+            </p>
+            <ol className="space-y-2.5">
+              {timelineEntries.map((entry) => (
+                <li key={entry.id} className="flex items-start gap-2.5 text-xs">
+                  <span
+                    className={clsx(
+                      'mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0',
+                      entry.kind === 'blocked' && 'bg-red-500/15 text-red-600 dark:text-red-400',
+                      entry.kind === 'unblocked' &&
+                        'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                      entry.kind === 'mp_paid' &&
+                        'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+                      (entry.kind === 'warning' || entry.kind === 'mp_pending') &&
+                        'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+                    )}
+                  >
+                    {entry.kind === 'blocked' && <Lock className="w-3 h-3" />}
+                    {entry.kind === 'unblocked' && <Unlock className="w-3 h-3" />}
+                    {entry.kind === 'mp_paid' && <CreditCard className="w-3 h-3" />}
+                    {entry.kind === 'mp_pending' && <Clock className="w-3 h-3" />}
+                    {entry.kind === 'warning' && <AlertTriangle className="w-3 h-3" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-gray-800 dark:text-gray-200 truncate">
+                        {entry.title}
+                      </span>
+                      <span className="text-[10px] text-gray-400 dark:text-gray-500 shrink-0 tabular-nums">
+                        {format(new Date(entry.createdAt), 'dd/MM HH:mm', { locale: es })}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+                      {entry.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
 
         {transactions.length > 0 && (
@@ -275,6 +427,7 @@ export const DriverWalletCard: React.FC<DriverWalletCardProps> = ({
         driverName={driverName}
         debtAmount={debtAmount}
         currency={wallet.currency}
+        pendingDebtPayment={pendingDebtPayment}
         isSubmitting={settleDebtMutation.isPending}
         serverError={settleDebtMutation.error}
         onSubmit={(payload, idempotencyKey) => {

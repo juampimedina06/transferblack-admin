@@ -29,6 +29,18 @@ export const DriverBadge: React.FC<DriverBadgeProps> = ({ status, className }) =
           text: 'text-red-600 dark:text-red-400',
           dot: 'bg-red-500 dark:bg-red-400',
         };
+      case 'suspended_debt':
+        return {
+          label: 'Pausado por deuda',
+          text: 'text-red-700 dark:text-red-400',
+          dot: 'bg-red-500 dark:bg-red-400',
+        };
+      case 'suspended_documents':
+        return {
+          label: 'Pausado por doc.',
+          text: 'text-red-600 dark:text-red-400',
+          dot: 'bg-red-500 dark:bg-red-400',
+        };
       case 'suspended':
         return {
           label: 'Suspendido',

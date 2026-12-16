@@ -3,13 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { useDrivers } from './hooks/useDrivers';
 import { DriversTable } from './components/DriversTable';
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
-import { Search } from 'lucide-react';
+import { AlertTriangle, Search, Wallet } from 'lucide-react';
 import type { GetDriversFilters } from '../../core/drivers/interfaces/driver.interface';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'Todos' },
   { value: 'pending', label: 'Pendientes' },
   { value: 'approved', label: 'Aprobados' },
+  { value: 'suspended_debt', label: 'Pausados por Deuda' },
   { value: 'rejected', label: 'Rechazados' },
   { value: 'suspended', label: 'Suspendidos' },
 ];
@@ -126,20 +127,74 @@ export const DriversScreen: React.FC = () => {
         </div>
       </div>
 
+      {/* KPIs de mora de flota */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <button
+          type="button"
+          onClick={() => handleStatusChange(statusParam === 'suspended_debt' ? 'all' : 'suspended_debt')}
+          className={`tb-admin-card rounded-2xl p-4 text-left flex items-center justify-between gap-4 transition-all cursor-pointer ${
+            statusParam === 'suspended_debt' ? 'ring-2 ring-red-500/60' : 'hover:border-red-400/50'
+          }`}
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              Pausados por deuda
+            </p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-red-600 dark:text-red-400">
+              <AnimatedNumber value={data?.suspendedDebtCount ?? 0} />
+            </p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+              {statusParam === 'suspended_debt' ? 'Mostrando choferes pausados (clic para ver todos)' : 'Clic para filtrar choferes en mora'}
+            </p>
+          </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 border border-red-200/70 dark:border-red-500/30">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+        </button>
+
+        <div className="tb-admin-card rounded-2xl p-4 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+              Deuda total acumulada
+            </p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-white">
+              $<AnimatedNumber value={Number(data?.totalDebtAmount ?? 0)} decimals={2} />
+            </p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+              Comisiones en efectivo pendientes de cobro (ARS)
+            </p>
+          </div>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 dark:bg-champagne-gold/15 text-amber-700 dark:text-champagne-gold border border-amber-200/70 dark:border-champagne-gold/30">
+            <Wallet className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
+
       <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 hide-scrollbar">
-        {STATUS_OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            onClick={() => handleStatusChange(option.value)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-              statusParam === option.value
-                ? 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold shadow-sm'
-                : 'bg-white dark:bg-dark-surface text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-white/5'
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
+        {STATUS_OPTIONS.map((option) => {
+          const isDebtOption = option.value === 'suspended_debt';
+          const debtCount = data?.suspendedDebtCount ?? 0;
+          return (
+            <button
+              key={option.value}
+              onClick={() => handleStatusChange(option.value)}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center gap-1.5 ${
+                statusParam === option.value
+                  ? isDebtOption
+                    ? 'bg-red-600 text-white font-semibold shadow-sm'
+                    : 'bg-obsidian dark:bg-champagne-gold text-white dark:text-obsidian font-semibold shadow-sm'
+                  : isDebtOption && debtCount > 0
+                    ? 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30 hover:bg-red-100 dark:hover:bg-red-500/20'
+                    : 'bg-white dark:bg-dark-surface text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-dark-border hover:bg-gray-50 dark:hover:bg-white/5'
+              }`}
+            >
+              <span>{option.label}</span>
+              {isDebtOption && debtCount > 0 && (
+                <span className="text-[11px] font-bold opacity-90">({debtCount})</span>
+              )}
+            </button>
+          );
+        })}
         <button
           onClick={toggleGenderPending}
           aria-pressed={genderPending}

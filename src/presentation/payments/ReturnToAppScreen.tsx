@@ -2,52 +2,25 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, XCircle, HelpCircle } from 'lucide-react';
 import transferLogo from '../../assets/img/logo_transferblack_sinfodo.png';
-
-/** Esquema de deep link de la app del pasajero (ver `app.json` -> `expo.scheme`). */
-const APP_SCHEME = 'transferblack-passenger';
-const APP_DEEP_LINK_HOST = 'payment-return';
-
-/**
- * Unicos parametros que se reenvian al deep link. Cualquier otro parametro de
- * la URL (de Mercado Pago u otro origen) se ignora: nunca se reenvia la query
- * string completa sin filtrar.
- */
-const FORWARDED_PARAM_KEYS = [
-  'trip_id',
-  'reference',
-  'kind',
-  'result',
-  'status',
-  'payment_id',
-  'collection_status',
-  'collection_id',
-  'external_reference',
-  'merchant_order_id',
-] as const;
-
-type PaymentOutcome = 'approved' | 'pending' | 'rejected' | 'unknown';
+import { buildReturnToAppTarget, type PaymentOutcome } from './returnToApp.utils';
 
 /**
  * Pagina puente HTTPS para volver a la app despues de un checkout de
  * Mercado Pago (`/volver-a-la-app`). Mercado Pago no puede abrir un esquema
- * `transferblack-passenger://` directamente como `back_url`, asi que
- * redirige a esta pagina, que intenta el deep link y, si no se abre sola,
- * ofrece un boton manual. No depende de sesion ni hace llamadas a la API.
+ * personalizado directamente como `back_url`, asi que redirige a esta pagina,
+ * que intenta el deep link correspondiente (`transferblackconductor://wallet`
+ * cuando `app=driver` o `transferblack-passenger://payment-return` por defecto)
+ * y ofrece un boton manual de respaldo. No depende de sesion ni llama a la API.
  */
 export default function ReturnToAppScreen() {
   const [searchParams] = useSearchParams();
   const attemptedRedirectRef = useRef(false);
 
-  const forwardedParams = useMemo(() => buildForwardedParams(searchParams), [searchParams]);
-  const deepLink = useMemo(
-    () => `${APP_SCHEME}://${APP_DEEP_LINK_HOST}?${forwardedParams.toString()}`,
-    [forwardedParams],
-  );
-  const outcome = useMemo(() => resolveOutcome(searchParams), [searchParams]);
+  const target = useMemo(() => buildReturnToAppTarget(searchParams), [searchParams]);
 
   useEffect(() => {
-    document.title = 'Volviendo a Transfer Black…';
-  }, []);
+    document.title = target.pageTitle;
+  }, [target.pageTitle]);
 
   useEffect(() => {
     // Un solo intento automatico al cargar: si el usuario ya volvio a la app
@@ -56,10 +29,10 @@ export default function ReturnToAppScreen() {
       return;
     }
     attemptedRedirectRef.current = true;
-    window.location.href = deepLink;
-  }, [deepLink]);
+    window.location.href = target.deepLink;
+  }, [target.deepLink]);
 
-  const copy = OUTCOME_COPY[outcome];
+  const copy = OUTCOME_COPY[target.outcome];
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-obsidian px-4 py-10 font-montserrat text-center">
@@ -69,14 +42,14 @@ export default function ReturnToAppScreen() {
         <copy.Icon className="h-7 w-7" />
       </div>
 
-      <h1 className="mb-2 text-xl font-bold text-white">Volviendo a Transfer Black…</h1>
+      <h1 className="mb-2 text-xl font-bold text-white">{target.heading}</h1>
       <p className="mb-1 max-w-sm text-sm text-gray-400">{copy.description}</p>
 
       <a
-        href={deepLink}
-        className="mt-6 inline-flex items-center justify-center rounded-lg bg-champagne-gold px-6 py-3 text-sm font-bold text-obsidian transition-colors hover:bg-champagne-gold/90"
+        href={target.deepLink}
+        className="mt-6 inline-flex items-center justify-center rounded-full tb-btn-electrum px-6 py-3 text-sm font-bold transition-all"
       >
-        Abrir la app
+        {target.buttonLabel}
       </a>
 
       <p className="mt-6 max-w-sm text-xs text-gray-500">
@@ -111,38 +84,3 @@ const OUTCOME_COPY: Record<
     Icon: HelpCircle,
   },
 };
-
-/** Arma la query string a reenviar, con solo las claves conocidas y ya URL-encodeadas. */
-function buildForwardedParams(searchParams: URLSearchParams): URLSearchParams {
-  const forwarded = new URLSearchParams();
-
-  for (const key of FORWARDED_PARAM_KEYS) {
-    const value = searchParams.get(key);
-    if (value) {
-      forwarded.set(key, value);
-    }
-  }
-
-  return forwarded;
-}
-
-/** Determina el resultado a mostrar a partir de `result`/`status`/`collection_status`. */
-function resolveOutcome(searchParams: URLSearchParams): PaymentOutcome {
-  const raw = (
-    searchParams.get('result') ??
-    searchParams.get('status') ??
-    searchParams.get('collection_status') ??
-    ''
-  ).toLowerCase();
-
-  if (raw === 'approved' || raw === 'success') {
-    return 'approved';
-  }
-  if (raw === 'pending' || raw === 'in_process') {
-    return 'pending';
-  }
-  if (raw === 'rejected' || raw === 'failure') {
-    return 'rejected';
-  }
-  return 'unknown';
-}

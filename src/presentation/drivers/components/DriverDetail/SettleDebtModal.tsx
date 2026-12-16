@@ -7,6 +7,7 @@ import { Button, Input, Textarea } from '../../../components/common';
 import { extractApiErrorMessage } from '../../../../core/api/adminApi';
 import type {
   DebtSettlementMethod,
+  PendingDriverDebtPayment,
   SettleDriverDebtPayload,
 } from '../../../../core/drivers/interfaces/driver-wallet.interface';
 
@@ -16,6 +17,7 @@ interface SettleDebtModalProps {
   driverName: string;
   debtAmount: number;
   currency?: string;
+  pendingDebtPayment?: PendingDriverDebtPayment | null;
   isSubmitting: boolean;
   serverError: unknown;
   onSubmit: (payload: SettleDriverDebtPayload, idempotencyKey: string) => void;
@@ -53,6 +55,7 @@ export const SettleDebtModal: React.FC<SettleDebtModalProps> = ({
   driverName,
   debtAmount,
   currency = 'ARS',
+  pendingDebtPayment = null,
   isSubmitting,
   serverError,
   onSubmit,
@@ -181,6 +184,25 @@ export const SettleDebtModal: React.FC<SettleDebtModalProps> = ({
               {formatCurrency(roundedDebt, currency)}
             </span>
           </div>
+
+          {pendingDebtPayment && (
+            <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-300/70 dark:border-amber-500/35 rounded-lg p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Hay un link de Mercado Pago pendiente</p>
+                <p className="mt-0.5 text-[11px] opacity-90">
+                  El conductor generó un pago online por{' '}
+                  <strong>{formatCurrency(Number(pendingDebtPayment.amount), currency)}</strong>{' '}
+                  (vence{' '}
+                  {new Date(pendingDebtPayment.expires_at).toLocaleTimeString('es-AR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                  ). Confirmá que no lo haya abonado antes de registrar el cobro presencial.
+                </p>
+              </div>
+            </div>
+          )}
 
           {Boolean(serverError) && (
             <div className="bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 rounded-lg p-3 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">

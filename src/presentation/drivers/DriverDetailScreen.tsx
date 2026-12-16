@@ -48,6 +48,12 @@ const getApprovalStatusConfig = (status: string) => {
         dotClass: 'bg-red-500 dark:bg-red-400',
         textClass: 'text-red-700 dark:text-red-400',
       };
+    case 'suspended_debt':
+      return {
+        label: 'Pausado por deuda',
+        dotClass: 'bg-red-500 dark:bg-red-400',
+        textClass: 'text-red-700 dark:text-red-400',
+      };
     case 'suspended_documents':
       return {
         label: 'Suspendido por documentación',

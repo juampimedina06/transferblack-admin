@@ -12,9 +12,10 @@ import {
 import { extractApiErrorMessage } from '../../core/api/adminApi';
 import { FarePolicyCards } from './FarePolicyCard';
 import { DispatchRadiusCard } from './DispatchRadiusCard';
+import { DebtControlCard } from './DebtControlCard';
 import { WorkspaceBackgroundCard } from './WorkspaceBackgroundCard';
 
-type SettingsTab = 'general' | 'pricing' | 'dispatch' | 'appearance';
+type SettingsTab = 'general' | 'pricing' | 'finance' | 'dispatch' | 'appearance';
 
 const money = (value: string | number) =>
   new Intl.NumberFormat('es-AR', {
@@ -311,6 +312,7 @@ export default function SettingsScreen() {
   const activeServiceTypes = data?.service_types.filter((serviceType) => serviceType.is_active) ?? [];
 
   const showPricing = activeTab === 'general' || activeTab === 'pricing';
+  const showFinance = activeTab === 'general' || activeTab === 'finance';
   const showDispatch = activeTab === 'general' || activeTab === 'dispatch';
   const showAppearance = activeTab === 'general' || activeTab === 'appearance';
 
@@ -336,6 +338,7 @@ export default function SettingsScreen() {
             [
               { id: 'general', label: 'General' },
               { id: 'pricing', label: 'Tarifas' },
+              { id: 'finance', label: 'Finanzas y mora' },
               { id: 'dispatch', label: 'Búsqueda de choferes' },
               { id: 'appearance', label: 'Apariencia' },
             ] as const
@@ -398,9 +401,10 @@ export default function SettingsScreen() {
           </div>
         )}
 
-        {showDispatch && (
-          <div className={clsx(activeTab === 'general' ? 'lg:col-span-5' : 'max-w-lg')}>
-            <DispatchRadiusCard />
+        {(showDispatch || showFinance) && (
+          <div className={clsx('space-y-5', activeTab === 'general' ? 'lg:col-span-5' : 'max-w-xl')}>
+            {showFinance && <DebtControlCard />}
+            {showDispatch && <DispatchRadiusCard />}
           </div>
         )}
 

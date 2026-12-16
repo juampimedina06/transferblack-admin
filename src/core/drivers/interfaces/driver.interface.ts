@@ -4,7 +4,13 @@ export interface DriverListItem {
   avatarUrl?: string | null;
   email?: string;
   phone?: string;
-  approvalStatus: 'pending' | 'approved' | 'rejected' | 'suspended';
+  approvalStatus:
+    | 'pending'
+    | 'approved'
+    | 'rejected'
+    | 'suspended'
+    | 'suspended_documents'
+    | 'suspended_debt';
   meetingStatus: string;
   walletBalance?: string | null;
   isCashRestricted?: boolean;
@@ -24,6 +30,8 @@ export interface PaginatedDriversResponse {
   data: DriverListItem[];
   pagination: PaginationMeta;
   pendingCount?: number;
+  suspendedDebtCount?: number;
+  totalDebtAmount?: string;
 }
 
 export interface GetDriversFilters {

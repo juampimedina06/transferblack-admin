@@ -1,8 +1,10 @@
-import React, { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, GripVertical, Plus, X } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowDown, ArrowUp, GripVertical, Plus, Route, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 import { createManualTrip } from '../../../core/trips/actions/createManualTrip.action';
+import { getPricingSettings } from '../../../core/settings/pricingSettings.api';
 import type { ScheduledTripPointFormValues } from '../../../core/scheduledTrips/scheduledTrip.api';
 import { extractApiErrorMessage } from '../../../core/api/adminApi';
 import { PersonPicker, type PickedPerson } from '../../components/common/PersonPicker';
@@ -19,6 +21,10 @@ interface RouteRow {
 
 const MAX_STOPS = 2;
 const routeControlClass = 'rounded p-1 text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10 disabled:opacity-40';
+const ROUTE_PREFERENCE_SHORT: Record<'fastest' | 'shortest', string> = {
+  fastest: 'Ruta más rápida',
+  shortest: 'Ruta más corta en km',
+};
 
 /**
  * "Nuevo viaje manual": un viaje inmediato en efectivo para un pasajero que
@@ -30,10 +36,29 @@ export const ManualTripModal: React.FC<ManualTripModalProps> = ({ onClose }) => 
   const [passenger, setPassenger] = useState<PickedPerson | null>(null);
   const [origin, setOrigin] = useState<ScheduledTripPointFormValues | null>(null);
   const [routeRows, setRouteRows] = useState<RouteRow[]>([{ id: 0, point: null }]);
+  const [selectedServiceCode, setSelectedServiceCode] = useState<string | null>(null);
   const nextRowId = useRef(1);
   const draggedRowId = useRef<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const pricingQuery = useQuery({
+    queryKey: ['pricing-settings'],
+    queryFn: getPricingSettings,
+    staleTime: 60_000,
+  });
+
+  const activeCategories = useMemo(
+    () => (pricingQuery.data?.service_types ?? []).filter((st) => st.is_active),
+    [pricingQuery.data],
+  );
+
+  const effectiveServiceCode = useMemo(() => {
+    if (selectedServiceCode && activeCategories.some((c) => c.code === selectedServiceCode)) {
+      return selectedServiceCode;
+    }
+    return activeCategories[0]?.code ?? undefined;
+  }, [selectedServiceCode, activeCategories]);
 
   const points = [origin, ...routeRows.map((row) => row.point)];
   const duplicate = points.some((point, index) => {
@@ -72,6 +97,7 @@ export const ManualTripModal: React.FC<ManualTripModalProps> = ({ onClose }) => 
         origin: departure,
         stops: remaining.slice(0, -1),
         destination,
+        ...(effectiveServiceCode ? { serviceTypeCode: effectiveServiceCode } : {}),
       });
       onClose();
       navigate(`/viajes?tripId=${trip.trip_id}`);
@@ -97,6 +123,45 @@ export const ManualTripModal: React.FC<ManualTripModalProps> = ({ onClose }) => 
 
         <fieldset disabled={isSubmitting} className="min-w-0 p-5 space-y-4" aria-label="Datos del viaje">
           <PersonPicker label="Pasajero" kind="passenger" value={passenger} onChange={setPassenger} />
+
+          {/* Selector de categoría (Prioridad / Estándar) */}
+          {activeCategories.length > 0 && (
+            <div className="space-y-1.5">
+              <span className="block text-xs font-semibold text-gray-700 dark:text-gray-300">
+                Categoría del servicio
+              </span>
+              <div
+                className={`grid gap-2 ${
+                  activeCategories.length > 1 ? 'grid-cols-2' : 'grid-cols-1'
+                }`}
+              >
+                {activeCategories.map((cat) => {
+                  const isSelected = effectiveServiceCode === cat.code;
+                  const routeHint =
+                    ROUTE_PREFERENCE_SHORT[cat.route_preference ?? 'fastest'] ?? 'Ruta más rápida';
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedServiceCode(cat.code)}
+                      className={`text-left rounded-xl border px-3 py-2 transition-all ${
+                        isSelected
+                          ? 'border-champagne-gold bg-amber-50/70 dark:bg-champagne-gold/15 text-gray-900 dark:text-white shadow-sm'
+                          : 'border-gray-200 dark:border-dark-border bg-white dark:bg-white/[0.03] text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <span className="block text-xs font-bold">{cat.name}</span>
+                      <span className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                        <Route className="w-3 h-3 text-champagne-gold shrink-0" />
+                        {routeHint}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <AddressAutocompleteField label="Origen" value={origin} onChange={setOrigin} />
           {routeRows.map((row, index) => {
             const isDestination = index === routeRows.length - 1;

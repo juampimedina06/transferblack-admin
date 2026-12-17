@@ -43,3 +43,15 @@ test('a manual trip sends intermediate stops in travel order', async () => {
     },
   });
 });
+
+test('a manual trip forwards service_type_code when selected', async () => {
+  assert.deepEqual(await createManualTrip({ ...input, serviceTypeCode: 'standard' }), result);
+  assert.deepEqual(request, {
+    url: '/admin/trips',
+    method: 'post',
+    body: {
+      ...directBody,
+      service_type_code: 'standard',
+    },
+  });
+});

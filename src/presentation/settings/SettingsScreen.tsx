@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2, Route } from 'lucide-react';
 import clsx from 'clsx';
 
 import {
@@ -47,6 +47,16 @@ const MONEY_FIELDS: { key: Exclude<FieldKey, 'platform_fee_percent'>; label: str
     help: 'Ningún viaje cuesta menos. En 0 rige la mínima general.',
   },
 ];
+
+const ROUTE_PREFERENCE_LABEL: Record<'fastest' | 'shortest', string> = {
+  fastest: 'Ruta más rápida',
+  shortest: 'Ruta más corta en km',
+};
+
+const isStandardServiceType = (serviceType: ServiceTypePricing): boolean =>
+  serviceType.code.toLowerCase() === 'standard' ||
+  serviceType.code.toLowerCase() === 'estandar' ||
+  serviceType.route_preference === 'shortest';
 
 const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimum: string }> = ({
   serviceType,
@@ -125,17 +135,44 @@ const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimu
     mutation.mutate(changes);
   };
 
+  const routeLabel =
+    ROUTE_PREFERENCE_LABEL[serviceType.route_preference ?? 'fastest'] ?? 'Ruta más rápida';
+  const isStandard = isStandardServiceType(serviceType);
+
   return (
     <section className="tb-admin-card rounded-2xl p-5 sm:p-6">
       {/* Header */}
       <div>
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-              Tarifas · {serviceType.name}
-            </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Valores que se aplican a cada viaje al cotizar.
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                Tarifas · {serviceType.name}
+              </h2>
+              <span
+                className={clsx(
+                  'inline-flex items-center gap-1 text-[11px] font-semibold',
+                  serviceType.is_active
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-gray-500 dark:text-gray-400',
+                )}
+              >
+                <span
+                  className={clsx(
+                    'w-1.5 h-1.5 rounded-full',
+                    serviceType.is_active ? 'bg-emerald-500' : 'bg-gray-400',
+                  )}
+                />
+                {serviceType.is_active ? 'Activa' : 'Inactiva'}
+              </span>
+            </div>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1 font-medium text-gray-700 dark:text-gray-300">
+                <Route className="w-3.5 h-3.5 text-champagne-gold shrink-0" />
+                {routeLabel}
+              </span>
+              <span className="text-gray-300 dark:text-white/20">·</span>
+              <span>Valores que se aplican a cada viaje al cotizar.</span>
             </p>
           </div>
 
@@ -149,6 +186,15 @@ const ServiceTypeCard: React.FC<{ serviceType: ServiceTypePricing; defaultMinimu
             Se ofrece a los pasajeros
           </label>
         </div>
+
+        {isStandard && (
+          <div className="mt-3 rounded-xl border border-amber-300/70 dark:border-amber-500/35 bg-amber-50/80 dark:bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <span>
+              Activá <strong>Estándar</strong> recién cuando las versiones nuevas de las apps de Pasajero y Conductor estén publicadas.
+            </span>
+          </div>
+        )}
 
         <div className="h-px mt-4 bg-gradient-to-r from-champagne-gold/45 via-champagne-gold/15 to-transparent" />
       </div>
@@ -309,7 +355,7 @@ export default function SettingsScreen() {
     queryFn: getPricingSettings,
   });
 
-  const activeServiceTypes = data?.service_types.filter((serviceType) => serviceType.is_active) ?? [];
+  const serviceTypes = data?.service_types ?? [];
 
   const showPricing = activeTab === 'general' || activeTab === 'pricing';
   const showFinance = activeTab === 'general' || activeTab === 'finance';
@@ -391,7 +437,7 @@ export default function SettingsScreen() {
 
             {data?.fare_policy && <FarePolicyCards policy={data.fare_policy} />}
 
-            {activeServiceTypes.map((serviceType) => (
+            {serviceTypes.map((serviceType) => (
               <ServiceTypeCard
                 key={cardKey(serviceType)}
                 serviceType={serviceType}

@@ -1,10 +1,13 @@
 import { adminApi } from '../api/adminApi';
 
+export type ServiceTypeRoutePreference = 'fastest' | 'shortest';
+
 export interface ServiceTypePricing {
   id: string;
   code: string;
   name: string;
   is_active: boolean;
+  route_preference?: ServiceTypeRoutePreference;
   base_fare: string;
   daytime_fraction_fare: string;
   nighttime_fraction_fare: string;

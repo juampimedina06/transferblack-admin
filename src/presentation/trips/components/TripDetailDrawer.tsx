@@ -192,8 +192,14 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
               </span>
             )}
             {trip?.serviceType?.name && (
-              <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/10">
-                {trip.serviceType.name}
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-champagne-gold/15 text-amber-800 dark:text-champagne-gold border border-amber-200 dark:border-champagne-gold/30">
+                <span>{trip.serviceType.name}</span>
+                {distanceKm && (
+                  <>
+                    <span className="opacity-50">·</span>
+                    <span>{distanceKm}</span>
+                  </>
+                )}
               </span>
             )}
           </div>

@@ -59,6 +59,14 @@ function formatElapsed(createdAt: string): { text: string; isAlert: boolean } {
   return { text, isAlert };
 }
 
+function formatEstimatedKm(meters?: number | null): string | null {
+  if (!meters || meters <= 0) return null;
+  return `${(meters / 1000).toLocaleString('es-AR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })} km`;
+}
+
 export const ActiveTripsPanel: React.FC<Props> = ({
   trips,
   embedded = false,
@@ -118,7 +126,8 @@ export const ActiveTripsPanel: React.FC<Props> = ({
               const driverName = trip.driver
                 ? `${trip.driver.firstName} ${trip.driver.lastName || ''}`.trim()
                 : 'Sin conductor';
-              const category = trip.serviceType?.name || 'Essential';
+              const category = trip.serviceType?.name || 'Prioridad';
+              const estimatedKm = formatEstimatedKm(trip.estimatedDistanceM);
 
               return (
                 <div
@@ -144,7 +153,8 @@ export const ActiveTripsPanel: React.FC<Props> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 tabular-nums">
+                      {estimatedKm && <span>{estimatedKm} ·</span>}
                       <Clock className="w-3.5 h-3.5" />
                       <span>{Math.round((trip.estimatedDurationS || 600) / 60)} min</span>
                     </div>
@@ -157,6 +167,12 @@ export const ActiveTripsPanel: React.FC<Props> = ({
                     <span className="text-gray-600 dark:text-gray-300">{driverName}</span>
                     <span className="text-gray-400 dark:text-gray-500 mx-1.5">-</span>
                     <span className="text-champagne-gold font-medium">{category}</span>
+                    {estimatedKm && (
+                      <>
+                        <span className="text-gray-400 dark:text-gray-500 mx-1.5">·</span>
+                        <span className="text-gray-500 dark:text-gray-400 tabular-nums">{estimatedKm}</span>
+                      </>
+                    )}
                   </div>
 
                   {/* Fila direcciones */}
@@ -184,7 +200,8 @@ export const ActiveTripsPanel: React.FC<Props> = ({
               const passengerName = trip.passenger
                 ? `${trip.passenger.firstName} ${trip.passenger.lastName || ''}`.trim()
                 : 'Pasajero';
-              const category = trip.serviceType?.name || 'Essential';
+              const category = trip.serviceType?.name || 'Prioridad';
+              const estimatedKm = formatEstimatedKm(trip.estimatedDistanceM);
               const { text: elapsedText, isAlert } = formatElapsed(trip.createdAt);
               const isExpanding = isExpandingRadiusTripId === trip.id;
 
@@ -227,6 +244,12 @@ export const ActiveTripsPanel: React.FC<Props> = ({
                     </span>
                     <span className="text-gray-400 dark:text-gray-500 mx-1.5">-</span>
                     <span className="text-champagne-gold font-medium">{category}</span>
+                    {estimatedKm && (
+                      <>
+                        <span className="text-gray-400 dark:text-gray-500 mx-1.5">·</span>
+                        <span className="text-gray-500 dark:text-gray-400 tabular-nums">{estimatedKm}</span>
+                      </>
+                    )}
                   </div>
 
                   {/* Fila direcciones */}

@@ -168,6 +168,9 @@ export interface PassengerDetail {
   suspension?: PassengerSuspension | null;
   /** Viaje inmediato en curso (searching a in_progress); null si no hay. */
   active_trip?: PassengerActiveTrip | null;
+  /** Deuda activa del pasajero en ledger (por cancelaciones en efectivo); texto decimal ARS. */
+  pending_cancellation_debt?: string | null;
+  pendingCancellationDebt?: string | null;
 }
 
 export interface PassengerActiveTrip {
@@ -198,6 +201,15 @@ export const normalizePassengerSuspension = (
 export const getPassengerReportCount = (
   passenger: Pick<PassengerDetail, 'gender_mismatch_report_count' | 'genderMismatchReportCount'>,
 ): number => passenger.gender_mismatch_report_count ?? passenger.genderMismatchReportCount ?? 0;
+
+export const getPassengerPendingCancellationDebt = (
+  passenger: Pick<PassengerDetail, 'pending_cancellation_debt' | 'pendingCancellationDebt'>,
+): number => {
+  const raw = passenger.pending_cancellation_debt ?? passenger.pendingCancellationDebt;
+  if (raw == null || raw === '') return 0;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+};
 
 /** `reason` es obligatorio al suspender (3 a 500 caracteres). */
 export type PassengerStatusPayload =

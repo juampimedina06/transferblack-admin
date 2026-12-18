@@ -25,6 +25,7 @@ import { PassengerLoyaltyTierLabel } from './components/PassengerLoyaltyTierLabe
 import { AnimatedNumber } from '../components/common/AnimatedNumber';
 import { Badge, Button, Card, CardHeader, CardTitle } from '../components/common';
 import {
+  getPassengerPendingCancellationDebt,
   getPassengerReportCount,
   normalizePassengerSuspension,
   type PassengerLoyaltyTier,
@@ -128,6 +129,7 @@ export const PassengerDetailScreen: React.FC = () => {
     : 100;
 
   const reportCount = getPassengerReportCount(data);
+  const pendingCancellationDebt = getPassengerPendingCancellationDebt(data);
   const suspension = normalizePassengerSuspension(data.suspension);
   const isBlocked = data.status === 'blocked';
   const canChangeStatus = data.status === 'active' || isBlocked;
@@ -257,6 +259,33 @@ export const PassengerDetailScreen: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Saldo pendiente por cancelaciones en efectivo */}
+      {pendingCancellationDebt > 0 && (
+        <div className="tb-admin-card rounded-2xl p-4 sm:p-5 border-amber-300/70 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30">
+              <DollarSign className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                Saldo pendiente por cancelaciones
+              </p>
+              <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-0.5 leading-relaxed">
+                Deuda activa en ledger generada por cancelación en efectivo. Se compensará automáticamente en el próximo viaje del pasajero.
+              </p>
+            </div>
+          </div>
+          <div className="text-left sm:text-right shrink-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              Deuda pendiente
+            </p>
+            <p className="text-xl font-bold tabular-nums text-amber-900 dark:text-amber-200">
+              $<AnimatedNumber value={pendingCancellationDebt} decimals={2} />
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Reportes de género y suspensión */}
       {(isBlocked || reportCount > 0 || canChangeStatus) && (

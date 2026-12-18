@@ -46,11 +46,52 @@ const PAYMENT_STATUS_SPANISH: Record<string, string> = {
   paid: 'Acreditado',
   completed: 'Acreditado',
   pending: 'Pendiente',
+  partially_refunded: 'Reembolso parcial',
   refunded: 'Reintegrado',
   failed: 'Rechazado',
   rejected: 'Rechazado',
   cancelled: 'Cancelado',
 };
+
+const CANCELLED_BY_ROLE_SPANISH: Record<string, string> = {
+  passenger: 'Pasajero',
+  driver: 'Conductor',
+  admin: 'Operaciones (Admin)',
+  system: 'Sistema',
+};
+
+function getPaymentBadgeClass(status: string): string {
+  switch (status.toLowerCase()) {
+    case 'approved':
+    case 'paid':
+    case 'completed':
+      return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+    case 'partially_refunded':
+      return 'bg-sky-50 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+    case 'refunded':
+      return 'bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-300 border-purple-200 dark:border-purple-800';
+    case 'failed':
+    case 'rejected':
+    case 'cancelled':
+      return 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800';
+    default:
+      return 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+  }
+}
+
+function formatDistanceKm(meters: number | null | undefined): string | null {
+  if (meters == null || meters < 0) return null;
+  return `${(meters / 1000).toLocaleString('es-AR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })} km`;
+}
+
+function formatDurationMinutes(seconds: number | null | undefined): string | null {
+  if (seconds == null || seconds < 0) return null;
+  const mins = Math.max(1, Math.round(seconds / 60));
+  return `${mins} min`;
+}
 
 const ACTIVE_STATUSES = [
   'searching',
@@ -138,19 +179,22 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
     ? format(new Date(trip.createdAt), "dd/MM/yyyy HH:mm", { locale: es })
     : '—';
 
-  // Sin dato no se muestra nada: antes se inventaban "14,8 km", "30 min" y $16.180.
-  const distanceKm = trip?.estimatedDistanceM
-    ? (trip.estimatedDistanceM / 1000).toLocaleString('es-AR', {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }) + ' km'
-    : null;
-
+  const distanceKm = trip?.estimatedDistanceM ? formatDistanceKm(trip.estimatedDistanceM) : null;
+  const actualDistanceKm = trip?.actualDistanceM != null ? formatDistanceKm(trip.actualDistanceM) : null;
+  const actualDurationLabel = trip?.actualDurationS != null ? formatDurationMinutes(trip.actualDurationS) : null;
   const estimatedMin = trip?.estimatedDurationS
     ? Math.round(trip.estimatedDurationS / 60) + ' min estimados'
     : null;
+  const penaltyAmountNum = trip?.cancellationPenaltyAmount ? Number(trip.cancellationPenaltyAmount) : 0;
+  const isEndedEarly = Boolean(trip?.endedEarly);
+  const cancelledByLabel = trip?.cancelledByRole
+    ? CANCELLED_BY_ROLE_SPANISH[trip.cancelledByRole] || trip.cancelledByRole
+    : null;
 
-  const fareAmount = trip?.finalFare ?? trip?.estimatedFare ?? null;
+  const fareAmount =
+    isEndedEarly && penaltyAmountNum > 0
+      ? trip?.cancellationPenaltyAmount
+      : trip?.finalFare ?? trip?.estimatedFare ?? null;
   const subtitleParts = [
     `Solicitado ${formattedRequestedDate}`,
     trip?.bookingType === 'scheduled' ? 'reservado' : 'inmediato',
@@ -177,6 +221,12 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
               {trip?.publicCode ?? '—'}
             </h2>
             {trip && <TripsBadge status={trip.status} />}
+            {isEndedEarly && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
+                <AlertTriangle className="w-3 h-3" />
+                Cancelado en curso · Cobro parcial
+              </span>
+            )}
             {isTripActive && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
                 <span className="relative flex h-2 w-2">
@@ -388,10 +438,11 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
                     </div>
                     <div className="space-y-0.5 flex-1">
                       <p className="text-sm font-bold text-rose-600 dark:text-rose-400">
-                        Viaje cancelado
+                        {isEndedEarly ? 'Cancelado en curso (cobro parcial)' : 'Viaje cancelado'}
                       </p>
                       <p className="text-[11px] text-gray-400">
-                        {trip.cancelledAt ? format(new Date(trip.cancelledAt), 'HH:mm') : '—'} ·{' '}
+                        {trip.cancelledAt ? format(new Date(trip.cancelledAt), 'HH:mm') : '—'}
+                        {cancelledByLabel ? ` · por ${cancelledByLabel}` : ''} ·{' '}
                         {trip.cancellationReasonCode ? REASON_SPANISH[trip.cancellationReasonCode] || trip.cancellationReasonCode : 'Cancelado'}
                       </p>
                     </div>
@@ -495,39 +546,104 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
               </div>
             </div>
 
+            {/* Auditoría de cancelación en curso (recorrido real vs cotizado + cobro proporcional) */}
+            {isEndedEarly && (
+              <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/35 bg-amber-50/70 dark:bg-amber-950/20 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    Auditoría de finalización anticipada
+                  </h3>
+                  {cancelledByLabel && (
+                    <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-200">
+                      Canceló: {cancelledByLabel}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-lg bg-white/80 dark:bg-black/25 border border-amber-200/70 dark:border-amber-500/20 p-2.5">
+                    <p className="text-[10px] uppercase font-semibold text-gray-500 dark:text-gray-400">
+                      Distancia recorrida
+                    </p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white tabular-nums mt-0.5">
+                      {actualDistanceKm ?? '—'}
+                    </p>
+                    <p className="text-[10.5px] text-gray-500 dark:text-gray-400">
+                      Cotizada: {distanceKm ?? '—'}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white/80 dark:bg-black/25 border border-amber-200/70 dark:border-amber-500/20 p-2.5">
+                    <p className="text-[10px] uppercase font-semibold text-gray-500 dark:text-gray-400">
+                      Tiempo transcurrido
+                    </p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white tabular-nums mt-0.5">
+                      {actualDurationLabel ?? '—'}
+                    </p>
+                    <p className="text-[10.5px] text-gray-500 dark:text-gray-400">
+                      Motivo: {trip.cancellationReasonCode ? REASON_SPANISH[trip.cancellationReasonCode] || trip.cancellationReasonCode : '—'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Composición de la tarifa */}
             <div className="bg-white dark:bg-dark-surface rounded-xl border border-gray-200/80 dark:border-dark-border p-4 shadow-sm space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                Composición de la tarifa
+                {isEndedEarly ? 'Liquidación proporcional' : 'Composición de la tarifa'}
               </h3>
 
               <div className="space-y-2 text-xs">
-                {trip.fareBreakdown && (
+                {isEndedEarly ? (
                   <>
                     <div className="flex justify-between items-center text-gray-600 dark:text-gray-300">
-                      <span>Bajada de bandera</span>
-                      <span className="font-mono">{formatCurrency(trip.fareBreakdown.base, trip.currency)}</span>
+                      <span>Tarifa cotizada original</span>
+                      <span className="font-mono">{formatCurrency(trip.estimatedFare, trip.currency)}</span>
                     </div>
-                    <div className="flex justify-between items-center text-gray-600 dark:text-gray-300">
-                      <span>Distancia{distanceKm ? ` (${distanceKm})` : ''}</span>
-                      <span className="font-mono">{formatCurrency(trip.fareBreakdown.distance, trip.currency)}</span>
+                    <div className="flex justify-between items-center text-gray-900 dark:text-white font-bold pt-2 border-t border-gray-100 dark:border-dark-border">
+                      <span>Tarifa proporcional cobrada</span>
+                      <span className="font-mono text-sm">
+                        {formatCurrency(trip.cancellationPenaltyAmount ?? trip.finalFare ?? '0', trip.currency)}
+                      </span>
+                    </div>
+                    {trip.refund && Number(trip.refund.amount) > 0 && (
+                      <div className="flex justify-between items-center text-sky-700 dark:text-sky-300 font-semibold">
+                        <span>Reembolso al pasajero</span>
+                        <span className="font-mono">{formatCurrency(trip.refund.amount, trip.currency)}</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {trip.fareBreakdown && (
+                      <>
+                        <div className="flex justify-between items-center text-gray-600 dark:text-gray-300">
+                          <span>Bajada de bandera</span>
+                          <span className="font-mono">{formatCurrency(trip.fareBreakdown.base, trip.currency)}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-gray-600 dark:text-gray-300">
+                          <span>Distancia{distanceKm ? ` (${distanceKm})` : ''}</span>
+                          <span className="font-mono">{formatCurrency(trip.fareBreakdown.distance, trip.currency)}</span>
+                        </div>
+                      </>
+                    )}
+
+                    <div className="pt-2 border-t border-gray-100 dark:border-dark-border flex justify-between items-center font-bold text-gray-900 dark:text-white">
+                      <span>Total a cobrar</span>
+                      <span className="font-mono text-sm">{fareAmount ? formatCurrency(fareAmount, trip.currency) : '—'}</span>
                     </div>
                   </>
                 )}
 
-                <div className="pt-2 border-t border-gray-100 dark:border-dark-border flex justify-between items-center font-bold text-gray-900 dark:text-white">
-                  <span>Total a cobrar</span>
-                  <span className="font-mono text-sm">{fareAmount ? formatCurrency(fareAmount, trip.currency) : '—'}</span>
-                </div>
-
                 {trip.commission ? (
                   <>
                     <div className="flex justify-between items-center text-gray-500 dark:text-gray-400 text-[11.5px]">
-                      <span>Comisión Transfer Black ({Number(trip.commission.percent).toLocaleString('es-AR')}%)</span>
+                      <span>Comisión retenida ({Number(trip.commission.percent).toLocaleString('es-AR')}%)</span>
                       <span className="font-mono">{formatCurrency(trip.commission.platformAmount, trip.currency)}</span>
                     </div>
-                    <div className="flex justify-between items-center text-gray-700 dark:text-gray-300 font-semibold text-[11.5px]">
-                      <span>Neto al conductor</span>
+                    <div className="flex justify-between items-center text-emerald-700 dark:text-emerald-400 font-semibold text-[11.5px]">
+                      <span>{isEndedEarly ? 'Compensación acreditada al conductor' : 'Neto al conductor'}</span>
                       <span className="font-mono">{formatCurrency(trip.commission.driverAmount, trip.currency)}</span>
                     </div>
                   </>
@@ -653,7 +769,11 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
                   Pago
                 </h3>
                 {trip.paymentStatus && (
-                  <span className="px-2 py-0.5 rounded text-[10.5px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  <span
+                    className={`px-2 py-0.5 rounded text-[10.5px] font-bold border ${getPaymentBadgeClass(
+                      trip.paymentStatus,
+                    )}`}
+                  >
                     {PAYMENT_STATUS_SPANISH[trip.paymentStatus.toLowerCase()] || trip.paymentStatus}
                   </span>
                 )}
@@ -699,7 +819,12 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
       )}
 
       {isCancelOpen && trip && (
-        <CancelTripDialog tripId={trip.id} publicCode={trip.publicCode} onClose={() => setIsCancelOpen(false)} />
+        <CancelTripDialog
+          tripId={trip.id}
+          publicCode={trip.publicCode}
+          tripStatus={trip.status}
+          onClose={() => setIsCancelOpen(false)}
+        />
       )}
     </div>
   );

@@ -82,7 +82,19 @@ export const TripsTable: React.FC<TripsTableProps> = ({
       }),
       columnHelper.accessor('status', {
         header: 'ESTADO',
-        cell: (info) => <TripsBadge status={info.getValue()} />,
+        cell: (info) => {
+          const trip = info.row.original;
+          return (
+            <div className="flex flex-col items-start gap-1">
+              <TripsBadge status={info.getValue()} />
+              {trip.endedEarly && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300 whitespace-nowrap">
+                  Cancelado en curso · Cobro parcial
+                </span>
+              )}
+            </div>
+          );
+        },
       }),
       columnHelper.accessor('passenger', {
         header: 'PASAJERO / CONDUCTOR',

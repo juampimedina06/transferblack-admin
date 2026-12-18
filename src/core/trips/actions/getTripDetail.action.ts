@@ -85,7 +85,15 @@ export const getTripDetail = async (tripId: string): Promise<TripDetail> => {
       : null,
     estimatedDistanceM: raw.estimated_distance_meters ?? 0,
     estimatedDurationS: raw.estimated_duration_seconds ?? 0,
+    actualDistanceM: raw.actual_distance_m ?? null,
+    actualDurationS: raw.actual_duration_s ?? null,
+    endedEarly: Boolean(raw.ended_early),
+    cancellationPenaltyAmount: raw.cancellation_penalty_amount ?? null,
+    cancelledByRole: raw.cancelled_by_role ?? null,
     paymentStatus: admin.payment?.status ?? raw.payment_status ?? null,
+    refund: raw.refund
+      ? { status: String(raw.refund.status ?? ''), amount: String(raw.refund.amount ?? '0.00') }
+      : null,
     payment: admin.payment
       ? {
           type: admin.payment.type,

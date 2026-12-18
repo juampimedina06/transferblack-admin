@@ -88,6 +88,7 @@ export interface TripListItem {
   driver: TripDriver | null;
   vehicle: TripVehicle | null;
   serviceType: TripServiceType | null;
+  endedEarly?: boolean;
 }
 
 export interface GetTripsFilters {
@@ -183,7 +184,13 @@ export interface TripDetail {
   thirdParty: TripThirdParty | null;
   estimatedDistanceM: number;
   estimatedDurationS: number;
+  actualDistanceM: number | null;
+  actualDurationS: number | null;
+  endedEarly: boolean;
+  cancellationPenaltyAmount: string | null;
+  cancelledByRole: 'passenger' | 'driver' | 'admin' | 'system' | null;
   paymentStatus: string | null;
+  refund: { status: string; amount: string } | null;
   payment: TripPaymentDetail | null;
   fareBreakdown: TripFareBreakdown | null;
   routeCoordinates?: [number, number][];

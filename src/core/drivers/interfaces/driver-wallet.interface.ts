@@ -4,6 +4,9 @@ export type WalletLedgerEntryType =
   | 'trip_refund'
   | 'trip_chargeback'
   | 'debt_settlement'
+  | 'cancellation_compensation'
+  | 'passenger_debt_settlement'
+  | 'corporate_trip_charge'
   | 'manual_adjustment'
   | 'payout';
 

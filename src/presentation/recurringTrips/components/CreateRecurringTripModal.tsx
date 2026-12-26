@@ -47,6 +47,7 @@ export function CreateRecurringTripModal({ onClose, onCreated }: CreateRecurring
       days_of_week: [1, 3, 5],
       time_of_day: '08:30',
       unit_fare: '',
+      tolls_amount: '0.00',
       billing_cycle: 'weekly',
       valid_from_date: todayStr,
       valid_until_date: '',
@@ -57,6 +58,14 @@ export function CreateRecurringTripModal({ onClose, onCreated }: CreateRecurring
 
   const selectedDays = watch('days_of_week') || [];
   const selectedBillingCycle = watch('billing_cycle');
+  const unitFareRaw = watch('unit_fare');
+  const tollsAmountRaw = watch('tolls_amount');
+  const unitNum = Number(String(unitFareRaw || '').replace(',', '.'));
+  const tollsNum = Number(String(tollsAmountRaw || '0').replace(',', '.'));
+  const commissionableUnitBase =
+    Number.isFinite(unitNum) && unitNum > 0 && Number.isFinite(tollsNum) && tollsNum >= 0 && tollsNum <= unitNum
+      ? unitNum - tollsNum
+      : null;
 
   const toggleDay = (dayValue: number) => {
     if (selectedDays.includes(dayValue)) {
@@ -202,8 +211,8 @@ export function CreateRecurringTripModal({ onClose, onCreated }: CreateRecurring
 
         {(origin || destination) && <RouteMapPreview origin={origin} destination={destination} />}
 
-        {/* Tarifa y Vigencia */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {/* Tarifa, Peaje y Vigencia */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Tarifa por viaje (ARS)"
             inputMode="decimal"
@@ -211,6 +220,34 @@ export function CreateRecurringTripModal({ onClose, onCreated }: CreateRecurring
             error={errors.unit_fare?.message}
             {...register('unit_fare')}
           />
+          <Input
+            label="Peaje incluido en la tarifa acordada (por viaje)"
+            inputMode="decimal"
+            placeholder="0.00"
+            error={errors.tolls_amount?.message}
+            {...register('tolls_amount')}
+          />
+        </div>
+        {commissionableUnitBase !== null && (
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 -mt-2">
+            Tarifa base comisionable por viaje:{' '}
+            <strong className="text-gray-800 dark:text-gray-200">
+              ${commissionableUnitBase.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </strong>
+            {tollsNum > 0 && (
+              <>
+                {' '}
+                · Peaje 100% conductor:{' '}
+                <strong className="text-amber-700 dark:text-champagne-gold">
+                  ${tollsNum.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </strong>{' '}
+                (ya incluido en la tarifa por viaje)
+              </>
+            )}
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Válido desde"
             type="date"

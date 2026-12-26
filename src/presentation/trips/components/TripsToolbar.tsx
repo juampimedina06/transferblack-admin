@@ -17,7 +17,14 @@ export interface TripsFilterState {
   passengerId: string;
   passengerLabel: string;
   search: string;
-  quickFilter: 'none' | 'today' | 'scheduled' | 'third_party' | 'driver_cancelled' | 'corporate';
+  quickFilter:
+    | 'none'
+    | 'today'
+    | 'scheduled'
+    | 'third_party'
+    | 'driver_cancelled'
+    | 'corporate'
+    | 'toll_unknown';
 }
 
 interface TripsToolbarProps {
@@ -33,13 +40,14 @@ export const TripsToolbar: React.FC<TripsToolbarProps> = ({
   onResetFilters,
 }) => {
   const [localFilters, setLocalFilters] = useState<TripsFilterState>(filters);
+  const [prevFilters, setPrevFilters] = useState<TripsFilterState>(filters);
   const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
   const statusRef = useRef<HTMLDivElement>(null);
 
-  // Sync state when props change
-  useEffect(() => {
+  if (prevFilters !== filters) {
+    setPrevFilters(filters);
     setLocalFilters(filters);
-  }, [filters]);
+  }
 
   // Click outside to close popovers
   useEffect(() => {
@@ -68,7 +76,7 @@ export const TripsToolbar: React.FC<TripsToolbarProps> = ({
       setLocalFilters(next);
       onApplyFilters(next);
     } else {
-      let next = { ...localFilters, quickFilter: filterKey };
+      const next = { ...localFilters, quickFilter: filterKey };
       if (filterKey === 'today') {
         // Dia local: con toISOString() despues de las 21 h ya era mañana.
         const todayStr = toLocalISODate(new Date());
@@ -294,6 +302,18 @@ export const TripsToolbar: React.FC<TripsToolbarProps> = ({
             }`}
           >
             Corporativos
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleQuickFilterClick('toll_unknown')}
+            className={`px-2.5 py-1 text-xs rounded-full border transition-all ${
+              localFilters.quickFilter === 'toll_unknown'
+                ? 'bg-amber-100/70 border-amber-400 text-amber-900 font-semibold dark:bg-amber-950/60 dark:border-amber-500 dark:text-amber-200'
+                : 'bg-gray-50 dark:bg-dark-card border-gray-200 dark:border-dark-border text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/5'
+            }`}
+          >
+            Peaje sin tarifa
           </button>
         </div>
       </div>

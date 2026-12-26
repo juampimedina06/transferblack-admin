@@ -61,6 +61,7 @@ export async function createRecurringTrip(
     days_of_week: values.days_of_week,
     time_of_day: timeFormatted,
     unit_fare: values.unit_fare,
+    tolls_amount: Number(values.tolls_amount || 0).toFixed(2),
     currency: 'ARS',
     platform_fee_percent: '10.00',
     billing_cycle: values.billing_cycle,

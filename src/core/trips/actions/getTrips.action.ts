@@ -12,6 +12,7 @@ export const getTrips = async (filters: GetTripsFilters): Promise<PaginatedTrips
   if (filters.driverId) params.append('driverId', filters.driverId);
   if (filters.passengerId) params.append('passengerId', filters.passengerId);
   if (filters.bookingType) params.append('bookingType', filters.bookingType);
+  if (filters.tollsStatus) params.append('tollsStatus', filters.tollsStatus);
   if (filters.isThirdParty !== undefined) params.append('isThirdParty', String(filters.isThirdParty));
   if (filters.isCorporate !== undefined) params.append('isCorporate', String(filters.isCorporate));
   if (filters.sortBy) params.append('sortBy', filters.sortBy);

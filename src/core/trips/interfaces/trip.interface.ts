@@ -68,6 +68,8 @@ export interface TripStopPoint {
   longitude: number;
 }
 
+export type TripTollsStatus = 'none' | 'known' | 'unknown';
+
 export interface TripListItem {
   id: string;
   publicCode: string;
@@ -75,6 +77,8 @@ export interface TripListItem {
   bookingType: TripBookingType;
   estimatedFare: string | null;
   finalFare: string | null;
+  tollsAmount?: string | null;
+  tollsStatus?: TripTollsStatus;
   estimatedDistanceM: number;
   estimatedDurationS: number;
   routeProvider: string;
@@ -100,6 +104,7 @@ export interface GetTripsFilters {
   driverId?: string;
   passengerId?: string;
   bookingType?: TripBookingType;
+  tollsStatus?: TripTollsStatus;
   isThirdParty?: boolean;
   isCorporate?: boolean;
   search?: string;
@@ -167,6 +172,8 @@ export interface TripDetail {
   paymentMethod: TripPaymentMethod | null;
   estimatedFare: string | null;
   finalFare: string | null;
+  tollsAmount: string;
+  tollsStatus: TripTollsStatus;
   currency: string;
   createdAt: string;
   confirmedAt: string | null;

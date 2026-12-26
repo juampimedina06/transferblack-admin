@@ -227,6 +227,12 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
                 Cancelado en curso · Cobro parcial
               </span>
             )}
+            {trip?.tollsStatus === 'unknown' && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-600">
+                <AlertTriangle className="w-3 h-3" />
+                Peaje en ruta sin tarifa cargada
+              </span>
+            )}
             {isTripActive && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700">
                 <span className="relative flex h-2 w-2">
@@ -588,6 +594,27 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
               </div>
             )}
 
+            {/* Alerta cuando Google detectó peaje sin precio en ARS ni cabina coincidente */}
+            {trip.tollsStatus === 'unknown' && (
+              <div className="rounded-xl border border-amber-300/70 dark:border-amber-500/40 bg-amber-50/80 dark:bg-amber-950/25 p-4 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-bold">Peaje en ruta sin tarifa cargada</p>
+                  <p className="leading-relaxed opacity-90">
+                    Google detectó un peaje en el recorrido sin precio en ARS y no había una cabina coincidente cargada en el panel.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/cabinas-peaje')}
+                    className="inline-flex items-center gap-1 font-semibold text-amber-800 dark:text-champagne-gold hover:underline pt-0.5"
+                  >
+                    Cargar cabina en Cabinas de peaje
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Composición de la tarifa */}
             <div className="bg-white dark:bg-dark-surface rounded-xl border border-gray-200/80 dark:border-dark-border p-4 shadow-sm space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
@@ -634,6 +661,15 @@ export const TripDetailDrawer: React.FC<TripDetailDrawerProps> = ({ tripId, onCl
                       <span className="font-mono text-sm">{fareAmount ? formatCurrency(fareAmount, trip.currency) : '—'}</span>
                     </div>
                   </>
+                )}
+
+                {trip.tollsAmount && Number(trip.tollsAmount) > 0 && (
+                  <div className="flex justify-between items-center text-gray-600 dark:text-gray-300 text-[11.5px]">
+                    <span>Peaje incluido en tarifa (100% conductor)</span>
+                    <span className="font-mono font-semibold text-gray-800 dark:text-gray-100">
+                      {formatCurrency(trip.tollsAmount, trip.currency)}
+                    </span>
+                  </div>
                 )}
 
                 {trip.commission ? (

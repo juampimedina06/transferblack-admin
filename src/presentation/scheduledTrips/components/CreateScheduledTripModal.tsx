@@ -83,6 +83,7 @@ export function CreateScheduledTripModal({ onClose, onCreated }: CreateScheduled
       scheduled_date: '',
       scheduled_time: '',
       agreed_fare: '',
+      tolls_amount: '0.00',
       reserved_driver_id: undefined,
       notes: undefined,
       payment_method: 'account_money',
@@ -90,6 +91,14 @@ export function CreateScheduledTripModal({ onClose, onCreated }: CreateScheduled
   });
 
   const paymentMethod = useWatch({ control, name: 'payment_method' });
+  const agreedFareRaw = useWatch({ control, name: 'agreed_fare' });
+  const tollsAmountRaw = useWatch({ control, name: 'tolls_amount' });
+  const agreedNum = Number(String(agreedFareRaw || '').replace(',', '.'));
+  const tollsNum = Number(String(tollsAmountRaw || '0').replace(',', '.'));
+  const commissionableBase =
+    Number.isFinite(agreedNum) && agreedNum > 0 && Number.isFinite(tollsNum) && tollsNum >= 0 && tollsNum <= agreedNum
+      ? agreedNum - tollsNum
+      : null;
 
   const mutation = useMutation({
     mutationFn: createScheduledTrip,
@@ -187,13 +196,40 @@ export function CreateScheduledTripModal({ onClose, onCreated }: CreateScheduled
           />
         </div>
 
-        <Input
-          label="Precio acordado (ARS)"
-          inputMode="decimal"
-          placeholder="Ej. 15000.00"
-          error={errors.agreed_fare?.message}
-          {...register('agreed_fare')}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <Input
+            label="Precio acordado (ARS)"
+            inputMode="decimal"
+            placeholder="Ej. 15000.00"
+            error={errors.agreed_fare?.message}
+            {...register('agreed_fare')}
+          />
+          <Input
+            label="Peaje incluido en la tarifa acordada"
+            inputMode="decimal"
+            placeholder="0.00"
+            error={errors.tolls_amount?.message}
+            {...register('tolls_amount')}
+          />
+        </div>
+        {commissionableBase !== null && (
+          <p className="text-[11px] text-gray-500 dark:text-gray-400 -mt-2">
+            Tarifa base sujeta a comisión:{' '}
+            <strong className="text-gray-800 dark:text-gray-200">
+              ${commissionableBase.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </strong>
+            {tollsNum > 0 && (
+              <>
+                {' '}
+                · Peaje 100% conductor:{' '}
+                <strong className="text-amber-700 dark:text-champagne-gold">
+                  ${tollsNum.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </strong>{' '}
+                (ya incluido en el total)
+              </>
+            )}
+          </p>
+        )}
 
         <Controller
           control={control}

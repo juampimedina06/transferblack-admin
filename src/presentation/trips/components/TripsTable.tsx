@@ -92,6 +92,11 @@ export const TripsTable: React.FC<TripsTableProps> = ({
                   Cancelado en curso · Cobro parcial
                 </span>
               )}
+              {trip.tollsStatus === 'unknown' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 px-2 py-0.5 text-[10px] font-semibold text-amber-900 dark:text-amber-200 whitespace-nowrap">
+                  Peaje en ruta sin tarifa cargada
+                </span>
+              )}
             </div>
           );
         },

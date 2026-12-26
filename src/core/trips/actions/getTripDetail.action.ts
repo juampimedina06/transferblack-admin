@@ -32,6 +32,8 @@ export const getTripDetail = async (tripId: string): Promise<TripDetail> => {
     paymentMethod: raw.payment_method ?? null,
     estimatedFare: raw.estimated_fare ?? null,
     finalFare: raw.final_fare ?? null,
+    tollsAmount: String(raw.tolls_amount ?? raw.fare_breakdown?.tolls ?? '0.00'),
+    tollsStatus: (raw.tolls_status as 'none' | 'known' | 'unknown') ?? 'none',
     currency: raw.currency || 'ARS',
     createdAt: raw.requested_at ?? raw.confirmed_at ?? null,
     confirmedAt: raw.confirmed_at ?? null,

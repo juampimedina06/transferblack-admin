@@ -33,6 +33,7 @@ import PromotionsScreen from './presentation/promotions/PromotionsScreen';
 import VouchersDashboardScreen from './presentation/vouchers/VouchersDashboardScreen';
 import VehicleCatalogScreen from './presentation/vehicleCatalog/VehicleCatalogScreen';
 import VehicleChangesScreen from './presentation/vehicleChanges/VehicleChangesScreen';
+import TollBoothsScreen from './presentation/tollBooths/TollBoothsScreen';
 import { VaultProtectedSection } from './presentation/security/components/VaultProtectedSection';
 
 
@@ -103,6 +104,17 @@ function App() {
             <Route path="/vouchers" element={<VouchersDashboardScreen />} />
             <Route path="/catalogo-vehiculos" element={<VehicleCatalogScreen />} />
             <Route path="/vehicles-catalog" element={<Navigate to="/catalogo-vehiculos" replace />} />
+            <Route
+              path="/cabinas-peaje"
+              element={
+                <VaultProtectedSection
+                  title="Cabinas de peaje"
+                  description="Esta sección permite crear, editar tarifas y eliminar cabinas de peaje usadas en cotizaciones. Verificá tu identidad para continuar."
+                >
+                  <TollBoothsScreen />
+                </VaultProtectedSection>
+              }
+            />
             <Route
               path="/configuracion"
               element={

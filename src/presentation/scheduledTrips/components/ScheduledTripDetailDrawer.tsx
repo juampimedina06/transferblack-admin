@@ -112,6 +112,15 @@ export function ScheduledTripDetailDrawer({ trip, onClose, onUpdated, onCancelle
           <p className="text-xs text-gray-500 dark:text-gray-400">
             Retiro: {formatArgentineDateTime(trip.scheduled_at)} · Precio acordado:{' '}
             {formatCurrency(trip.agreed_fare, trip.currency)}
+            {Number(trip.tolls_amount ?? 0) > 0 && (
+              <>
+                {' '}
+                · Peaje incluido (100% chofer):{' '}
+                <strong className="text-amber-700 dark:text-champagne-gold">
+                  {formatCurrency(trip.tolls_amount ?? '0', trip.currency)}
+                </strong>
+              </>
+            )}
           </p>
         </div>
 

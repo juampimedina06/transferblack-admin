@@ -140,6 +140,8 @@ export const recurringScheduleSchema = z.object({
   timeOfDay: z.string().optional(),
   unit_fare: z.string().optional(),
   unitFare: z.string().optional(),
+  tolls_amount: z.string().optional(),
+  tollsAmount: z.string().optional(),
   currency: z.string().default('ARS'),
   platform_fee_percent: z.string().default('10.00'),
   platformFeePercent: z.string().optional(),
@@ -188,16 +190,41 @@ export const recurringScheduleListResponseSchema = z.object({
 export type RecurringScheduleListResponse = z.infer<typeof recurringScheduleListResponseSchema>;
 
 // Formularios
-export const createRecurringScheduleFormSchema = z.object({
-  passenger_email: z.string().trim().email('Email de pasajero inválido'),
-  days_of_week: z.array(z.number().int().min(1).max(7)).min(1, 'Seleccioná al menos un día de la semana'),
-  time_of_day: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, 'Formato de hora inválido (HH:mm)'),
-  unit_fare: z.string().trim().regex(/^\d+(\.\d{1,2})?$/, 'Tarifa inválida (ej. 5000.00)').refine(val => Number(val) > 0, 'La tarifa debe ser mayor a 0'),
-  billing_cycle: z.enum(RECURRING_BILLING_CYCLES),
-  valid_from_date: z.string().min(1, 'Fecha de inicio obligatoria'),
-  valid_until_date: z.string().optional(),
-  reserved_driver_id: z.string().uuid().optional(),
-  notes: z.string().max(1000).optional(),
-});
+export const createRecurringScheduleFormSchema = z
+  .object({
+    passenger_email: z.string().trim().email('Email de pasajero inválido'),
+    days_of_week: z.array(z.number().int().min(1).max(7)).min(1, 'Seleccioná al menos un día de la semana'),
+    time_of_day: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, 'Formato de hora inválido (HH:mm)'),
+    unit_fare: z
+      .string()
+      .trim()
+      .regex(/^\d+(\.\d{1,2})?$/, 'Tarifa inválida (ej. 5000.00)')
+      .refine((val) => Number(val) > 0, 'La tarifa debe ser mayor a 0'),
+    tolls_amount: z
+      .string()
+      .trim()
+      .transform((v) => (v === '' ? '0.00' : v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v))
+      .refine(
+        (val) => /^\d+(\.\d{1,2})?$/.test(val) && Number(val) >= 0,
+        'Peaje inválido: debe ser >= 0 con hasta 2 decimales (ej. 1500.00)',
+      ),
+    billing_cycle: z.enum(RECURRING_BILLING_CYCLES),
+    valid_from_date: z.string().min(1, 'Fecha de inicio obligatoria'),
+    valid_until_date: z.string().optional(),
+    reserved_driver_id: z.string().uuid().optional(),
+    notes: z.string().max(1000).optional(),
+  })
+  .refine(
+    (values) => {
+      const unit = Number(values.unit_fare);
+      const tolls = Number(values.tolls_amount);
+      if (!Number.isFinite(unit) || !Number.isFinite(tolls)) return true;
+      return tolls <= unit;
+    },
+    {
+      message: 'El peaje incluido no puede superar la tarifa por viaje acordada',
+      path: ['tolls_amount'],
+    },
+  );
 
 export type CreateRecurringScheduleFormValues = z.infer<typeof createRecurringScheduleFormSchema>;

@@ -14,6 +14,7 @@ import {
   UserCircle,
   Car,
   ArrowLeftRight,
+  Landmark,
   Store,
   Tag,
   Ticket,
@@ -263,6 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <NavItem to="/promociones" icon={Tag} label="Promociones" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/vouchers" icon={Ticket} label="Vouchers y métricas" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/catalogo-vehiculos" icon={Car} label="Catálogo de Vehículos" isCollapsed={isSidebarCollapsed} />
+              <NavItem to="/cabinas-peaje" icon={Landmark} label="Cabinas de peaje" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/pasajeros" excludePaths={['/pasajeros/reportes-genero']} icon={UserCircle} label="Pasajeros" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/pasajeros/reportes-genero" icon={Flag} label="Reportes de género" isCollapsed={isSidebarCollapsed} />
               <NavItem to="/configuracion" icon={Settings} label="Configuración" isCollapsed={isSidebarCollapsed} />

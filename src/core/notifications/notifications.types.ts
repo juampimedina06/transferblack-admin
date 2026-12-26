@@ -25,6 +25,7 @@ export const OPERATIONAL_ALERT_TYPES = [
   'scheduled_trip_unaccepted',
   'scheduled_trip_duplicate_payment',
   'scheduled_trip_cancelled_refund_due',
+  'trip_toll_price_unknown',
 ] as const;
 
 export type OperationalAlertType = (typeof OPERATIONAL_ALERT_TYPES)[number];
@@ -144,6 +145,14 @@ export const OPERATIONAL_ALERT_COPY: Record<
     title: 'Cancelaciones consecutivas detectadas',
     fallbackDescription: 'Un actor encadenó varias cancelaciones seguidas y requiere revisión.',
     route: (tripId) => (tripId ? `/viajes?tripId=${tripId}` : '/viajes'),
+  },
+  trip_toll_price_unknown: {
+    kind: 'payment',
+    badgeLabel: 'Peaje sin tarifa',
+    title: 'Peaje en ruta sin tarifa cargada',
+    fallbackDescription:
+      'Google detectó un peaje sin precio en ARS y no había una cabina coincidente cargada.',
+    route: (tripId) => (tripId ? `/viajes?tripId=${tripId}` : '/cabinas-peaje'),
   },
 };
 

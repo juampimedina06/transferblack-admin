@@ -111,11 +111,21 @@ export const ScheduledTripsTable: React.FC<ScheduledTripsTableProps> = ({
       }),
       columnHelper.accessor('agreed_fare', {
         header: 'PRECIO',
-        cell: (info) => (
-          <span className="whitespace-nowrap text-[13px] font-semibold text-gray-900 dark:text-white tabular-nums">
-            {formatCurrency(info.getValue(), info.row.original.currency)}
-          </span>
-        ),
+        cell: (info) => {
+          const tollsNum = Number(info.row.original.tolls_amount ?? 0);
+          return (
+            <div className="whitespace-nowrap">
+              <span className="text-[13px] font-semibold text-gray-900 dark:text-white tabular-nums">
+                {formatCurrency(info.getValue(), info.row.original.currency)}
+              </span>
+              {tollsNum > 0 && (
+                <p className="text-[10.5px] text-amber-700 dark:text-champagne-gold tabular-nums">
+                  Incl. peaje {formatCurrency(info.row.original.tolls_amount ?? '0', info.row.original.currency)}
+                </p>
+              )}
+            </div>
+          );
+        },
       }),
       columnHelper.accessor('status', {
         header: 'ESTADO / COBRO',

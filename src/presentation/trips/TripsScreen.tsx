@@ -34,7 +34,7 @@ export const TripsScreen: React.FC = () => {
       passengerId: searchParams.get('passengerId') || '',
       passengerLabel: searchParams.get('passengerName') || '',
       search: searchParams.get('search') || '',
-      quickFilter: (searchParams.get('quickFilter') as any) || 'none',
+      quickFilter: (searchParams.get('quickFilter') as TripsFilterState['quickFilter']) || 'none',
     };
   }, [searchParams]);
 
@@ -70,6 +70,8 @@ export const TripsScreen: React.FC = () => {
       q.status = ['cancelled'];
     } else if (filterState.quickFilter === 'corporate') {
       q.isCorporate = true;
+    } else if (filterState.quickFilter === 'toll_unknown') {
+      q.tollsStatus = 'unknown';
     }
 
     return q;

@@ -11,6 +11,7 @@ const PAGE_TITLES: { prefix: string; title: string }[] = [
   { prefix: '/reclamos-reembolso', title: 'Reclamos de reembolso' },
   { prefix: '/empresas', title: 'Empresas' },
   { prefix: '/pasajeros', title: 'Pasajeros' },
+  { prefix: '/cabinas-peaje', title: 'Cabinas de peaje' },
   { prefix: '/configuracion', title: 'Configuración' },
 ];
 

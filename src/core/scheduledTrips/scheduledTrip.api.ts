@@ -74,6 +74,7 @@ const scheduledTripSchema = z.object({
   status: z.enum(scheduledTripStatuses),
   scheduled_at: z.string(),
   agreed_fare: z.string(),
+  tolls_amount: z.string().optional().default('0.00'),
   currency: z.string(),
   prepaid_at: z.string().nullable(),
   // Un backend anterior no lo manda: todos sus reservados eran prepagos.
@@ -143,16 +144,38 @@ export interface ScheduledTripPointFormValues {
 // de `AddressAutocompleteField` como estado propio del modal. Se validan a
 // mano antes de enviar (`origin`/`destination` requeridos) en vez de forzar
 // un tipo `T | null` dentro del resolver de zod.
+const optionalTollAmount = z
+  .string()
+  .trim()
+  .transform((v) => (v === '' ? '0.00' : v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v))
+  .refine(
+    (v) => /^\d+(\.\d{1,2})?$/.test(v) && Number(v) >= 0,
+    'Ingresá un monto >= 0 con hasta 2 decimales (ej. 1500.00)',
+  );
+
 export const createScheduledTripFormSchema = z
   .object({
     passenger_email: z.string().trim().toLowerCase().email('Ingresá un email válido'),
     scheduled_date: z.string().trim().min(1, 'Elegí la fecha'),
     scheduled_time: z.string().trim().min(1, 'Elegí la hora'),
     agreed_fare: moneyAmount,
+    tolls_amount: optionalTollAmount,
     reserved_driver_id: z.string().trim().optional(),
     notes: z.string().trim().max(2000).optional(),
     payment_method: z.enum(scheduledTripPaymentMethods),
   })
+  .refine(
+    (values) => {
+      const agreed = Number(values.agreed_fare);
+      const tolls = Number(values.tolls_amount);
+      if (!Number.isFinite(agreed) || !Number.isFinite(tolls)) return true;
+      return tolls <= agreed;
+    },
+    {
+      message: 'El peaje incluido no puede superar la tarifa acordada',
+      path: ['tolls_amount'],
+    },
+  )
   .refine(
     (values) => {
       if (!values.scheduled_date || !values.scheduled_time) return true;
@@ -173,6 +196,7 @@ export const createScheduledTripFormFields = [
   'scheduled_date',
   'scheduled_time',
   'agreed_fare',
+  'tolls_amount',
   'reserved_driver_id',
   'notes',
   'payment_method',
@@ -184,12 +208,14 @@ export interface CreateScheduledTripInput extends CreateScheduledTripFormValues 
 }
 
 export async function createScheduledTrip(values: CreateScheduledTripInput): Promise<ScheduledTrip> {
+  const tollsNormalized = Number(values.tolls_amount || 0).toFixed(2);
   const { data } = await adminApi.post('/admin/scheduled-trips', {
     passenger_email: values.passenger_email,
     origin: values.origin,
     destination: values.destination,
     scheduled_at: toArgentineIso(values.scheduled_date, values.scheduled_time),
     agreed_fare: values.agreed_fare,
+    tolls_amount: tollsNormalized,
     payment_method: values.payment_method,
     ...(values.reserved_driver_id ? { reserved_driver_id: values.reserved_driver_id } : {}),
     ...(values.notes ? { notes: values.notes } : {}),
